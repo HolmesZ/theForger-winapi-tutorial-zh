@@ -17,7 +17,7 @@ theForger's Win32 API 教程简体中文译本的**排版与阅读体验优化�
 
 23 章，5 个分组（基础 / 创建一个简单应用 / 图形设备接口 / 工具与文档 / 附表），16 张原站示意图，附示例源码包 `downloads/source.zip`。
 
-正文文字未作改写，仅将句末的半角句点、冒号等统一为中文标点；源文中被拆分的相邻代码片段做了合并显示。
+文本处理：繁体字统一为简体，标点改为中文标点；函数名、宏、参数、文件名等在正文中标注为行内代码；源文被拆分的相邻代码片段合并显示。开篇两章在不改变原意的前提下重写了句子，其余章节保留原译措辞。
 
 ## 本地查看
 
@@ -52,4 +52,14 @@ python -m http.server 8000
 原文：<https://winprog.org/tutorial/>
 Copyright © 1998-2008, Brook Miles. All rights reserved.
 
-本项目仅为排版优化，非官方发布，与原作者、译者无隶属关系；原文与译文的著作权归其各自作者所有。若权利人认为本仓库有不妥之处，请提 Issue 联系删除。
+本项目仅为排版与行文优化，非官方发布，与原作者、译者无隶属关系；原文与译文的著作权归其各自作者所有。若权利人认为本仓库有不妥之处，请提 Issue 联系删除。
+
+## 重新构建
+
+站点由 `_build/build.py` 从原站页面快照生成，改写稿位于 `_build/overrides/`：
+
+```bash
+pip install beautifulsoup4 opencc-python-reimplemented
+python _build/build.py     # 生成 win32-tutorial-local/
+python _build/verify.py    # 一致性、链接与标点校验
+```

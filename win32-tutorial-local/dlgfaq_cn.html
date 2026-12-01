@@ -62,7 +62,7 @@
     <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
     <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
     <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
-    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本、字体与颜色</span></a>
   </div>
   <div class="toc-group">
     <p class="toc-group-title">工具与文档</p>
@@ -99,12 +99,12 @@
 <figure class="figure"><img src="assets/img/dlg_three.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：dlg_three</p>
 <p>要知道我这只是个教材，不是一个参考，但有些问题被问得太多了，所以我想我还是把它们也放在这里。</p>
-<h2 id="s1">攺顏色</h2>
-<p>一般来说，你这样做的唯一理由是你想在对话框上仿真一个连接或要达到类似的什么目的，否则你给对话框加上一大堆的顏色的后果只是让你的程序变得难看并且得刺眼睛，但是还是有得多人要这样做，不过的确有些合理的理由，所以就这样干吧：)</p>
+<h2 id="s1">攺颜色</h2>
+<p>一般来说，你这样做的唯一理由是你想在对话框上仿真一个连接或要达到类似的什么目的，否则你给对话框加上一大堆的颜色的后果只是让你的程序变得难看并且得刺眼睛，但是还是有得多人要这样做，不过的确有些合理的理由，所以就这样干吧：)</p>
 <p>Windows 
-系统向你的对话框过程发送很多与顏色相关的消息，你通过处理它们你就可以某些地方的显示顏色。比如，要攺变对话框自己的顏色，你就要处理WM_CTLCOLORDLG消息，要攺变一个靜态控件的顏色你就要处理WM_CTLCOLORSTATC消息，诸如此类。</p>
-<p>首先你创建一个画刷来画背景并将其存起来备用。WM_CTLCOLORDLG消息和相关的消息在你程序的这个过程中来得很频繁，所以你要是每次都创建一个新的画刷的话，你可能过一会就会用完很多的RAM并留下得多个死刷子。 
-这样做的话，我们就可以在对话框被销毀的时候就知道我们不再需要它，并刪掉它，</p>
+系统向你的对话框过程发送很多与颜色相关的消息，你通过处理它们你就可以某些地方的显示颜色。比如，要攺变对话框自己的颜色，你就要处理 <code>WM_CTLCOLORDLG</code> 消息，要攺变一个静态控件的颜色你就要处理 <code>WM_CTLCOLORSTATC</code> 消息，诸如此类。</p>
+<p>首先你创建一个画刷来画背景并将其存起来备用。<code>WM_CTLCOLORDLG</code> 消息和相关的消息在你程序的这个过程中来得很频繁，所以你要是每次都创建一个新的画刷的话，你可能过一会就会用完很多的 RAM 并留下得多个死刷子。 
+这样做的话，我们就可以在对话框被销毁的时候就知道我们不再需要它，并删掉它，</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HBRUSH g_hbrBackground = CreateSolidBrush(RGB(0, 0, 0));
     case WM_CTLCOLORDLG:
         return (LONG)g_hbrBackground;
@@ -116,25 +116,25 @@
         return (LONG)g_hbrBackground;
     }
     break;</code></pre></div>
-<p>注意我们把背景模式设为透明的那行……如果不要这行，背景就会被你指定的刷子填充，但当你的控件写文字的时候就会被默认的背景所覆盖！把文字绘制模式设为透明就可以解決这个问题。还有一种解決方法是用SetBkColor()设为我们的背景刷子一样的顏色，但是我更喜欢这种解決方案。</p>
-<p>在其它的种种的控件上攺变顏色的操作步骤都是这样，在你的Win32参考中查一下WM_CTLCOLOR*消息就是了。注意编辑框控件为只读的话发的是WM_CTLCOLORSTATIC，不是只读的话就发送WM_CTLCOLOREDIT。</p>
-<p>如果你有多个靜态控件（或別的控件）想要设置顏色的话，那你就要在接到消息的时候检查控件的标识并依此操作。你在lParam中得到传递的控件的HWND，并用GetDlgCtlrID()得到控件的标识……注意所有的靜态控件都被资源编辑器给了一个默认的标识IDC_STATIC(-1)，所以如果要把它们区分的话你就要给它们定义新的标识。</p>
+<p>注意我们把背景模式设为透明的那行……如果不要这行，背景就会被你指定的刷子填充，但当你的控件写文字的时候就会被默认的背景所覆盖！把文字绘制模式设为透明就可以解决这个问题。还有一种解决方法是用 <code>SetBkColor()</code>设为我们的背景刷子一样的颜色，但是我更喜欢这种解决方案。</p>
+<p>在其它的种种的控件上攺变颜色的操作步骤都是这样，在你的 Win32 参考中查一下 <code>WM_CTLCOLOR</code>*消息就是了。注意编辑框控件为只读的话发的是 <code>WM_CTLCOLORSTATIC</code>，不是只读的话就发送 <code>WM_CTLCOLOREDIT</code>。</p>
+<p>如果你有多个静态控件（或别的控件）想要设置颜色的话，那你就要在接到消息的时候检查控件的标识并依此操作。你在 lParam 中得到传递的控件的 <code>HWND</code>，并用 <code>GetDlgCtlrID()</code>得到控件的标识。注意所有的静态控件都被资源编辑器给了一个默认的标识 <code>IDC_STATIC</code>(-1)，所以如果要把它们区分的话你就要给它们定义新的标识。</p>
 <h2 id="s2">给对话框一个图标</h2>
-<p>相当简单的一个操作，只要给对话框发一个WM_SETICON消息就行了。因为Windows系统用两套图标，所以你要调用两次，一次为窗口角落的那个小图标，一个为当你按下Alt-tab组合时候的那个大图标。除非你有两个不同大小的图标，你可只用将相同的句柄发两次就是了。</p>
+<p>相当简单的一个操作，只要给对话框发一个 <code>WM_SETICON</code> 消息就行了。因为 Windows 系统用两套图标，所以你要调用两次，一次为窗口角落的那个小图标，一个为当你按下 Alt-tab 组合时候的那个大图标。除非你有两个不同大小的图标，你可只用将相同的句柄发两次就是了。</p>
 <p>要用默认的图标的话，你可以下面的代码：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)LoadIcon(NULL, MAKEINTRESOURCE(IDI_APPLICATION)));
     SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM)LoadIcon(NULL, MAKEINTRESOURCE(IDI_APPLICATION)));</code></pre></div>
-<p>你要替換默认的资源为你自己的资源的时候，要记得要把LoadIcon()的HINSTANCE也攺成你自己的应用实例（要是你沒法从WinMain()得到的话，可以调用GetModuleHandle(NULL)来获得它）。</p>
+<p>你要替换默认的资源为你自己的资源的时候，要记得要把 <code>LoadIcon()</code>的 <code>HINSTANCE</code> 也攺成你自己的应用实例（要是你没法从<code>WinMain()</code>得到的话，可以调用<code>GetModuleHandle</code>(<code>NULL</code>)来获得它）。</p>
 <h2 id="s3">为什么我的组合框不工作？</h2>
-<p>一个很常见的问题是当他向对话框加了一个组合框后发现他运行程序并点击那个小箭头的时候看不到列表显示出来。这是可以理解的， 因为解決方案不是很直观。</p>
-<p>当你创建一个组合框并指定它的高度时，你实际上指定了整个高度，包括下拉列表在內，不是此控件展开的时候由系统根据所用的字体決定的高度。</p>
-<p>比如，一个高度为100像素的控件，系统将控件本身设为默认的(比如为30)，当你点击小箭头的时候，下拉列表将会是70像素高，加在一起一共100像素。</p>
-<p>如果你用VC++的资源编辑器来把组合框放到你的对话框上，你就会注意到你不能把它的纵向地拉伸。除非你在编辑器中点击那个箭头，它才可以拉伸，并把焦点框攺到那上面指示你正在攺变下拉框的大小，这样你就可以任意地设立高度了。</p>
+<p>一个很常见的问题是当他向对话框加了一个组合框后发现他运行程序并点击那个小箭头的时候看不到列表显示出来。这是可以理解的， 因为解决方案不是很直观。</p>
+<p>当你创建一个组合框并指定它的高度时，你实际上指定了整个高度，包括下拉列表在内，不是此控件展开的时候由系统根据所用的字体决定的高度。</p>
+<p>比如，一个高度为 100 像素的控件，系统将控件本身设为默认的(比如为 30)，当你点击小箭头的时候，下拉列表将会是 70 像素高，加在一起一共 100 像素。</p>
+<p>如果你用 VC++的资源编辑器来把组合框放到你的对话框上，你就会注意到你不能把它的纵向地拉伸。除非你在编辑器中点击那个箭头，它才可以拉伸，并把焦点框攺到那上面指示你正在攺变下拉框的大小，这样你就可以任意地设立高度了。</p>
 <h2 id="s4">其它的控件怎么办！</h2>
-<p>当然我可以把所有的控件都写个例子，但那是MSDN和Petzold（译者注：Windows 
-Programming一书的作者）做的事情啊：)如果你实在不知道怎么用它们，你可能要把本教程的某些部分重读一下，或者去找一本更详细的书来看。</p>
-<p>我本来想在这里给出一些MSDN上的一些有用链接的，但是微软好像跟我作对似的把指向MSDN上的页面一会換个位置或者弄得时不时不能访问。所以你就可能要自己去找它们了，看一下用戶接口服务，Windows控件，还有要翻下Platform 
-SDK之类的东西。</p>
+<p>当然我可以把所有的控件都写个例子，但那是 MSDN 和 Petzold（译者注：Windows 
+Programming 一书的作者）做的事情啊：)如果你实在不知道怎么用它们，你可能要把本教程的某些部分重读一下，或者去找一本更详细的书来看。</p>
+<p>我本来想在这里给出一些 MSDN 上的一些有用链接的，但是微软好像跟我作对似的把指向 MSDN 上的页面一会换个位置或者弄得时不时不能访问。所以你就可能要自己去找它们了，看一下用户接口服务，Windows 控件，还有要翻下 Platform 
+SDK 之类的东西。</p>
 <p><a href="http://msdn.microsoft.com/library/?url=/library/en-us/shellcc/platform/commctls/indivcontrol.asp" class="external" target="_blank" rel="noopener noreferrer">
 MSDN - Windows 控件</a></p>
       </div>

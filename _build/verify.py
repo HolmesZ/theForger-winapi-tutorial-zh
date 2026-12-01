@@ -16,8 +16,12 @@ canon = lambda s: re.sub(r'[。…\.]+', '。', s)
 fail = 0
 
 print('== 1. 正文文本一致性（源文本按同一标点规则规范化后比对）==')
+rewritten = []
 for f in sorted(glob.glob(os.path.join(RAW, '*.html'))):
     name = os.path.basename(f)
+    if os.path.exists(os.path.join('_build', 'overrides', name.replace('.html', '.txt'))):
+        rewritten.append(name)
+        continue
     src = BeautifulSoup(open(f, 'rb').read().decode('gb18030', errors='replace'), 'html.parser')
     m = src.find('td', class_=re.compile('SECONDARYMAIN', re.I))
     h1 = m.find('h1')
@@ -39,7 +43,8 @@ for f in sorted(glob.glob(os.path.join(RAW, '*.html'))):
         for tag, i1, i2, j1, j2 in SequenceMatcher(None, a, b).get_opcodes():
             if tag != 'equal':
                 print('    ', tag, '| src:', repr(a[i1:i2])[:100], '| out:', repr(b[j1:j2])[:100])
-print('  -> %s' % ('PASS：23 页正文完全一致（差异仅为标点规范化）' if fail == 0 else '%d 页存在差异' % fail))
+print('  人工改写页（跳过逐字比对）: %d 页 · %s' % (len(rewritten), '、'.join(x.replace('_cn.html', '') for x in rewritten)))
+print('  -> %s' % ('PASS：其余 %d 页正文一致（差异仅为标点与简繁规范化）' % (23 - len(rewritten)) if fail == 0 else '%d 页存在差异' % fail))
 
 print('\n== 2. 资源与链接 ==')
 missing, anchors_bad, ext = [], [], []

@@ -62,7 +62,7 @@
     <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
     <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
     <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
-    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本、字体与颜色</span></a>
   </div>
   <div class="toc-group">
     <p class="toc-group-title">工具与文档</p>
@@ -96,22 +96,22 @@
       </header>
       
       <div class="article-body">
-<p>你可能需要参考本教程后面的附表查看关于使用VC++和BC++编辑资源的更多消息。</p>
-<p>在我们进行进一步的对资源进行讨论前我先提一点以免我要在每一段重写一次。<strong>你不需要编译此段中的內容</strong><strong>，</strong><strong>它仅仅是例子</strong><strong>。</strong></p>
-<p>资源是你可执行文件中预定义的二进制数据。你用资源脚本来创建资源，就是以".rc"结尾的那种文件。商业的编译器一般有可视化的资源编辑器让你能不用手动编辑资源脚本但有些时候你必须这样做，特別是你用的编译器沒有可视化的资源编辑器的时候，或是不支持你需要的功能的时候。</p>
+<p>你可能需要参考本教程后面的附表查看关于使用 VC++和 BC++编辑资源的更多消息。</p>
+<p>在我们进行进一步的对资源进行讨论前我先提一点以免我要在每一段重写一次。<strong>你不需要编译此段中的内容</strong><strong>，</strong><strong>它仅仅是例子</strong><strong>。</strong></p>
+<p>资源是你可执行文件中预定义的二进制数据。你用资源脚本来创建资源，就是以".rc"结尾的那种文件。商业的编译器一般有可视化的资源编辑器让你能不用手动编辑资源脚本但有些时候你必须这样做，特别是你用的编译器没有可视化的资源编辑器的时候，或是不支持你需要的功能的时候。</p>
 <p>不幸的是，不同的编译器以不同的方式处理资源。我将尽力对工作所需要的资源处理中的通用部分进行解释。</p>
 <p>MSVC++中的资源编辑器让手工编辑资源很困难，因为它又加了一些专有的格式，而且把你手动编辑的文件弄得一团糟。 
-通常说你不用为手动编辑.rc文件而操心，但是知道如何手工修攺它是很有好处的。另外一件烦心的事情是MSVC++总是把资源头文件命名为”resource.h”，即使你想起一个別的名字。为简便叙述起见我暂时先遵循这一个规则，将后面的关于编译器的附表中将指出怎样攺变这个规则。</p>
+通常说你不用为手动编辑.rc 文件而操心，但是知道如何手工修攺它是很有好处的。另外一件烦心的事情是 MSVC++总是把资源头文件命名为”<code>resource.h</code>”，即使你想起一个别的名字。为简便叙述起见我暂时先遵循这一个规则，将后面的关于编译器的附表中将指出怎样攺变这个规则。</p>
 <p>首先让我们来看一个很简单的资源脚本，只有一个图标。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#include "resource.h"
 
 IDI_MYICON ICON "my_icon.ico"</code></pre></div>
-<p>这就是整个文件了。IDI_MYICON是资源的标识，ICON是类型，"my_icon.ico"是包含其的外部文件。这些应该在所有的编译器上都可以工作。</p>
+<p>这就是整个文件了。<code>IDI_MYICON</code> 是资源的标识，<code>ICON</code> 是类型，"<code>my_icon.ico</code>"是包含其的外部文件。这些应该在所有的编译器上都可以工作。</p>
 <p>那么"#include 
-"resource.h"干什么用？因为你的程序需要一种标识这个图标的方式，最好的方式就是给个一个独一无二的ID(IDI_MYICON)。我们可以创建"resource.h"并在我们的资源脚本和源文件中同时包含它。</p>
+"<code>resource.h</code>"干什么用？因为你的程序需要一种标识这个图标的方式，最好的方式就是给个一个独一无二的 <code>ID</code>(<code>IDI_MYICON</code>)。我们可以创建"<code>resource.h</code>"并在我们的资源脚本和源文件中同时包含它。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define IDI_MYICON  101</code></pre></div>
-<p>可以看到我们给IDI_MYICON赋了101的值。我们可以忘掉那个标识符只用101来引用这个图标，但是IDI_MYICON表达的意思更清楚，而且在你拥有一大堆资源的时候也容易记忆。</p>
-<p>现在我们来添加一个MENU资源：</p>
+<p>可以看到我们给 <code>IDI_MYICON</code> 赋了 101 的值。我们可以忘掉那个标识符只用 101 来引用这个图标，但是 <code>IDI_MYICON</code> 表达的意思更清楚，而且在你拥有一大堆资源的时候也容易记忆。</p>
+<p>现在我们来添加一个 <code>MENU</code> 资源：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#include "resource.h"
 
 IDI_MYICON ICON "my_icon.ico"
@@ -123,19 +123,19 @@ BEGIN
         MENUITEM "E&amp;xit", ID_FILE_EXIT
     END
 END</code></pre></div>
-<p>这次IDR_MYMENU是资源的名字，MENU是类型。看见BEGIN和END沒有？有些资源编辑器或是编译器用{代替BEGIN和}代替END。如果你的编译器两者都支持的话你随便选一种就是了。如果它只支持一种的话，你就需要做一些替換。</p>
-<p>我们还添加了一个新的标识符ID_FILE_EXIT，所以我们为了在我们的程序中使用的话，先要在资源头文件resource.h中添加一下。</p>
+<p>这次 <code>IDR_MYMENU</code> 是资源的名字，<code>MENU</code> 是类型。看见 <code>BEGIN</code> 和 <code>END</code> 没有？有些资源编辑器或是编译器用{代替 <code>BEGIN</code> 和}代替 <code>END</code>。如果你的编译器两者都支持的话你随便选一种就是了。如果它只支持一种的话，你就需要做一些替换。</p>
+<p>我们还添加了一个新的标识符 <code>ID_FILE_EXIT</code>，所以我们为了在我们的程序中使用的话，先要在资源头文件 <code>resource.h</code> 中添加一下。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define IDI_MYICON  101
 
 #define ID_FILE_EXIT	4001</code></pre></div>
-<p>在大的工程中生成这些标识并要一直保持它们的定义是一件很繁杂的事务，这就是为什么很多人使用一个可视化的资源编辑器来做这些事情。它们有时也会出点问题，比如你可能遇到很多资源项拥有相同的标识之类的问题，这时候你就可能要自已来解決它们。</p>
+<p>在大的工程中生成这些标识并要一直保持它们的定义是一件很繁杂的事务，这就是为什么很多人使用一个可视化的资源编辑器来做这些事情。它们有时也会出点问题，比如你可能遇到很多资源项拥有相同的标识之类的问题，这时候你就可能要自已来解决它们。</p>
 <p>现在来看下怎么在你的程序中使用资源。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HICON hMyIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_MYICON));</code></pre></div>
-<p>LoadIcon()和很多其它的使用资源的函数的第一个参数为当前运行程序的实例的句柄（在WinMain()中给出，也可用像前面章节中讲的那样用GetModuleHandle()来获取）。第二个参数为资源的标识。</p>
-<p>你可能在想MAKEINTRESOURCE()干什么用或在迷惑为什么LoadIcon()要吃一个LPCTSTR型的参数而不是UINT之类，当我们传给它一个标识的时候。MAKEINTRESOURCE()所做的就是把我们资源标识的整型数强转为LoadIcon()所要的LPCTSTR类型。这里我们可以看到标识资源的第二种方法，使用字符串。几乎沒有人这样做了，所以我就不详叙细节了，但是基本上如你不用#define为你的源定义一个整数的话那么它的名字以一个字符串来解释，在你的程序中这样来引用：</p>
+<p><code>LoadIcon()</code>和很多其它的使用资源的函数的第一个参数为当前运行程序的实例的句柄（在 <code>WinMain()</code>中给出，也可用像前面章节中讲的那样用 <code>GetModuleHandle()</code>来获取）。第二个参数为资源的标识。</p>
+<p>你可能在想 <code>MAKEINTRESOURCE()</code>干什么用或在迷惑为什么 <code>LoadIcon()</code>要吃一个 <code>LPCTSTR</code> 型的参数而不是 <code>UINT</code> 之类，当我们传给它一个标识的时候。<code>MAKEINTRESOURCE()</code>所做的就是把我们资源标识的整型数强转为 <code>LoadIcon()</code>所要的 <code>LPCTSTR</code> 类型。这里我们可以看到标识资源的第二种方法，使用字符串。几乎没有人这样做了，所以我就不详叙细节了，但是基本上如你不用#define 为你的源定义一个整数的话那么它的名字以一个字符串来解释，在你的程序中这样来引用：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HICON hMyIcon = LoadIcon(hInstance, "MYICON");</code></pre></div>
-<p>LoadIcon()和一些別的使用资源的API函数能夠通过检查高字来判別传给它的是一个整数还是一个指向字符串的指针。如果为0（所有小于等于65535的整数）则它认为它为一个资源标识。这也把你你的标识限制在65535下面了，除非你的确有很多很多的资源，应该不成问题。如果不是0则它认为它为一个字符串的指针，它就用名字来找资源。当然除非文档中明确指明了这一点，最好不要依赖API的这个特性。</p>
-<p>比如，对于菜单命令ID_FILE_EXIT，这个特性就不能工作，因为它们只能为整型。</p>
+<p><code>LoadIcon()</code>和一些别的使用资源的 API 函数能够通过检查高字来判别传给它的是一个整数还是一个指向字符串的指针。如果为 0（所有小于等于 65535 的整数）则它认为它为一个资源标识。这也把你你的标识限制在 65535 下面了，除非你的确有很多很多的资源，应该不成问题。如果不是 0 则它认为它为一个字符串的指针，它就用名字来找资源。当然除非文档中明确指明了这一点，最好不要依赖 API 的这个特性。</p>
+<p>比如，对于菜单命令 <code>ID_FILE_EXIT</code>，这个特性就不能工作，因为它们只能为整型。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="message_loop_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">理解消息循环</span></a><a class="pager-link pager-next" href="menus_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">菜单和图标</span></a></nav>

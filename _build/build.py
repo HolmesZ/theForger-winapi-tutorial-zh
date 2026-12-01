@@ -5,11 +5,15 @@
 """
 import os
 import re
+import sys
 import json
 import html as htmlmod
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+if BASE not in sys.path:
+    sys.path.insert(0, BASE)
+import copyedit as ce  # noqa: E402
 RAW = os.path.join(BASE, 'raw')
 OUT = os.path.abspath(os.path.join(BASE, '..', 'win32-tutorial-local'))
 
@@ -31,7 +35,7 @@ CHAPTERS = [
     ("bitmaps_cn.html",          "位图，设备上下文",           "图形设备接口"),
     ("transparency_cn.html",     "透明位图",                "图形设备接口"),
     ("animation_cn.html",        "定时器与动画",             "图形设备接口"),
-    ("fonts_cn.html",            "文本，字体与顏色",           "图形设备接口"),
+    ("fonts_cn.html",            "文本、字体与颜色",           "图形设备接口"),
     ("references_cn.html",       "参考",                   "工具与文档"),
     ("msvc_cn.html",             "免费的 Visual C++",       "工具与文档"),
     ("errors_cn.html",           "常见错误的解決方法",          "附表"),
@@ -48,65 +52,12 @@ GROUP_DESC = {
 }
 
 
-_CJK_RANGES = [(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x3000, 0x303F)]
-
-
-def _is_cjk(ch):
-    if not ch:
-        return False
-    o = ord(ch)
-    return any(a <= o <= b for a, b in _CJK_RANGES[:3])
-
-
-def _norm_run(text, prev, nxt):
-    """按中文排版规则规范化一段连续文本，prev/nxt 为同一段落中的相邻可见字符。"""
-    if not text:
-        return text
-    # 被标签切开的纯点段（如 <strong>...</strong>）
-    if len(text) >= 2 and set(text) <= {'.', '．'}:
-        return '……'
-    # 连续的半角/全角点：3 个及以上视为省略号，2 个视为句末句号的误写
-    # 连续的点一律按省略号处理（源文常用「．．」「..」代替省略号）
-    text = re.sub(r'(?<=[\u4e00-\u9fff])[.．]{2,}', '……', text)
-    out = []
-    n = len(text)
-    for i, ch in enumerate(text):
-        left = text[i - 1] if i > 0 else prev
-        right = text[i + 1] if i + 1 < n else nxt
-        if ch == '．':
-            ch = '。'
-        elif ch == ':' and _is_cjk(left):
-            ch = '：'
-        elif ch == ';' and _is_cjk(left):
-            ch = '；'
-        elif ch == '!' and _is_cjk(left):
-            ch = '！'
-        elif ch == '?' and _is_cjk(left):
-            ch = '？'
-        elif ch == '.' and _is_cjk(left) and (
-                right == '' or _is_cjk(right) or right.isspace()
-                or right in '（(' or right.isupper()):
-            # 仅句末位置转换；小写字母前多为 .c/.h/.rc 等文件名，保持原样
-            ch = '。'
-        out.append(ch)
-    return ''.join(out)
-
-
 def normalize_punct(text):
-    """整段文本的规范化（供校验脚本复用，与逐节点版本等价，含收尾修正）。"""
-    t = _norm_run(text, '', '')
+    """整段规范化（校验脚本复用）。"""
+    t = ce.norm_punct(text, '', '')
     t = re.sub(r'。\s*。', '。', t)
     t = t.replace('……。', '……').replace('。。', '。').replace('，。', '。')
-    return t
-
-
-class _Ctx:
-    """记录整段纯文本与游标，使跨标签的标点判断仍然准确。"""
-    __slots__ = ('text', 'pos')
-
-    def __init__(self, text):
-        self.text = text
-        self.pos = 0
+    return ce.to_hans(t)
 
 
 esc = lambda s: htmlmod.escape(s, quote=False)
@@ -136,9 +87,19 @@ def map_href(href):
     return href
 
 
+class _Ctx:
+    """记录整段纯文本、游标与行内代码词表。"""
+    __slots__ = ('text', 'pos', 'ident_re')
+
+    def __init__(self, text, ident_re=None):
+        self.text = text
+        self.pos = 0
+        self.ident_re = ident_re
+
+
 def inline(node, ctx=None):
     if ctx is None:
-        ctx = _Ctx(node.get_text() if isinstance(node, Tag) else '')
+        ctx = _Ctx(node.get_text() if isinstance(node, Tag) else '', IDENT_RE)
     out = []
     for c in node.children:
         if isinstance(c, NavigableString):
@@ -147,7 +108,7 @@ def inline(node, ctx=None):
             ctx.pos += len(raw)
             prev = ctx.text[start - 1] if start > 0 else ''
             nxt = ctx.text[start + len(raw)] if start + len(raw) < len(ctx.text) else ''
-            out.append(esc(_norm_run(raw, prev, nxt)))
+            out.append(ce.render_text(raw, prev, nxt, ctx.ident_re))
             continue
         n = c.name
         if n in ('font', 'span', 'small', 'big', 'tt', 'o:p'):
@@ -187,9 +148,10 @@ def inline(node, ctx=None):
         else:
             out.append(inline(c))
     frag = ''.join(out)
-    # 源文件常把一个标点拆到多个标签里（如「．．</font>．」「.</font><font>.」），此处收尾
+    # 收尾：清理拆到多个标签里的重复标点（如「。”</strong>。”」「.</font>。」）
     frag = re.sub(r'(?<=[\u4e00-\u9fff])\.{2,}', '……', frag)
-    frag = frag.replace('……。', '……').replace('。。', '。')
+    frag = re.sub(r'\.(?=。)|(?<=。)\.', '', frag)
+    frag = frag.replace('……。', '……').replace('。。', '。').replace('，。', '。')
     return frag
 
 
@@ -242,7 +204,7 @@ def walk(node, out, state):
         if isinstance(c, NavigableString):
             t = str(c)
             if plain(esc(t)):
-                out.append('<p>' + esc(normalize_punct(t.strip())) + '</p>')
+                out.append('<p>' + ce.render_text(t.strip(), '', '', IDENT_RE) + '</p>')
             continue
         n = c.name
         if n in ('font', 'span', 'center', 'div', 'small', 'big'):
@@ -277,7 +239,7 @@ def walk(node, out, state):
             ph = is_pseudo_heading(c)
             if ph:
                 state['hid'] += 1
-                out.append('<h3 id="s%d">%s</h3>' % (state['hid'], esc(normalize_punct(ph))))
+                out.append('<h3 id="s%d">%s</h3>' % (state['hid'], ce.render_text(ph, '', '', IDENT_RE)))
                 continue
             frag = inline(c).strip()
             if frag and (plain(frag) or '<img' in frag):
@@ -332,7 +294,108 @@ def walk(node, out, state):
         walk(c, out, state)
 
 
+IDENT_RE = ce.build_ident_re(set(ce.TYPE_WORDS))
+
+
+OVERRIDE_DIR = os.path.join(BASE, 'overrides')
+
+
+def parse_override(text):
+    """解析人工改写稿：## 小节标题 / 段落 / - 列表 / ``` 代码块 / **粗体**。"""
+    blocks = []
+    lines = text.split('\n')
+    i, n = 0, len(lines)
+    while i < n:
+        line = lines[i].rstrip()
+        if not line.strip():
+            i += 1
+            continue
+        if line.startswith('## '):
+            blocks.append(('h2', line[3:].strip()))
+            i += 1
+            continue
+        if line.startswith('### '):
+            blocks.append(('h3', line[4:].strip()))
+            i += 1
+            continue
+        if line.startswith('```'):
+            i += 1
+            code = []
+            while i < n and not lines[i].startswith('```'):
+                code.append(lines[i])
+                i += 1
+            i += 1
+            blocks.append(('code', '\n'.join(code)))
+            continue
+        if line.startswith('- '):
+            items = []
+            while i < n and lines[i].startswith('- '):
+                items.append(lines[i][2:].strip())
+                i += 1
+            blocks.append(('ul', items))
+            continue
+        para = [line.strip()]
+        i += 1
+        while i < n and lines[i].strip() and not lines[i].startswith(('## ', '### ', '```', '- ')):
+            para.append(lines[i].strip())
+            i += 1
+        blocks.append(('p', ''.join(para)))
+    return blocks
+
+
+def render_override(blocks, state):
+    codes = [b[1] for b in blocks if b[0] == 'code']
+    global IDENT_RE
+    IDENT_RE = ce.build_ident_re(ce.collect_vocab(codes))
+    out, hid = [], 0
+    for kind, val in blocks:
+        if kind == 'code':
+            out.append(render_code(val))
+        elif kind in ('h2', 'h3'):
+            hid += 1
+            out.append('<h2 id="s%d">%s</h2>' % (hid, inline_text(val)))
+        elif kind == 'ul':
+            out.append('<ul class="list">' + ''.join('<li>%s</li>' % inline_text(x) for x in val) + '</ul>')
+        else:
+            out.append('<p>' + inline_text(val) + '</p>')
+    return '\n'.join(out), codes
+
+
+def inline_text(text):
+    """把 `反引号` 行内代码与 **粗体** 转成 HTML，其余按词表自动标注。"""
+    out = []
+    for part in re.split(r'(`[^`]+`|\*\*.+?\*\*)', text):
+        if not part:
+            continue
+        if len(part) > 2 and part.startswith('`') and part.endswith('`'):
+            out.append('<code>%s</code>' % esc(part[1:-1]))
+        elif part.startswith('**') and part.endswith('**'):
+            out.append('<strong>' + ce.render_text(part[2:-2], '', '', IDENT_RE) + '</strong>')
+        else:
+            out.append(ce.render_text(part, '', '', IDENT_RE))
+    return ''.join(out)
+
+
 def transform(fname):
+    ov = os.path.join(OVERRIDE_DIR, fname.replace('.html', '.txt'))
+    if os.path.exists(ov):
+        blocks = parse_override(open(ov, encoding='utf-8').read())
+        state = {'hid': 0, 'text': '', 'code': [], 'hero': [], 'title': '', 'promote': True}
+        body, codes = render_override(blocks, state)
+        hero = ''
+        raw = open(os.path.join(RAW, fname), 'rb').read()
+        soup = BeautifulSoup(raw.decode('gb18030', errors='replace'), 'html.parser')
+        main = soup.find('td', class_=re.compile('SECONDARYMAIN', re.I))
+        h1 = main.find('h1') if main else None
+        title = ce.to_hans(h1.get_text().strip()) if h1 else ''
+        title = ce.space_cjk_latin(title)
+        if h1:
+            for img in h1.find_all('img'):
+                hero += render_figure(img, hero=True)
+        plain_text = main.get_text()
+        return {'title': title, 'body': body, 'hero': hero,
+                'text': plain_text, 'codes': codes}
+
     raw = open(os.path.join(RAW, fname), 'rb').read()
     doc = raw.decode('gb18030', errors='replace')
     soup = BeautifulSoup(doc, 'html.parser')
@@ -341,6 +404,10 @@ def transform(fname):
         raise RuntimeError('no main: ' + fname)
     state = {'hid': 0, 'text': '', 'code': [], 'hero': [], 'title': '',
              'promote': len(main.find_all('h2')) == 0}
+    codes_in = [p.get_text() for p in main.find_all('pre')]
+    global IDENT_RE
+    IDENT_RE = ce.build_ident_re(ce.collect_vocab(codes_in))
+
     out = []
     walk(main, out, state)
 
@@ -503,7 +570,7 @@ HOME = """<!DOCTYPE html>
           <span><b>译者</b>湛宗儒</span>
           <span><b>本站</b>排版与阅读体验优化</span>
         </p>
-        <p class="lede">这是 theForger's Win32 API 教程简体中文译本的<strong>排版优化版</strong>：正文、章节顺序与代码示例与原译本一致，改动集中在阅读体验——全站改用无衬线字体，代码块加入语法高亮，两级目录可收起，并提供亮/暗主题与全文搜索。教程本身是一套<strong>基础的 Win32 API 桌面开发教程</strong>，面向会写 C、但尚未接触 Windows 编程的读者，建议从头顺序阅读。</p>
+        <p class="lede">这是 theForger's Win32 API 教程简体中文译本的<strong>排版优化版</strong>：章节顺序、代码示例与原译本一致，改动集中在呈现与表达——全站改用无衬线字体，代码块加入语法高亮，两级目录可收起，并提供亮/暗主题与全文搜索；行文上统一了繁简与标点，为函数名、宏、参数补上代码标记，开篇两章还按原意重写了句子。教程本身是一套<strong>基础的 Win32 API 桌面开发教程</strong>，面向会写 C、但尚未接触 Windows 编程的读者，建议从头顺序阅读。</p>
         <div class="home-actions">
           <a class="btn btn-primary" href="start_cn.html">从第 1 章开始<span class="arrow">→</span></a>
           <a class="btn" href="downloads/source.zip" download>下载示例源码 · zip</a>

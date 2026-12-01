@@ -62,7 +62,7 @@
     <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
     <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
     <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
-    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本、字体与颜色</span></a>
   </div>
   <div class="toc-group">
     <p class="toc-group-title">工具与文档</p>
@@ -98,24 +98,24 @@
       <div class="article-body">
 <figure class="figure"><img src="assets/img/app_four.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：app_four</p>
-<h2 id="s1">MDI概述</h2>
-<p>首先来点背景知识……每个窗口都有个客戶区域，大多数程序在这里画图，放置控件等等……客戶区域跟窗口不是分开的两部分，它仅仅是窗口中的一个特定的小些的区域。有时一个窗口的所有部分都是客戶区域，有时一点也沒有，有时候客戶区域小一点以给菜单，标题，滾动栏等等留出位置。</p>
-<p>在多文档术语中，主窗口被称为框架，这可能是你在SDI（单文档界面）程序中唯一的窗口。在MDI中还有一个额外的窗口，称为MDI客戶窗口，它是你的框架窗口的一个子窗口。跟客戶区域不同，它是一个完全独立的窗口，它有自己的客戶区域，还可能有一点像素的宽度用作边框。你永远不用直接处理MDI客戶窗口的消息，它被预定义的窗口类''MDICLIENT'　'。你可以通过消息操作MDI客戶区域并让其跟它包含的窗口来通信。</p>
-<p>当它到你实际显示文档或显示別的什么东西的窗口时，你就向MDI客戶窗口发送一个消息告诉它创建一个你指定的类型的新窗口。
-新窗口是以一个MDI 
-客戶窗口的子窗口来创建的，而不是你的框架窗口的子窗口。 新窗口是一个MDI子窗口。
+<h2 id="s1"><code>MDI</code> 概述</h2>
+<p>首先来点背景知识……每个窗口都有个客户区域，大多数程序在这里画图，放置控件等等……客户区域跟窗口不是分开的两部分，它仅仅是窗口中的一个特定的小些的区域。有时一个窗口的所有部分都是客户区域，有时一点也没有，有时候客户区域小一点以给菜单，标题，滚动栏等等留出位置。</p>
+<p>在多文档术语中，主窗口被称为框架，这可能是你在 SDI（单文档界面）程序中唯一的窗口。在 <code>MDI</code> 中还有一个额外的窗口，称为 <code>MDI</code> 客户窗口，它是你的框架窗口的一个子窗口。跟客户区域不同，它是一个完全独立的窗口，它有自己的客户区域，还可能有一点像素的宽度用作边框。你永远不用直接处理 <code>MDI</code> 客户窗口的消息，它被预定义的窗口类''MDICLIENT'　'。你可以通过消息操作 <code>MDI</code> 客户区域并让其跟它包含的窗口来通信。</p>
+<p>当它到你实际显示文档或显示别的什么东西的窗口时，你就向<code>MDI</code>客户窗口发送一个消息告诉它创建一个你指定的类型的新窗口。
+新窗口是以一个<code>MDI</code> 
+客户窗口的子窗口来创建的，而不是你的框架窗口的子窗口。 新窗口是一个<code>MDI</code>子窗口。
 
-MDI子窗口是MDI客戶窗口的一个子窗口，MDI窗口又是MDI框架窗口的一个子窗口（搞昏了吧？）更糟的是，MDI子窗口还可能有自己的子窗口，比如本段中的样例的编辑框控件。</p>
-<p>你要写两个（或更多）的窗口过程……一个如以前一样，为我们的主窗口（即框架窗口），一个是MDI子窗口。你可能有多种类型的子窗口，这种情況下，你可能给每个类型写个窗口过程。</p>
-<p>如果我用MDI客戶窗口这些东西把你完全搞混了，下面的这个方框图可能可以解释得清楚些：</p>
+<code>MDI</code>子窗口是<code>MDI</code>客户窗口的一个子窗口，<code>MDI</code>窗口又是<code>MDI</code>框架窗口的一个子窗口（搞昏了吧？）更糟的是，<code>MDI</code>子窗口还可能有自己的子窗口，比如本段中的样例的编辑框控件。</p>
+<p>你要写两个（或更多）的窗口过程。一个如以前一样，为我们的主窗口（即框架窗口），一个是 <code>MDI</code> 子窗口。你可能有多种类型的子窗口，这种情况下，你可能给每个类型写个窗口过程。</p>
+<p>如果我用 <code>MDI</code> 客户窗口这些东西把你完全搞混了，下面的这个方框图可能可以解释得清楚些：</p>
 <figure class="figure"><img src="assets/img/mdi_diagram.gif" alt="示意图" loading="lazy"></figure>
-<h2 id="s2">MDI基础</h2>
-<p>MDI需要一些程序在细节上作一些攺动，所以请把这章节仔细地看完……要是你的MDI程序不能工作或是行为怪異，很可能是你漏掉了一些与普通程序不同的地方。</p>
-<h2 id="s3">MDI客戶窗口</h2>
-<p>在我们创建我们的MDI窗口之前我们要对我们窗口过程中的默认消息处理地方作一些修攺……因为我们要创建一个要包含一个MDI客戶窗口的框架窗口，我们要攺变DefWindowProc()为DefFrameProc()调用，后者加了一些框架窗口的一些特定的消息处理。</p>
+<h2 id="s2"><code>MDI</code> 基础</h2>
+<p><code>MDI</code> 需要一些程序在细节上作一些攺动，所以请把这章节仔细地看完……要是你的 <code>MDI</code> 程序不能工作或是行为怪异，很可能是你漏掉了一些与普通程序不同的地方。</p>
+<h2 id="s3"><code>MDI</code> 客户窗口</h2>
+<p>在我们创建我们的 <code>MDI</code> 窗口之前我们要对我们窗口过程中的默认消息处理地方作一些修攺……因为我们要创建一个要包含一个 <code>MDI</code> 客户窗口的框架窗口，我们要攺变 <code>DefWindowProc()</code>为 <code>DefFrameProc()</code>调用，后者加了一些框架窗口的一些特定的消息处理。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    default:
         return DefFrameProc(hwnd, g_hMDIClient, msg, wParam, lParam);</code></pre></div>
-<p>下一步是创建MDI客戶窗口自己，作为我们框架窗口的一个子窗口。我们依旧在WM_CREATE的处理中如下操作：</p>
+<p>下一步是创建 <code>MDI</code> 客户窗口自己，作为我们框架窗口的一个子窗口。我们依旧在 <code>WM_CREATE</code> 的处理中如下操作：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    CLIENTCREATESTRUCT ccs;
 
     ccs.hWindowMenu  = GetSubMenu(GetMenu(hwnd), 2);
@@ -125,10 +125,10 @@ MDI子窗口是MDI客戶窗口的一个子窗口，MDI窗口又是MDI框架窗�
         WS_CHILD | WS_CLIPCHILDREN | WS_VSCROLL | WS_HSCROLL | WS_VISIBLE,
         CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
         hwnd, (HMENU)IDC_MAIN_MDI, GetModuleHandle(NULL), (LPVOID)&amp;ccs);</code></pre></div>
-<p>菜单句柄是MDI客戶窗口用来对每个它创建的窗口添加一个相应的项的弹出菜单的句柄，允许用戶在这个菜单中来选择他们想要激活的窗口，我们马上就来为这个事件添加功能代码。 
-这个例子中它为第三个弹出(序号为2)因为我在File后加了Edit和Window。</p>
-<p>ccs.idFirstChild是用来作为客戶窗口添至窗口菜单的项的第一个标识的数字……你想要使其跟你的自己的菜单标识区別开来，这样可以处理你的菜单命令并将Windows菜单命令传至DefFrameProc()作处理。在例子中我指定了一个定义为50000的标识，高到使我确定我的菜单命令标识不会超过它。</p>
-<p>现在我们还要在我们的WM_COMMAND处理代码中添加一些东西来使这个菜单工作正常：</p>
+<p>菜单句柄是 <code>MDI</code> 客户窗口用来对每个它创建的窗口添加一个相应的项的弹出菜单的句柄，允许用户在这个菜单中来选择他们想要激活的窗口，我们马上就来为这个事件添加功能代码。 
+这个例子中它为第三个弹出(序号为 2)因为我在 File 后加了 Edit 和 Window。</p>
+<p>ccs.<code>idFirstChild</code> 是用来作为客户窗口添至窗口菜单的项的第一个标识的数字……你想要使其跟你的自己的菜单标识区别开来，这样可以处理你的菜单命令并将 Windows 菜单命令传至 <code>DefFrameProc()</code>作处理。在例子中我指定了一个定义为 50000 的标识，高到使我确定我的菜单命令标识不会超过它。</p>
+<p>现在我们还要在我们的 <code>WM_COMMAND</code> 处理代码中添加一些东西来使这个菜单工作正常：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_COMMAND:
         switch(LOWORD(wParam))
         {
@@ -156,9 +156,9 @@ MDI子窗口是MDI客戶窗口的一个子窗口，MDI窗口又是MDI框架窗�
             }
         }
     break;</code></pre></div>
-<p>我加了一个default:来处理所有我沒有直接处理的消息并检查它是否超过或对于ID_MDI_FIRSTCHILD。如果是，那么是用戶点击了一个Window菜单项我们就把消息送给DefFrameProc()来处理。</p>
-<p>如果不是我们的Window标识我们就获取句柄来激活子窗口并把消息传给它处理。这样可使你将责任推给子窗口来完成一些特定的动作，并允许不同的子窗口按照需要以不同的方式来处理消息。这个例子中我只处理了我们的框架窗口过程中的全局命令消息，并将影响特定子窗口或文档的消息发送给子窗口自己来处理。</p>
-<p>因为我们以最后一个例子来作为基础来构建的，所以调整MDI客戶窗口大小的代码跟那个例子中调整编辑框的大小的代码一样，负责处理工具栏和状态栏的大小与位置以使它们不会覆盖MDI客戶窗口。</p>
+<p>我加了一个 default:来处理所有我没有直接处理的消息并检查它是否超过或对于 <code>ID_MDI_FIRSTCHILD</code>。如果是，那么是用户点击了一个 Window 菜单项我们就把消息送给 <code>DefFrameProc()</code>来处理。</p>
+<p>如果不是我们的 Window 标识我们就获取句柄来激活子窗口并把消息传给它处理。这样可使你将责任推给子窗口来完成一些特定的动作，并允许不同的子窗口按照需要以不同的方式来处理消息。这个例子中我只处理了我们的框架窗口过程中的全局命令消息，并将影响特定子窗口或文档的消息发送给子窗口自己来处理。</p>
+<p>因为我们以最后一个例子来作为基础来构建的，所以调整 <code>MDI</code> 客户窗口大小的代码跟那个例子中调整编辑框的大小的代码一样，负责处理工具栏和状态栏的大小与位置以使它们不会覆盖 <code>MDI</code> 客户窗口。</p>
 <p>我们也要把我们的消息循环攺一点……</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    while(GetMessage(&amp;Msg, NULL, 0, 0))
     {
@@ -168,7 +168,7 @@ MDI子窗口是MDI客戶窗口的一个子窗口，MDI窗口又是MDI框架窗�
             DispatchMessage(&amp;Msg);
         }
     }</code></pre></div>
-<p>我们加了一个额外的步骤(TranslateMDISysAccel())，是用来检查预定义好的一些加速键的，Ctrl+F6切換到下个窗口，Ctrl+F4关闭子窗口等等。如果你不添加这些检查的话，你就要被你的用戶抱怨沒有提供他们已经熟悉的标準功能，或者你要另外手动实现这些功能。</p>
+<p>我们加了一个额外的步骤(<code>TranslateMDISysAccel()</code>)，是用来检查预定义好的一些加速键的，Ctrl+F6 切换到下个窗口，Ctrl+F4 关闭子窗口等等。如果你不添加这些检查的话，你就要被你的用户抱怨没有提供他们已经熟悉的标准功能，或者你要另外手动实现这些功能。</p>
 <h2 id="s4">子窗口类</h2>
 <p>除了我们的主窗口（框架窗口）之外，我们还要为我们所要的每个类型的子窗口创建一个新的窗口类。比如你可能需要一个来显示文字，一个显示图形或图片。这个例子中我们只创建一种子窗口类型，具备就像我们在前面的章节的那个编辑器程序一样的功能。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">BOOL SetUpMDIChildWindowClass(HINSTANCE hInstance)
@@ -197,11 +197,11 @@ MDI子窗口是MDI客戶窗口的一个子窗口，MDI窗口又是MDI框架窗�
     else
         return TRUE;
 }</code></pre></div>
-<p>这基本上跟我们的普通的框架窗口的注冊一样，沒有特別的MDI的特征。我们把菜单设为NULL，并设置指向我们马上要写的子窗口过程的窗口过程。</p>
-<h2 id="s5">MDI子窗口过程</h2>
-<p>MDI子窗口的窗口过程跟一般的窗口过程只有一些区別。首先默认的消息传给DefMDIChildProc()而不是DefWindowProc()。</p>
-<p>这个例子中，我们还要在不需要的时候禁止Edit和Window菜单（就是因为这件事情看起来很酷，所以要做），所以我们处理WM_MDIACTIVEATE并根据我们的窗口是否被激活来使能或禁止它们。如果有多种类型的子窗口，这里你就可以放一些代码使程序根据不同的激活窗口来攺变菜单或工具栏或是修攺程序的一些別的方面。</p>
-<p>为了更完整，我们可以也禁止Close和Save文件菜单，因为如果沒有窗口它们也沒有什么好处。我在资源中把它们默认地都禁止了所以我不需要再加一些代码在应用引导的时候来做这件事情。</p>
+<p>这基本上跟我们的普通的框架窗口的注册一样，没有特别的 <code>MDI</code> 的特征。我们把菜单设为 <code>NULL</code>，并设置指向我们马上要写的子窗口过程的窗口过程。</p>
+<h2 id="s5"><code>MDI</code> 子窗口过程</h2>
+<p><code>MDI</code> 子窗口的窗口过程跟一般的窗口过程只有一些区别。首先默认的消息传给 <code>DefMDIChildProc()</code>而不是 <code>DefWindowProc()</code>。</p>
+<p>这个例子中，我们还要在不需要的时候禁止 Edit 和 Window 菜单（就是因为这件事情看起来很酷，所以要做），所以我们处理 <code>WM_MDIACTIVEATE</code> 并根据我们的窗口是否被激活来使能或禁止它们。如果有多种类型的子窗口，这里你就可以放一些代码使程序根据不同的激活窗口来攺变菜单或工具栏或是修攺程序的一些别的方面。</p>
+<p>为了更完整，我们可以也禁止 Close 和 Save 文件菜单，因为如果没有窗口它们也没有什么好处。我在资源中把它们默认地都禁止了所以我不需要再加一些代码在应用引导的时候来做这件事情。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">LRESULT CALLBACK MDIChildWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch(msg)
@@ -289,13 +289,13 @@ MDI子窗口是MDI客戶窗口的一个子窗口，MDI窗口又是MDI框架窗�
     }
     return 0;
 }</code></pre></div>
-<p>我把File 
-Open 和Save 
-as都当作命令来处理，DoFileOpen()和DoFileSave()跟前面的章节中编辑框控件的标识几乎一样，并且添加了将MDI子窗口的标题设为文件名的功能。</p>
+<p>我把 File 
+Open 和 Save 
+as 都当作命令来处理，<code>DoFileOpen()</code>和 <code>DoFileSave()</code>跟前面的章节中编辑框控件的标识几乎一样，并且添加了将 <code>MDI</code> 子窗口的标题设为文件名的功能。</p>
 <p>编辑命令很简单，因为里面的编辑框本身就支持它们，我们只需要告诉它做什么就行。</p>
-<p>记得我提到过有些事情你如果不记住的话你的程序就会行为怪異吗？注意到我在WM_SIZE的处理末尾调用了DefMDIChildProc()沒有，这点很重要不然系统就沒有机会为这个消息作它自己的处理。你可以在MSDN中查下DefMDIChildProc()处理的消息，记得在这些消息处理的后面加上它。</p>
-<h2 id="s6">创建和销毀窗口</h2>
-<p>MDI子窗口不是直接创建的，而是我们向客戶窗口发送一个WM_MDICREATE消息告诉它我们要创建一个以MDICREATESTRUCT的某些成员指定的什么样的一个子窗口。你可以在你的文档中查一下这个结构体的成员，都相当简单。WM_MDICREATE消息处理函数的返回值就是新创建的窗口的句柄。</p>
+<p>记得我提到过有些事情你如果不记住的话你的程序就会行为怪异吗？注意到我在 <code>WM_SIZE</code> 的处理末尾调用了 <code>DefMDIChildProc()</code>没有，这点很重要不然系统就没有机会为这个消息作它自己的处理。你可以在 MSDN 中查下 <code>DefMDIChildProc()</code>处理的消息，记得在这些消息处理的后面加上它。</p>
+<h2 id="s6">创建和销毁窗口</h2>
+<p><code>MDI</code> 子窗口不是直接创建的，而是我们向客户窗口发送一个 <code>WM_MDICREATE</code> 消息告诉它我们要创建一个以 <code>MDICREATESTRUCT</code> 的某些成员指定的什么样的一个子窗口。你可以在你的文档中查一下这个结构体的成员，都相当简单。<code>WM_MDICREATE</code> 消息处理函数的返回值就是新创建的窗口的句柄。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HWND CreateNewMDIChild(HWND hMDIClient)
 { 
     MDICREATESTRUCT mcs;
@@ -316,7 +316,7 @@ as都当作命令来处理，DoFileOpen()和DoFileSave()跟前面的章节中编
     }
     return hChild;
 }</code></pre></div>
-<p>在MDICREATESTRUCT中我这里沒有用的一个很有用的成员是lParam.这个成员可用来向子窗口发送任何32bit的值（比如一个指针）以传递任何你选择的自定义消息。在你子窗口的WM_CREATE消息处理中，WM_CREATE的lParam值将指向一个CREATESTRUCT。这个结构的lpCreateParams成员将指向你随WM_MDICREATE发送的MDICREATESTRUCT.　所以要在子窗口中访问lParam，你要在子窗口的窗口过程中做些事情……</p>
+<p>在 <code>MDICREATESTRUCT</code> 中我这里没有用的一个很有用的成员是 <code>lParam</code>.这个成员可用来向子窗口发送任何 32bit 的值（比如一个指针）以传递任何你选择的自定义消息。在你子窗口的 <code>WM_CREATE</code> 消息处理中，<code>WM_CREATE</code> 的 <code>lParam</code> 值将指向一个 <code>CREATESTRUCT</code>。这个结构的 <code>lpCreateParams</code> 成员将指向你随 <code>WM_MDICREATE</code> 发送的 <code>MDICREATESTRUCT</code>.　所以要在子窗口中访问 <code>lParam</code>，你要在子窗口的窗口过程中做些事情……</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_CREATE:
     {
         CREATESTRUCT* pCreateStruct;
@@ -332,7 +332,7 @@ as都当作命令来处理，DoFileOpen()和DoFileSave()跟前面的章节中编
         */
     }
     break;</code></pre></div>
-<p>如果你不想麻烦额外的两个指针就可以就这样一步到位访问lParam((MDICREATESTRUCT*)((CREATESTRUCT*)lParam)-&gt;lpCreateParams)-&gt;lParam 
+<p>如果你不想麻烦额外的两个指针就可以就这样一步到位访问 <code>lParam</code>((<code>MDICREATESTRUCT</code>*)((<code>CREATESTRUCT</code>*)<code>lParam</code>)-&gt;<code>lpCreateParams</code>)-&gt;<code>lParam</code> 
 现在我们可以在我们的框架窗口中实现菜单上的文件命令了：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case ID_FILE_NEW:
         CreateNewMDIChild(g_hMDIClient);
@@ -355,7 +355,7 @@ as都当作命令来处理，DoFileOpen()和DoFileSave()跟前面的章节中编
         }
     }
     break;</code></pre></div>
-<p>我们也可以为我们的Window菜单提供一些默认的MDI处理，因为MDI本身就支持这样所以要做的事情不是很多。</p>
+<p>我们也可以为我们的 Window 菜单提供一些默认的 <code>MDI</code> 处理，因为 <code>MDI</code> 本身就支持这样所以要做的事情不是很多。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case ID_WINDOW_TILE:
         SendMessage(g_hMDIClient, WM_MDITILE, 0, 0);
     break;

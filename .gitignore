@@ -10,3 +10,9 @@ _build/__pycache__/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 截图用的浏览器临时配置
+_build/h1/
+_build/h2/
+_build/h3/
+_build/tmp/

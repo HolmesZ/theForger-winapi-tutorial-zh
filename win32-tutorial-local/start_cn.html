@@ -62,7 +62,7 @@
     <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
     <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
     <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
-    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本、字体与颜色</span></a>
   </div>
   <div class="toc-group">
     <p class="toc-group-title">工具与文档</p>
@@ -97,29 +97,18 @@
       
       <div class="article-body">
 <h2 id="s1">这篇教程讲什么</h2>
-<p>这篇教程试图向你展现使用Win32 
-API写程序的一些基础知识（还有常见的扩展知识）。使用C语言，大多数的C++工具也可以编译。事实上从大多数语言的介绍文章可知，大多数语言皆可调用API，包括Java，汇编语言以及Visual 
-Basic.但是我将不会提到这些语言的代码例子，你想使用其它语言的话，请自己参考相关资料，不过有好几个使用过此教程的人都对我说用上面的这些语言都是可行的。<br>
-<br>
-　　本教程不会教你C语言，也不会教你怎么使用你喜欢的编译器（Borland C++，Visual 
-C++，LCC-Win32，等等）。但是我将在附表中就我对编译器的所知提供一些说明。<br>
-<br>
-　　如果你不知道macro或typedef是什么，或switch()语句如何工作，那你要先回去找一本好的C语言的教程学习一下。</p>
+<p>本教程介绍用 Win32 API 编写 Windows 程序的基础知识，也涵盖一些常见的扩展话题。示例代码使用 C 语言，多数 C++ 编译器同样可以编译。严格说来，几乎所有语言都能调用 Win32 API——Java、汇编、Visual Basic 都可以——但本教程只给出 C 的例子；若你想用其它语言，请自行查阅相应资料。也有不少读者反馈，换成上面这些语言同样可行。</p>
+<p>本教程不教你 C 语言，也不教你使用某一款编译器（Borland C++、Visual C++、LCC-Win32 等）。关于编译器，我只在附表中写下自己了解的部分。</p>
+<p>如果你还不清楚<strong>宏（macro）</strong>和 <strong>typedef</strong> 是什么，或者不明白 <code>switch()</code> 语句如何工作，建议先找一本好的 C 语言教材补一补。</p>
 <h2 id="s2">重要说明</h2>
-<p>在此文档的某些部分我将指出某些地方很重要。因为很多人在不閱读它们情況下造成理解困难，你如果不閱读，你很可能也陷入困难。 第一个就是：</p>
-<p><strong>以zip打包的源代码范例不是可选可不选的！</strong>我沒有把所有的代码放在教程中，只放了那些与我正在讨论问题相关的。要想知道这里的代码怎么与其它部分配合，就必须去看zip文件中的源代码。<br>
-<br>
-　　好！第二个：<br>
-<br>
-　　<strong>把整个文档看完。</strong>如果你在读某章节遇到了问题，请耐心一点，很可能在后面一点就可以找到答案。如果你实在不能忍受这种无知的状态，请在到IRC频道上去提问或发出求助邮件之前至少跳过一点或在余下的文档中搜一下(是的，计算机可以搜索)。<br>
-<br>
-　　另外一点就是一个关于话题A的问题很可能在关于话题B或C的讨论中得到解答，也有可能是话题L。所以多看看，找一下。<br>
-<br>
-　　好，东扯西拉暂时告一段落，我们来试些实际代码。</p>
-<h3 id="s3">最简单的Win32程序</h3>
-<p>如果你是一个完全的新手，就让我们来确认一下你可以编译一个基本的windows程序。把下面这些代码弄到你的编译器中去编译一下，如果一切正常你就得到有史以来最简易的程序之一。<br>
-<br>
-　　记得以C来编译，不是以C++.可能沒有关系，但这里的代码都是C，在正确的轨道，行驶还是好些。大多数情況，你要做的就是把文件的扩展名写成.c而不是.cpp.。如果这些话伤了你的脑筋的话，就把文件名写成test.c并用它就行了。</p>
+<p>下文有些地方我会特意标出「重要」，因为很多人跳过这些提示，结果卡在理解上。若你也跳过，很可能同样受阻。第一条：</p>
+<p><strong>随教程打包的 zip 源码不是可选项。</strong> 我没有把完整代码都贴在正文里，只贴与当前话题相关的片段。想知道这些片段如何与其余部分拼合，必须对照 zip 里的源码阅读。</p>
+<p>第二条：<strong>把整篇文档读完。</strong> 如果在某一章卡住，请耐心往下看——答案往往就在后面几节。实在等不及，也请先在后续内容里搜一搜（计算机是可以搜索的），再去 IRC 频道提问或发求助邮件。</p>
+<p>还有一点：关于话题 A 的疑问，答案可能出现在话题 B 或 C 的讨论里，甚至可能出现在很靠后的章节。多翻翻，别急着下结论。</p>
+<p>闲话到此为止，来看点真正的代码。</p>
+<h2 id="s3">最简单的 Win32 程序</h2>
+<p>如果你完全是新手，我们先确认你能编译一个基本的 Windows 程序。把下面的代码放进编译器编译一下；一切正常的话，你会得到有史以来最简单的程序之一。</p>
+<p>注意用 C 编译，而不是 C++。差别未必明显，但本教程的代码都是 C，走对路总归稳当些。多数情况下，你要做的只是把扩展名写成 <code>.c</code> 而不是 <code>.cpp</code>。若嫌麻烦，直接存成 <code>test.c</code> 即可。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#include &lt;windows.h&gt;
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, 
@@ -128,33 +117,21 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     MessageBox(NULL, "Goodbye, cruel world!", "Note", MB_OK);
     return 0;
 }</code></pre></div>
-<p>如果不行，首先閱读得到的任何错误提示，并在帮助文档或任何其它跟你编译器配套的文档中查找它们。<strong>确定你是以一个Win32 
-GUI(不是Console)的工程/makefile/目标来编译的</strong>。不幸的是，这一点上我也帮不了什么，对于不同的编译器(不同的人)，解決方法不同。</p>
-<p>你可能得到一些警告说你沒有使用WinMain()传递的那些参数。这沒关系。现在我们确定你能编译一个程序了，我们来看一下代码……</p>
+<p>如果编译不通过，先读错误提示，再到编译器自带的帮助文档里查。请确认你建的是 <strong>Win32 GUI 工程</strong>，而不是 Console 工程——工程类型、编译目标或 makefile 都要对应。这一点我帮不上太多忙，不同编译器、不同人的配置各不相同。</p>
+<p>编译时可能提示 <code>WinMain()</code> 的某些参数未被使用，这没关系。既然确认你能编译程序了，我们来看代码……</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
    LPSTR lpCmdLine, int nCmdShow)</code></pre></div>
-<p>WinMain()是Windows中与DOS或UNIX的main()的等价物。这是你的程开始执行的入口。参数如下：<br>
-HINSTANCE hInstance<br>
-　　程序可执行模块的句柄(內存中的.exe文件).<br>
-HINSTANCE hPrevInstance<br>
-　　在Win32程序中总是为NULL.<br>
-LPSTR lpCmdLine<br>
-　　命令行参数组成的一个单字符串。不包括程序名字。<br>
-int nCmdShow<br>
-　　一个将要传递给ShowWindow()的整数，我们在后面进行讨论。</p>
-<p><br>
-　　hInstance用作装入资源或其它的以模块为单位的任务。一个模块是一个装入到你程序的exe或dll。对于本教程的大多数部分(如果不是全部的话)，我们只关心一种模块，就是exe模块。<br>
-<br>
-　　hPrevInstance在Win16时代曾经用作你程序的前面已经运行的实例（如果有的话）。现在已经不用了，在Win32中你忽略它就行了。</p>
+<p><code>WinMain()</code> 相当于 DOS 或 UNIX 里的 <code>main()</code>，是程序开始执行的入口。参数含义如下：</p>
+<ul class="list"><li><code>HINSTANCE hInstance</code>：程序实例的句柄，即内存中的那个 .exe 模块。</li><li><code>HINSTANCE hPrevInstance</code>：在 Win32 中恒为 <code>NULL</code>。</li><li><code>LPSTR lpCmdLine</code>：命令行参数拼成的单个字符串，不含程序名。</li><li><code>int nCmdShow</code>：一个整数，稍后会传给 <code>ShowWindow()</code>。</li></ul>
+<p><code>hInstance</code> 用于装载资源，或完成其它以模块为单位的操作。所谓<strong>模块</strong>，就是装入进程的 exe 或 dll；本教程几乎只关心 exe 这一种。</p>
+<p><code>hPrevInstance</code> 在 Win16 时代用来指代同一程序此前已经运行的实例。如今它已无意义，直接忽略即可。</p>
 <h2 id="s4">调用规则</h2>
-<p>WINAPI指定调用规则并被定义为_stdcall。要是你不知道它是干什么用的，先不管它，在我们的这个教程中它对我们沒有影响。记住在这个位置我们需要它就是了。</p>
-<h2 id="s5">Win32数据类型</h2>
-<p>你会发现很多普通的关键字或类型在windows中有特定的定义。UINT是unsigned　int，LPSTR是char*等等……你怎么用完全取決于你自己。你要是喜欢char*超过了LPSTR，那就用就是了。当然在你替換一个数据类型前你要确定你知道它是什么。</p>
-<p>就记住一些容易记住的东西就夠了。LP前缀代表Long 
-Pointer。在Win32中，Long这个部分已经是过时的概念，不要管它。要是不知道指针是什么的话，你可以 
-1)去找一本好的C语言教程，或 2)直接往下读，弄得头脑混乱。我是推荐第一种方案的，但很多人使用第二种(我也是：)。到时候別说我沒有提醒你。</p>
-<p>接下来，一个C接在LP后面表示是常量指针。LPCSTR表示一个指向不会也不能被修改的常量字符串的指针。LPSTR指向的就不是常量的，可以被修改。</p>
-<p>你可能还会看到一个T混在里面。现在不要管它，除非你打算与Unicode打交道，它沒有其它的意义。</p>
+<p><code>WINAPI</code> 指定调用约定，它的定义是 <code>__stdcall</code>。不清楚它做什么也没关系：在本教程里它不影响你理解代码，照写即可。</p>
+<h2 id="s5">Win32 数据类型</h2>
+<p>你会发现许多常见的关键字和类型在 Windows 中有专门定义：<code>UINT</code> 就是 <code>unsigned int</code>，<code>LPSTR</code> 就是 <code>char*</code>，等等。用哪种写法随你——若你更喜欢 <code>char*</code>，尽管用。但在替换某个类型之前，请先确认你知道它本来的含义。</p>
+<p>记住几条要点即可。<code>LP</code> 前缀代表 <strong>Long Pointer</strong>；在 Win32 中「Long」已属历史遗留，不必深究。如果你还不知道指针是什么，建议先找本 C 语言教材补课，或者硬着头皮往下读——前者更省事，虽然很多人选了后者（我当年也是）。</p>
+<p><code>LP</code> 后面再跟一个 <code>C</code>，表示指向常量的指针。<code>LPCSTR</code> 指向的字符串不可修改；<code>LPSTR</code> 指向的则可以修改。</p>
+<p>你还会看到 <code>T</code> 混在其中（如 <code>LPTSTR</code>）。暂时不用管它，除非你打算处理 Unicode——除此之外它没有别的含义。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><span class="pager-link is-empty"></span><a class="pager-link pager-next" href="simple_window_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">一个简单的窗口</span></a></nav>
