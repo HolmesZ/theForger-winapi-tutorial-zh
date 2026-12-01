@@ -8,6 +8,8 @@
 
 对初学者来说，请先把上一章那个窗口编译好，确认它能跑起来；然后在这个例子上直接改，或者拷到新工程里改都行。
 
+## 目标
+
 我们要加的功能是：用户点击窗口时，弹出一个对话框显示本程序的文件名。不算酷，但足够说明消息处理的基本套路。先看看现在的 `WndProc()` 长什么样：
 
 ```c
@@ -27,6 +29,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 ```
+
+## 在 WndProc 里加一个分支
 
 要处理鼠标点击，就得为 `WM_LBUTTONDOWN`（左键按下）增加一个分支；右键和中键对应的消息分别是 `WM_RBUTTONDOWN` 与 `WM_MBUTTONDOWN`。
 
@@ -54,6 +58,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 ```
 
 各个 `case` 的先后顺序基本无所谓，但**每个分支末尾的 `break` 千万别漏**——漏掉会「贯穿」到下一个分支。可以看到，我们只是在 `switch()` 里多加了一个 `case`。接下来要让程序执行到这个分支时真的做点什么。
+
+## 要执行的那两行代码
 
 先把要执行的代码写出来（显示程序自身的文件名），再考虑怎么塞进程序。从下一章起，我只给出片段，由你自己合并——对我来说少打些字，对你来说更灵活，这些片段可以用在任何程序里。不知道怎么合？参考 zip 中对应本章的完整工程。
 
@@ -93,9 +99,13 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 }
 ```
 
+## 为什么需要那对花括号
+
 留意那对新增的花括号 `{}`。在 `switch()` 的 `case` 里声明变量时必须加上它：否则变量的作用域会跨过后面几个 `case` 标签，编译器多半会报「jump to case label crosses initialization」之类的错误。这属于 C 语言的基础规则，但常有人在这里卡住，所以特意点出来。
 
 代码加好后编译。一切正常的话，点击窗口就会弹出一个对话框，里面是本程序的 .exe 文件名。
+
+## 取到程序自身的文件名
 
 这里用了两个新变量：`hInstance` 和 `szFileName`。查一下 `GetModuleFileName()` 的文档，第一个参数类型是 `HINSTANCE`，指向可执行文件——也就是我们自己的 .exe。这个值从哪来？`GetModuleHandle()` 给了答案：它的文档说明，传入 `NULL` 会返回「调用进程的可执行文件」的句柄，正是我们需要的 `HINSTANCE`。合起来就是：
 
@@ -114,6 +124,8 @@ char szFileName[MAX_PATH];
 调用之后，`szFileName` 里就是本程序的完整路径，以 null 结尾。再交给 `MessageBox()`，用最简单的方式显示出来。
 
 再编译一次：点击窗口，应当弹出带 .exe 文件名的对话框。
+
+## 完整代码
 
 若结果不符，下面是完整代码，对照一下看差在哪里。
 

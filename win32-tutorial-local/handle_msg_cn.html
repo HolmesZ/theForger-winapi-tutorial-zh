@@ -101,6 +101,7 @@
 <p>不错，现在我们有窗口了。不过除了 <code>DefWindowProc()</code> 允许它做的那些事——拉伸、最大化之类——它什么也干不了，实在谈不上激动人心。</p>
 <p>下一章我会演示如何在你已有的代码上加点新功能。这一章先讲清楚一件事：什么叫「处理这个消息」，以及「在这里处理」到底该写在哪里。希望看完你就明白该怎么做，不必先读一个完整的例子。</p>
 <p>对初学者来说，请先把上一章那个窗口编译好，确认它能跑起来；然后在这个例子上直接改，或者拷到新工程里改都行。</p>
+<h2 id="s1">目标</h2>
 <p>我们要加的功能是：用户点击窗口时，弹出一个对话框显示本程序的文件名。不算酷，但足够说明消息处理的基本套路。先看看现在的 <code>WndProc()</code> 长什么样：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -117,6 +118,7 @@
     }
     return 0;
 }</code></pre></div>
+<h2 id="s2">在 WndProc 里加一个分支</h2>
 <p>要处理鼠标点击，就得为 <code>WM_LBUTTONDOWN</code>（左键按下）增加一个分支；右键和中键对应的消息分别是 <code>WM_RBUTTONDOWN</code> 与 <code>WM_MBUTTONDOWN</code>。</p>
 <p>所以，当我说「处理某个消息」时，意思就是在窗口类的 <code>WndProc()</code> 里加上这样一段：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -138,6 +140,7 @@
    return 0;
 }</code></pre></div>
 <p>各个 <code>case</code> 的先后顺序基本无所谓，但<strong>每个分支末尾的 `break` 千万别漏</strong>——漏掉会「贯穿」到下一个分支。可以看到，我们只是在 <code>switch()</code> 里多加了一个 <code>case</code>。接下来要让程序执行到这个分支时真的做点什么。</p>
+<h2 id="s3">要执行的那两行代码</h2>
 <p>先把要执行的代码写出来（显示程序自身的文件名），再考虑怎么塞进程序。从下一章起，我只给出片段，由你自己合并——对我来说少打些字，对你来说更灵活，这些片段可以用在任何程序里。不知道怎么合？参考 zip 中对应本章的完整工程。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">GetModuleFileName(hInstance, szFileName, MAX_PATH);
 MessageBox(hwnd, szFileName, "This program is:", MB_OK | MB_ICONINFORMATION);</code></pre></div>
@@ -168,8 +171,10 @@ MessageBox(hwnd, szFileName, "This program is:", MB_OK | MB_ICONINFORMATION);</c
     }
     return 0;
 }</code></pre></div>
+<h2 id="s4">为什么需要那对花括号</h2>
 <p>留意那对新增的花括号 <code>{}</code>。在 <code>switch()</code> 的 <code>case</code> 里声明变量时必须加上它：否则变量的作用域会跨过后面几个 <code>case</code> 标签，编译器多半会报「jump to case label crosses initialization」之类的错误。这属于 C 语言的基础规则，但常有人在这里卡住，所以特意点出来。</p>
 <p>代码加好后编译。一切正常的话，点击窗口就会弹出一个对话框，里面是本程序的 .exe 文件名。</p>
+<h2 id="s5">取到程序自身的文件名</h2>
 <p>这里用了两个新变量：<code>hInstance</code> 和 <code>szFileName</code>。查一下 <code>GetModuleFileName()</code> 的文档，第一个参数类型是 <code>HINSTANCE</code>，指向可执行文件——也就是我们自己的 .exe。这个值从哪来？<code>GetModuleHandle()</code> 给了答案：它的文档说明，传入 <code>NULL</code> 会返回「调用进程的可执行文件」的句柄，正是我们需要的 <code>HINSTANCE</code>。合起来就是：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HINSTANCE hInstance = GetModuleHandle(NULL);</code></pre></div>
 <p>第二个参数，继续查文档：它是「用于接收该模块文件名与路径的缓冲区指针」，类型为 <code>LPTSTR</code>（文档较旧的话写作 <code>LPSTR</code>）。既然 <code>LPSTR</code> 就是 <code>char*</code>，我们干脆定义一个字符数组：</p>
@@ -177,6 +182,7 @@ MessageBox(hwnd, szFileName, "This program is:", MB_OK | MB_ICONINFORMATION);</c
 <p><code>MAX_PATH</code> 是 <code>&lt;windows.h&gt;</code> 中定义的宏，表示 Win32 下文件名缓冲区的最大长度（260）。把它一并传给 <code>GetModuleFileName()</code>，函数才知道缓冲区有多大，不会写越界。</p>
 <p>调用之后，<code>szFileName</code> 里就是本程序的完整路径，以 null 结尾。再交给 <code>MessageBox()</code>，用最简单的方式显示出来。</p>
 <p>再编译一次：点击窗口，应当弹出带 .exe 文件名的对话框。</p>
+<h2 id="s6">完整代码</h2>
 <p>若结果不符，下面是完整代码，对照一下看差在哪里。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#include &lt;windows.h&gt;
 
@@ -268,7 +274,23 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
   </main>
 </div>
 
-
+<aside class="pagetoc" id="pageToc">
+  <div class="pagetoc-tab" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+    <span>本页</span>
+  </div>
+  <nav class="pagetoc-panel" aria-label="本页目录">
+    <p class="pagetoc-title">本页目录</p>
+    <ol class="pagetoc-list">
+        <li><a href="#s1">目标</a></li>
+        <li><a href="#s2">在 WndProc 里加一个分支</a></li>
+        <li><a href="#s3">要执行的那两行代码</a></li>
+        <li><a href="#s4">为什么需要那对花括号</a></li>
+        <li><a href="#s5">取到程序自身的文件名</a></li>
+        <li><a href="#s6">完整代码</a></li>
+    </ol>
+  </nav>
+</aside>
 <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
   <div class="search-panel">
     <div class="search-bar">

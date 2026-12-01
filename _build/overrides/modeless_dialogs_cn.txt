@@ -4,6 +4,8 @@
 
 这次来看 `CreateDialog()`——`DialogBox()` 的姊妹函数。两者的区别在于：`DialogBox()` 自带消息循环，直到对话框关闭才返回；而 `CreateDialog()` 更像 `CreateWindowEx()` 创建出来的普通窗口，立即返回，之后的消息都送进你自己的消息循环，就跟主窗口的消息一样。前者叫**模态**对话框，后者叫**非模态**（无模态）对话框。
 
+## 创建工具栏对话框
+
 对话框的创建方式和上一章相同，只是这回还要给对话框加上工具窗口的扩展样式，让标题栏呈现典型工具栏那种较窄的样子。我用的资源是这样的：
 
 ```rc
@@ -40,6 +42,8 @@ HWND g_hToolbar = NULL;
 ```
 
 务必检查返回值——这永远是个好习惯。拿到非 `NULL` 的句柄后，用 `ShowWindow()` 把它显示出来；若换成 `DialogBox()`，这一步就不必了，系统会替你调用。
+
+## 对话过程
 
 接着写这个工具栏的对话过程：
 
@@ -78,6 +82,8 @@ BOOL CALLBACK ToolDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
         PostQuitMessage(0);
     break;
 ```
+
+## 显示、隐藏与消息循环
 
 另外，我们希望能随时显示或隐藏这个工具栏，于是在菜单里加了两个命令，并这样处理：
 

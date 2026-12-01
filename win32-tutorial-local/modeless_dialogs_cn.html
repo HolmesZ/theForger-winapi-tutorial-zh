@@ -99,6 +99,7 @@
 <p>范例：dlg_two</p>
 <figure class="figure"><img src="assets/img/dlg_two.gif" alt="程序运行效果" loading="lazy"></figure>
 <p>这次来看 <code>CreateDialog()</code>——<code>DialogBox()</code> 的姊妹函数。两者的区别在于：<code>DialogBox()</code> 自带消息循环，直到对话框关闭才返回；而 <code>CreateDialog()</code> 更像 <code>CreateWindowEx()</code> 创建出来的普通窗口，立即返回，之后的消息都送进你自己的消息循环，就跟主窗口的消息一样。前者叫<strong>模态</strong>对话框，后者叫<strong>非模态</strong>（无模态）对话框。</p>
+<h2 id="s1">创建工具栏对话框</h2>
 <p>对话框的创建方式和上一章相同，只是这回还要给对话框加上工具窗口的扩展样式，让标题栏呈现典型工具栏那种较窄的样子。我用的资源是这样的：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>IDD_TOOLBAR DIALOGEX 0, 0, 98, 52
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
@@ -126,6 +127,7 @@ END</code></pre></div>
         }
     break;</code></pre></div>
 <p>务必检查返回值——这永远是个好习惯。拿到非 <code>NULL</code> 的句柄后，用 <code>ShowWindow()</code> 把它显示出来；若换成 <code>DialogBox()</code>，这一步就不必了，系统会替你调用。</p>
+<h2 id="s2">对话过程</h2>
 <p>接着写这个工具栏的对话过程：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">BOOL CALLBACK ToolDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
 {
@@ -155,6 +157,7 @@ END</code></pre></div>
         DestroyWindow(g_hToolbar);
         PostQuitMessage(0);
     break;</code></pre></div>
+<h2 id="s3">显示、隐藏与消息循环</h2>
 <p>另外，我们希望能随时显示或隐藏这个工具栏，于是在菜单里加了两个命令，并这样处理：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_COMMAND:
         switch(LOWORD(wParam))
@@ -191,7 +194,20 @@ END</code></pre></div>
   </main>
 </div>
 
-
+<aside class="pagetoc" id="pageToc">
+  <div class="pagetoc-tab" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+    <span>本页</span>
+  </div>
+  <nav class="pagetoc-panel" aria-label="本页目录">
+    <p class="pagetoc-title">本页目录</p>
+    <ol class="pagetoc-list">
+        <li><a href="#s1">创建工具栏对话框</a></li>
+        <li><a href="#s2">对话过程</a></li>
+        <li><a href="#s3">显示、隐藏与消息循环</a></li>
+    </ol>
+  </nav>
+</aside>
 <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
   <div class="search-panel">
     <div class="search-bar">

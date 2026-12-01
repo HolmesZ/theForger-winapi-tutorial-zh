@@ -259,6 +259,7 @@ def walk(node, out, state):
                 state['hid'] += 1
                 lvl = 2
                 out.append('<h%d id="s%d">%s</h%d>' % (lvl, state['hid'], frag, lvl))
+                state['outline'].append(('s%d' % state['hid'], plain(frag)))
                 state['text'] += ' ' + plain(frag)
             continue
         if n == 'pre':

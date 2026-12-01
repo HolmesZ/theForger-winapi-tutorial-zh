@@ -101,6 +101,7 @@
 <p>资源是打包在可执行文件里的预定义二进制数据。资源由<strong>资源脚本</strong>创建，也就是扩展名为 <code>.rc</code> 的文件。商业编译器一般自带可视化资源编辑器，多数时候不必手写脚本；但有些场合还是得动手——比如你用的编译器没有编辑器，或者它的编辑器不支持你要的功能。</p>
 <p>麻烦之处在于，各家编译器处理资源的方式并不一致。这里只讲通用、够用的那部分。</p>
 <p>MSVC++ 的资源编辑器让手工编辑变得相当别扭：它会往文件里塞私有格式，还会把你手动写的内容搅乱。一般来说你不必为手写 <code>.rc</code> 操心，但知道怎么改它总有好处。另一件烦人的事是，MSVC++ 总把资源头文件命名为 <code>resource.h</code>，哪怕你想换个名字。为叙述方便，下面暂时沿用这个约定；如何在编译器附表中修改，后文会提到。</p>
+<h2 id="s1">资源脚本与图标</h2>
 <p>先看一个最简单的资源脚本，只包含一个图标：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>#include "resource.h"
 
@@ -109,6 +110,7 @@ IDI_MYICON ICON "my_icon.ico"</code></pre></div>
 <p>那 <code>#include "resource.h"</code> 是干什么的？程序需要某种方式指明「我要用哪个图标」，最省事的办法就是给它一个独一无二的 ID（<code>IDI_MYICON</code>）。于是我们建一个 <code>resource.h</code>，在资源脚本和源文件里同时包含它：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define IDI_MYICON  101</code></pre></div>
 <p>这里给 <code>IDI_MYICON</code> 赋了 101。你当然可以把这个符号忘掉，直接用 101 引用图标；但符号名表意更清楚，资源一多也更容易记。</p>
+<h2 id="s2">添加菜单资源</h2>
 <p>接着添加一个 <code>MENU</code> 资源：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>#include "resource.h"
 
@@ -127,6 +129,7 @@ END</code></pre></div>
 
 #define ID_FILE_EXIT	4001</code></pre></div>
 <p>工程一大，生成这些标识并让它们始终对得上，是件很琐碎的事——这也是很多人依赖可视化编辑器的原因。不过编辑器偶尔也会出错，比如多个资源项拿到同一个 ID，这类问题只能自己收拾。</p>
+<h2 id="s3">在程序里使用资源</h2>
 <p>下面看看程序里怎么使用资源。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HICON hMyIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_MYICON));</code></pre></div>
 <p><code>LoadIcon()</code> 以及许多使用资源的函数，第一个参数都是当前运行实例的句柄（<code>WinMain()</code> 里就有，也可以像前面章节讲的那样用 <code>GetModuleHandle()</code> 取）。第二个参数是资源标识。</p>
@@ -145,7 +148,20 @@ END</code></pre></div>
   </main>
 </div>
 
-
+<aside class="pagetoc" id="pageToc">
+  <div class="pagetoc-tab" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+    <span>本页</span>
+  </div>
+  <nav class="pagetoc-panel" aria-label="本页目录">
+    <p class="pagetoc-title">本页目录</p>
+    <ol class="pagetoc-list">
+        <li><a href="#s1">资源脚本与图标</a></li>
+        <li><a href="#s2">添加菜单资源</a></li>
+        <li><a href="#s3">在程序里使用资源</a></li>
+    </ol>
+  </nav>
+</aside>
 <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
   <div class="search-panel">
     <div class="search-bar">
