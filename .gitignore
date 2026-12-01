@@ -12,7 +12,6 @@ _build/__pycache__/
 Thumbs.db
 
 # 截图用的浏览器临时配置
-_build/h1/
-_build/h2/
-_build/h3/
+_build/h*/
+_build/edge*/
 _build/tmp/
