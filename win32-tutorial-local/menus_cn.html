@@ -97,6 +97,7 @@
       
       <div class="article-body">
 <p>范例：menu_one</p>
+<figure class="figure"><img src="assets/img/menu_one.gif" alt="程序运行效果" loading="lazy"></figure>
 <p>这一节讲怎么给窗口加上最基本的菜单。</p>
 <p>通常的做法是使用预先做好的<strong>菜单资源</strong>：它写在 <code>.rc</code> 文件里，编译后链接进你的 .exe。这块内容各家编译器差别很大，商业编译器都带资源编辑器，可以直接画菜单；不过这里我仍把 <code>.rc</code> 的内容摊开给你看，方便你手工修改。我习惯用一个 <code>.h</code> 文件同时被 <code>.rc</code> 和 <code>.c</code> 包含，里面放控件与菜单项的标识。</p>
 <p>你可以从前面那个 <code>simple_window</code> 例子出发，按下面的步骤把代码加进去。</p>

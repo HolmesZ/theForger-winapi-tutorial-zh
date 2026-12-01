@@ -97,6 +97,7 @@
       
       <div class="article-body">
 <p>范例：dlg_two</p>
+<figure class="figure"><img src="assets/img/dlg_two.gif" alt="程序运行效果" loading="lazy"></figure>
 <p>这次来看 <code>CreateDialog()</code>——<code>DialogBox()</code> 的姊妹函数。两者的区别在于：<code>DialogBox()</code> 自带消息循环，直到对话框关闭才返回；而 <code>CreateDialog()</code> 更像 <code>CreateWindowEx()</code> 创建出来的普通窗口，立即返回，之后的消息都送进你自己的消息循环，就跟主窗口的消息一样。前者叫<strong>模态</strong>对话框，后者叫<strong>非模态</strong>（无模态）对话框。</p>
 <p>对话框的创建方式和上一章相同，只是这回还要给对话框加上工具窗口的扩展样式，让标题栏呈现典型工具栏那种较窄的样子。我用的资源是这样的：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>IDD_TOOLBAR DIALOGEX 0, 0, 98, 52

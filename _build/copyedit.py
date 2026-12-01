@@ -13,6 +13,7 @@ PLAIN_WORDS = {
     'Windows', 'Win32', 'Win16', 'API', 'GDI', 'MFC', 'SDK', 'IDE', 'DLL', 'EXE',
     'MSDN', 'Visual', 'Studio', 'Basic', 'Java', 'IRC', 'PayPal', 'CD', 'CPU',
     'Vista', 'NT', 'DOS', 'UNIX', 'Netscape', 'Borland', 'Microsoft',
+    'MDI', 'SDI', 'UI', 'ID', 'OK', 'Cancel',
 }
 
 # 常见 Win32 类型、消息与常量

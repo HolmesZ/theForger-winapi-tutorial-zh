@@ -330,6 +330,11 @@ def parse_override(text):
             i += 1
             blocks.append(('code', '\n'.join(code), lang))
             continue
+        m_img = re.match(r'^!\[(.*?)\]\((.+?)\)\s*$', line)
+        if m_img:
+            blocks.append(('img', m_img.group(1), m_img.group(2)))
+            i += 1
+            continue
         if line.startswith('- '):
             items = []
             while i < n and lines[i].startswith('- '):
@@ -355,9 +360,12 @@ def render_override(blocks, state):
         kind, val = item[0], item[1]
         if kind == 'code':
             out.append(render_code(val, item[2]))
+        elif kind == 'img':
+            out.append('<figure class="figure"><img src="assets/img/%s" alt="%s" loading="lazy"></figure>'
+                       % (esc_attr(item[2]), esc_attr(val)))
         elif kind in ('h2', 'h3'):
             hid += 1
-            out.append('<h2 id="s%d">%s</h2>' % (hid, inline_text(val)))
+            out.append('<h2 id="s%d">%s</h2>' % (hid, ce.render_text(val, '', '', None)))
         elif kind == 'ul':
             out.append('<ul class="list">' + ''.join('<li>%s</li>' % inline_text(x) for x in val) + '</ul>')
         else:

@@ -1,0 +1,162 @@
+范例：app_two
+
+![程序运行效果](app_two.jpg)
+
+## 通用文件对话框
+
+打开或保存文件，第一步总得先知道文件名。当然，你可以把文件名硬编码在程序里——但那样程序基本没什么用。
+
+这个任务太常见了，于是系统早就备好了现成的对话框，专门让用户挑文件。最常用的是 `GetOpenFileName()` 与 `GetSaveFileName()`，两者都接收一个 `OPENFILENAME` 结构体作为参数。
+
+```c
+    OPENFILENAME ofn;
+    char szFileName[MAX_PATH] = "";
+
+    ZeroMemory(&ofn, sizeof(ofn));
+
+    ofn.lStructSize = sizeof(ofn); // SEE NOTE BELOW
+    ofn.hwndOwner = hwnd;
+    ofn.lpstrFilter = "Text Files (*.txt)\0*.txt\0All Files (*.*)\0*.*\0";
+    ofn.lpstrFile = szFileName;
+    ofn.nMaxFile = MAX_PATH;
+    ofn.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
+    ofn.lpstrDefExt = "txt";
+
+    if(GetOpenFileName(&ofn))
+    {
+        // Do something usefull with the filename stored in szFileName 
+    }
+```
+
+注意我们用 `ZeroMemory()` 把结构体清零了。这是个好习惯：有些 API 对用不到的参数很挑剔，非 `NULL` 不可；先清零，就不必逐个成员去设。
+
+逐个成员查文档是件苦差事，这里挑要紧的说。`lpstrFilter` 指向一个**以双 `NULL` 结尾**的字符串：其中若干 `\0` 把它切成多个过滤器，每个过滤器由两部分组成。第一段是描述，这里是 `"Text Files (*.txt)"`——括号里的通配符其实可有可无，纯粹是写给人看的；第二段才是真正的通配符 `"*.txt"`。第二个过滤器同理，只不过它是「所有文件」的通用项。想加更多过滤器，照此办理即可。
+
+结尾那个额外的 `\0` 通常不用自己写——编译器会像处理普通字符串常量那样，自动补上第二个终止符。
+
+`lpstrFile` 指向用来接收文件名的缓冲区。文件名最长不会超过 `MAX_PATH`，所以缓冲区也按这个大小分配。
+
+`Flags` 里的几个标志分别表示：用资源管理器的对话框样式（`OFN_EXPLORER`）、文件必须已存在（`OFN_FILEMUSTEXIST`，毕竟我们只想打开、不想新建）、隐藏「只读方式打开」这个我们不打算支持的选项（`OFN_HIDEREADONLY`）。
+
+最后 `lpstrDefExt` 给了默认扩展名：用户若只输入 `foo` 而目录里没有这个文件，对话框会在放弃之前试着打开 `foo.txt`。
+
+保存文件的代码与打开几乎相同，只是标志要换一换，让选项更适合「写」这个动作：
+
+```c
+    ofn.Flags = OFN_EXPLORER | OFN_PATHMUSTEXIST | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
+```
+
+这时不再要求文件已存在，但要求**目录**存在——我们不想替用户顺手建目录。另外，若用户选了一个已存在的文件，要提示他是否覆盖（`OFN_OVERWRITEPROMPT`）。
+
+**注意**：MSDN 对 `lStructSize` 成员有这样的说明——
+
+> `lStructSize`：指明结构体长度，单位为字节。
+> Windows NT 4.0：用 `WINVER` 和 `_WIN32_WINNT >= 0x500` 编译的程序，应使用 `OPENFILENAME_SIZE_VERSION_400`。
+> Windows 2000/XP：使用 `sizeof(OPENFILENAME)`。
+
+简单说，Windows 2000 之后给这个结构体加了成员，大小随之改变。如果上面的代码跑不起来，多半是编译器给出的大小与操作系统期望的不一致（比如目标系统是 Windows 98 或 NT 4），导致调用失败。这时不妨把 `sizeof(ofn)` 换成 `OPENFILENAME_SIZE_VERSION_400` 试试。这一点是读者提醒我更正的。
+
+## 读写文件
+
+在 Windows 里读写文件有几条路：`io.h` 里的 `open()`/`read()`/`write()`，`stdio.h` 里的 `fopen()`/`fread()`/`fwrite()`，或者 C++ 的 iostream。
+
+不过殊途同归，这些方式最终都会调到 Win32 API 上——也就是这里要用的那一套。你若已经熟悉别的做法，迁移过来并不困难；当然，坚持用自己的方式读写文件也完全没问题。
+
+打开文件用 `OpenFile()` 或 `CreateFile()`。微软建议只用后者：`OpenFile()` 已经过时。`CreateFile()` 相当灵活，对打开方式有很多控制。
+
+## 读
+
+举个例子：用 `GetOpenFileName()` 让用户选好文件之后……
+
+```c
+BOOL LoadTextFileToEdit(HWND hEdit, LPCTSTR pszFileName)
+{
+    HANDLE hFile;
+    BOOL bSuccess = FALSE;
+
+    hFile = CreateFile(pszFileName, GENERIC_READ, FILE_SHARE_READ, NULL,
+        OPEN_EXISTING, 0, NULL);
+    if(hFile != INVALID_HANDLE_VALUE)
+    {
+        DWORD dwFileSize;
+
+        dwFileSize = GetFileSize(hFile, NULL);
+        if(dwFileSize != 0xFFFFFFFF)
+        {
+            LPSTR pszFileText;
+
+            pszFileText = GlobalAlloc(GPTR, dwFileSize + 1);
+            if(pszFileText != NULL)
+            {
+                DWORD dwRead;
+
+                if(ReadFile(hFile, pszFileText, dwFileSize, &dwRead, NULL))
+                {
+                    pszFileText[dwFileSize] = 0; // Add null terminator
+                    if(SetWindowText(hEdit, pszFileText))
+                        bSuccess = TRUE; // It worked!
+                }
+                GlobalFree(pszFileText);
+            }
+        }
+        CloseHandle(hFile);
+    }
+    return bSuccess;
+}
+```
+
+这就是把整个文本文件读进编辑框的完整函数：参数是编辑框句柄和文件名。函数里塞满了错误检查——这并不啰嗦，文件 IO 恰恰是最容易出错的地方，检查必须做。
+
+注意变量 `dwRead`：`ReadFile()` 的结果里我们并不需要它，但这个参数必须提供，否则调用就会失败。
+
+回到 `CreateFile()` 那次调用：`GENERIC_READ` 表示只要读权限；`FILE_SHARE_READ` 表示别的程序也可以在我们打开期间打开它，但同样只能读——若想同时写入，那不行；`OPEN_EXISTING` 表示只打开已存在的文件，不新建、也不覆盖。
+
+文件打开并确认 `CreateFile()` 成功之后，先问清楚文件多大，才知道要分配多少内存。分配完再检查一次是否成功，然后用 `ReadFile()` 把内容从磁盘搬进内存。
+
+这里有个容易忽略的点：API 并不懂什么叫「文本文件」，它们不会替你按行读，也不会在字符串末尾补一个 `NULL`。所以我们要额外多分配一个字节，读完之后自己补上终止符——这样整个缓冲区就能当作一个字符串，直接交给 `SetWindowText()`。
+
+所有步骤都成功后把成功标志置为 `TRUE`。函数返回前还要做收尾：释放分配的内存，关闭文件句柄。
+
+## 写
+
+写文件与读文件大同小异，只是几处细节不同。首先 `CreateFile()` 这次要写权限；文件总是重新创建——已存在就打开并清空，不存在则按常规属性新建。
+
+```c
+BOOL SaveTextFileFromEdit(HWND hEdit, LPCTSTR pszFileName)
+{
+    HANDLE hFile;
+    BOOL bSuccess = FALSE;
+
+    hFile = CreateFile(pszFileName, GENERIC_WRITE, 0, NULL,
+        CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if(hFile != INVALID_HANDLE_VALUE)
+    {
+        DWORD dwTextLength;
+
+        dwTextLength = GetWindowTextLength(hEdit);
+        // No need to bother if there's no text.
+        if(dwTextLength > 0)
+        {
+            LPSTR pszText;
+            DWORD dwBufferSize = dwTextLength + 1;
+
+            pszText = GlobalAlloc(GPTR, dwBufferSize);
+            if(pszText != NULL)
+            {
+                if(GetWindowText(hEdit, pszText, dwBufferSize))
+                {
+                    DWORD dwWritten;
+
+                    if(WriteFile(hFile, pszText, dwTextLength, &dwWritten, NULL))
+                        bSuccess = TRUE;
+                }
+                GlobalFree(pszText);
+            }
+        }
+        CloseHandle(hFile);
+    }
+    return bSuccess;
+}
+```
+
+接着要取得编辑框里的内容作为数据源：先分配缓冲区，再用 `GetWindowText()` 把字符串读出来，最后 `WriteFile()` 写进文件。与 `ReadFile()` 类似，`WriteFile()` 也会通过 `dwWritten` 返回实际写入的字节数，不过一般用不上。

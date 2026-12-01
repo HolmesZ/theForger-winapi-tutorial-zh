@@ -1,0 +1,84 @@
+范例：app_one
+
+![程序运行效果](app_one.gif)
+
+运行时创建控件这个题目，本身没什么稀奇；除非真做出点有用的东西，否则意义不大。所以这一章干脆从一个小型文本编辑器起步，逐步把它做成能打开、编辑、保存文本文件的实用程序。
+
+第一步，也就是本章的内容：建好窗口，再把一个编辑框放进去，作为整个程序的核心。
+
+从前面那个「一个简单的窗口」的框架出发，加上控件标识的 `#define`，并在窗口过程里增加下面两段消息处理：
+
+```c
+#define IDC_MAIN_EDIT	101
+    case WM_CREATE:
+    {
+        HFONT hfDefault;
+        HWND hEdit;
+
+        hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, "EDIT", "", 
+            WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL, 
+            0, 0, 100, 100, hwnd, (HMENU)IDC_MAIN_EDIT, GetModuleHandle(NULL), NULL);
+        if(hEdit == NULL)
+            MessageBox(hwnd, "Could not create edit box.", "Error", MB_OK | MB_ICONERROR);
+
+        hfDefault = GetStockObject(DEFAULT_GUI_FONT);
+        SendMessage(hEdit, WM_SETFONT, (WPARAM)hfDefault, MAKELPARAM(FALSE, 0));
+    }
+    break;
+    case WM_SIZE:
+    {
+        HWND hEdit;
+        RECT rcClient;
+
+        GetClientRect(hwnd, &rcClient);
+
+        hEdit = GetDlgItem(hwnd, IDC_MAIN_EDIT);
+        SetWindowPos(hEdit, NULL, 0, 0, rcClient.right, rcClient.bottom, SWP_NOZORDER);
+    }
+    break;
+```
+
+## 创建控件
+
+和创建其它任何窗口一样，控件也是用 `CreateWindowEx()` 造出来的。把想要的、已经注册过的窗口类名传进去——这里传的是编辑框的类 `"EDIT"`——就得到一个标准编辑框。
+
+用对话框创建控件时，我们只在资源里列出控件清单；等到调用 `DialogBox()` 或 `CreateDialog()` 时，系统读取这份清单，逐个调用 `CreateWindowEx()`，按资源中定义的位置和样式把控件建出来。手工创建无非是把系统替你做的这一步自己写一遍。
+
+```c
+    hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, "EDIT", "", 
+        WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL, 
+        0, 0, 100, 100, hwnd, (HMENU)IDC_MAIN_EDIT, GetModuleHandle(NULL), NULL);
+    if(hEdit == NULL)
+        MessageBox(hwnd, "Could not create edit box.", "Error", MB_OK | MB_ICONERROR);
+```
+
+这个调用指定了一长串样式，实际开发中还常见更长的一串——带上一堆选项的通用控件尤其如此。
+
+最前面四个 `WS_` 样式含义很明确：以本窗口的子窗口形式创建、保持可见、带垂直与水平滚动条。
+
+三个编辑框特有的样式（`ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL`）表示：这个编辑框接受多行文本，并且在文字写到控件底部、右边界时自动滚动。
+
+常规窗口样式（`WS_*`）在 MSDN 中有清单；扩展窗口样式（`WS_EX_*`）见 `CreateWindowEx()` 的文档，那里也能找到各控件特有样式的链接（例子里的 `ES_*` 就属于编辑框特有）。
+
+我们把本窗口的句柄作为父窗口传进去，又给它指定了标识 `IDC_MAIN_EDIT`，方便日后按 ID 取用。位置和大小参数在这里并不重要，因为马上就会响应 `WM_SIZE` 动态调整，让它始终铺满窗口。
+
+## 动态创建的控件的大小调整
+
+只要窗口可以改变大小，就总得写点代码来调整其中控件的位置与尺寸，否则布局很快就会乱掉。
+
+本例只有一个控件，事情比较简单。先用 `GetClientRect()` 取得**客户区**的大小——也就是去掉边框、菜单和标题栏之后，真正归你支配的那块区域。它把结果填进 `RECT` 结构体：`left` 和 `top` 恒为 0，可以不管；`right` 和 `bottom` 就是客户区的宽和高。
+
+```c
+    GetClientRect(hwnd, &rcClient);
+
+    hEdit = GetDlgItem(hwnd, IDC_MAIN_EDIT);
+    SetWindowPos(hEdit, NULL, 0, 0, rcClient.right, rcClient.bottom, SWP_NOZORDER);
+```
+
+接下来用 `GetDlgItem()` 拿到控件句柄（这个 API 对对话框和普通窗口都适用），再调用 `SetWindowPos()` 把它移动、拉伸到填满整个客户区。当然，你也可以改一改传给 `SetWindowPos()` 的数值，做出别的布局，比如只占半边、另外半边留给别的控件。
+
+## 在运行时创建别的控件
+
+其它控件（列表框、按钮等等）我就不再逐个举例了，做法基本一致，重复写多了也烦。翻翻 MSDN，或者手边的 Win32 参考手册，就能查到创建任何一种标准控件所需的消息。
+
+后面的章节还会多次与常见控件打交道，练手的机会多的是。

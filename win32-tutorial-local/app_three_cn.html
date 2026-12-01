@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>应用第三部分：工具栏和状态栏 · theForger's Win32 API 教程（简体中文）</title>
-<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：应用第三部分：工具栏和状态栏">
+<title>应用第三部分:工具栏和状态栏 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：应用第三部分:工具栏和状态栏">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 </head>
@@ -91,39 +91,38 @@
     <article class="article">
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>创建一个简单应用</span></p>
-        <h1>应用第三部分：工具栏和状态栏</h1>
-        <p class="article-meta">第 13 章 · 共 23 章<span class="dot">·</span>约 1.4 千 字</p>
+        <h1>应用第三部分:工具栏和状态栏</h1>
+        <p class="article-meta">第 13 章 · 共 23 章<span class="dot">·</span>约 1.7 千 字</p>
       </header>
       
       <div class="article-body">
-<figure class="figure"><img src="assets/img/app_three.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：app_three</p>
+<figure class="figure"><img src="assets/img/app_three.gif" alt="程序运行效果" loading="lazy"></figure>
 <h2 id="s1">关于通用控件的重要说明</h2>
-<p>对于所有的通用控件，你要用它们之前都要调用 <code>InitCommonControls()</code>.还要#include 
-&lt;<code>commctrl.h</code>&gt;以便使用函数与一些所必须的通用控件的申明与定义。 
-你还需要在链接设置中加上 comctl32.lib，如果它不在那里的话。注意 <code>InitCommonControls()</code>是个旧 API，为了使用更多的功能你可以使用 <code>InitCommonControlsEx()</code>(就是 <code>InitCommonControlSex()</code>)，在使用很多最近才有的通用控件的时候，你也必须要用这个函数。 
-这个地方因为我没有用什么高级功能，所以就用 <code>InitCommonControls()</code>就够了，也简单些。</p>
+<p>使用任何通用控件之前，都要先调用 <code>InitCommonControls()</code>；同时 <code>#include &lt;commctrl.h&gt;</code>，因为函数声明和一堆必需的常量都在里面。还要确认链接设置里加了 <code>comctl32.lib</code>，没有就补上。</p>
+<p>注意 <code>InitCommonControls()</code> 是个旧 API。想要用上更多功能，可以改用 <code>InitCommonControlsEx()</code>；用到较新的通用控件时，这个函数几乎是必须的。</p>
+<p>本例没用什么高级特性，<code>InitCommonControls()</code> 足够了，也简单些。</p>
 <h2 id="s2">工具栏</h2>
-<p>你可以用 <code>CreateToolbarEx()</code>创建一个工具栏，但我在这里不这样用。第一件事情就是要实际地创建一个工具栏……</p>
+<p>创建工具栏可以用 <code>CreateToolbarEx()</code>，不过这里不打算这么干。第一步是先实实在在地把工具栏控件建出来：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    hTool = CreateWindowEx(0, TOOLBARCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0,
         hwnd, (HMENU)IDC_MAIN_TOOL, GetModuleHandle(NULL), NULL);</code></pre></div>
-<p>够简单了吧，<code>TOOLBARCLASSNAME</code> 是在通用控件的头文件中定义的常量。<code>hwnd</code> 是父窗口，也就是你要放工具栏的窗口。<code>IDC_MAIN_TOOL</code> 是一个标识，在后面如果需要的话，可以用 <code>GetDlgItem()</code>和它来获最这个工具栏的 <code>HWND</code>。</p>
+<p>简单吧。<code>TOOLBARCLASSNAME</code> 是通用控件头文件里定义的常量；<code>hwnd</code> 是父窗口，也就是工具栏要放进去的那个窗口；<code>IDC_MAIN_TOOL</code> 是它的标识，日后需要时可以用 <code>GetDlgItem()</code> 凭它取回工具栏的 <code>HWND</code>。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">     // Send the TB_BUTTONSTRUCTSIZE message, which is required for
      // backward compatibility.
      SendMessage(hTool, TB_BUTTONSTRUCTSIZE, (WPARAM)sizeof(TBBUTTON), 0);</code></pre></div>
-<p>需要这个消息来让系统算出你用的是什么版本的通用控件库。因为新版本加了一些新东西到这个结构体中去了，所以有了它的大小就知道你可以用它的哪些功能。</p>
+<p>这条消息必须发：它告诉系统你编译时用的是哪个版本的 <code>TBBUTTON</code> 结构体。新版本通用控件往结构体里加过成员，系统只有知道大小，才能判断哪些功能可以放心使用。</p>
 <h2 id="s3">工具栏按钮</h2>
-<p>基本的工具栏上按钮图片有两个来源，标准按钮是 comctl32 提供的，用户定义的是你自己创建的。<strong>注意：</strong>按钮和图片是分别加到工具栏上去的……先加一些图片，再加一些按钮，最后告诉它哪个按钮用哪个图片。</p>
+<p>工具栏上的按钮图片有两个来源：一类是 <code>comctl32</code> 自带的标准按钮图，另一类是你自己准备的。</p>
+<p>请注意，<strong>图片和按钮是分两步加进去的</strong>：先把图片加进工具栏的图片列表，再添加按钮，最后指明每个按钮用列表里的哪张图。</p>
 <h2 id="s4">添加标准按钮</h2>
-<p>现在我们创建了一个工具栏了，我们要向它加一些按钮。最常用的图片就在通用控件库中，所以我们不需要对每个程序来创建，添加一遍就可以使用了。</p>
-<p>首先我们申明一个 <code>TBBUTTON</code> 和 <code>TBADDBITMAP</code>。</p>
+<p>工具栏有了，接着往里加按钮。最常用的图标就在通用控件库里，不必每个程序都自己做一套，加进去就能用。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    TBBUTTON tbb[3];
     TBADDBITMAP tbab;</code></pre></div>
-<p>然后我们向工具栏添加标准的图片，就用通用控件库中定义好的图片表……</p>
+<p>先声明一个 <code>TBBUTTON</code> 数组和一个 <code>TBADDBITMAP</code> 结构体。然后添加标准图片，用的是通用控件库里定义好的图片表：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    tbab.hInst = HINST_COMMCTRL;
     tbab.nID = IDB_STD_SMALL_COLOR;
     SendMessage(hTool, TB_ADDBITMAP, 0, (LPARAM)&amp;tbab);</code></pre></div>
-<p>现在我们装入了我们的图片，我们可以添加一些按钮，使用它们……</p>
+<p>图片就位，现在可以加按钮了：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    ZeroMemory(tbb, sizeof(tbb));
     tbb[0].iBitmap = STD_FILENEW;
     tbb[0].fsState = TBSTATE_ENABLED;
@@ -141,26 +140,25 @@
     tbb[2].idCommand = ID_FILE_SAVEAS;
 
     SendMessage(hTool, TB_ADDBUTTONS, sizeof(tbb)/sizeof(TBBUTTON), (LPARAM)&amp;tbb);</code></pre></div>
-<p>这里我们用标准图片来分别添加一个 New，Open 和 Save As 按钮，这样做一般是需要的，因为用户已经习惯了它们，知道它们是干什么的。</p>
-<p>每个图片在图片表中的编号在通用控件头文件中定义好了，并在 MSDN 中有说明。</p>
-<p>我们给每个按钮配置一个标识(<code>ID_FILE_NEW</code> 等等……)，跟相应的菜单项的标识是一模一样的。 
-这些按钮可以如同相应的菜单项产生一样的 <code>WM_COMMAND</code> 消息，所以不用额外的处理了！如果我们添加了一个不跟相应的菜单对应的按钮，我们只需要搞个新的标识并在 <code>WM_COMMAND</code> 中加一点处理代码就行了。</p>
-<p>可能你会在想我传给 <code>TB_ADDBUTTONS</code> 的这个怪怪的 wParam 是干什么的。它是来计算在数组 tbb 中的按钮数目这样我们就不用写个固定的值。如果我写个 3 
-这里可能是正确的，但是如果我一会加了一个按钮我就要把它攺为 4，这样做起来就很不好……你总是一个地方的变动引起尽可能少的别的地方的变动。比如如果 sizeof(<code>TBBUTTON</code>)是 16 字节(我自己做个比喻，其实是跟平台相关)这样我们有三个按钮的话 sizeof(tbb)就是 16*3 或 48。然后 48/16 就是我们的按钮数目，3。</p>
+<p>这里用标准图片分别做了「新建」「打开」「另存为」三个按钮。这几个按钮值得做——用户早就习惯了它们，一看就知道是干什么的。</p>
+<p>每张图片在图片表里的编号，通用控件头文件里都有定义，MSDN 中也有说明。</p>
+<p>我们给每个按钮都配了标识（<code>ID_FILE_NEW</code> 等等），与对应菜单项的标识<strong>完全一致</strong>。于是这些按钮会发出和菜单项一样的 <code>WM_COMMAND</code> 消息，一行额外代码都不用写！如果加了某个没有对应菜单项的按钮，那就给它起个新标识，再在 <code>WM_COMMAND</code> 里补一段处理代码。</p>
+<p>你可能会好奇传给 <code>TB_ADDBUTTONS</code> 的那个古怪 <code>wParam</code> 是什么意思——它是按钮的个数。写死成 3 当然也行，可一旦再加一个按钮就得改成 4，这种改法很糟糕：应尽量让一处变动牵动的地方最少。这里用 <code>sizeof(tbb) / sizeof(TBBUTTON)</code> 算出来：假设 <code>TBBUTTON</code> 是 16 字节（只是举例，实际大小与平台相关），三个按钮就是 48 字节，48 / 16 正好是 3。</p>
 <h2 id="s5">状态栏</h2>
-<p>在程序中经常和工具栏在一起的还有状态栏，在窗口的底部显示消息的一个小块块。使用起来是很容易的，创建它们……</p>
+<p>和工具栏常常成对出现的，是窗口底部那条显示消息的状态栏。用起来很容易，创建它：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    hStatus = CreateWindowEx(0, STATUSCLASSNAME, NULL,
         WS_CHILD | WS_VISIBLE | SBARS_SIZEGRIP, 0, 0, 0, 0,
         hwnd, (HMENU)IDC_MAIN_STATUS, GetModuleHandle(NULL), NULL);</code></pre></div>
-<p>然后设置你需要的分段数目（可选）。如果你不设置的话，它就只有一个分段，使用整个状态栏，你可以如其它的很多控件一样用 <code>SetWindowText()</code>来设置它的文字或从其获取文字。要是有多个段的话，你就需要给出每个分段的宽度，并用 <code>SB_SETTEXT</code> 来设置每个分段的文字。</p>
-<p>为了设置宽度，我们声明一个整数的数组，每个值分别是各个分段的以像素为单位的宽度。 如果你想要某个分段用剩下的所有的宽度，就把它的宽度设为-1 就行。</p>
+<p>接着设置需要的分段数（可选）。不设的话只有一个分段，占满整个状态栏，你可以像对其它控件那样用 <code>SetWindowText()</code> 读写文字。若设成多段，则要给每段宽度，并用 <code>SB_SETTEXT</code> 逐段设置文字。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    int statwidths[] = {100, -1};
 
     SendMessage(hStatus, SB_SETPARTS, sizeof(statwidths)/sizeof(int), (LPARAM)statwidths);
     SendMessage(hStatus, SB_SETTEXT, 0, (LPARAM)"Hi there :)");</code></pre></div>
-<p>这里的 wParam 又是用来计算中数组中有多少元素的。 一旦我们完成了添加分段，我们对第一个(序号为 0)进行设置看看効果。</p>
+<p>宽度用整数数组给出，单位是像素；想让某一段吃掉剩余的全部宽度，把它的宽度写成 -1 即可。</p>
+<p>这里的 <code>wParam</code> 同样是在算数组元素个数。分段设好之后，我们给第 0 段（第一段）设了段文字，看看效果。</p>
 <h2 id="s6">合适地设置大小</h2>
-<p>跟菜单不一样，工具栏和状态栏是在父窗口的客户区域内的独立的控件。这样一来，我们如果还是用原来的 <code>WM_SIZE</code> 处理代码，它们就会覆盖掉我们在前面的章节添加的编辑框控件。这是个显然需要更正的理由……在 <code>WM_SIZE</code> 的处理中，我们把工具栏和状态栏移到一个位置，并把它们的高度和宽度从客户区域减去以使我们可以让编辑框填充剩下的空间……</p>
+<p>与菜单不同，工具栏和状态栏是父窗口客户区里的独立控件。因此若沿用之前那段 <code>WM_SIZE</code> 处理，它们会直接盖住前面章节加进去的编辑框——显然得改。</p>
+<p>改法是在 <code>WM_SIZE</code> 里先把工具栏和状态栏摆到各自的位置，再把它们占用的高度、宽度从客户区里扣掉，剩下的空间留给编辑框：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HWND hTool;
     RECT rcTool;
     int iToolHeight;
@@ -197,8 +195,7 @@
 
     hEdit = GetDlgItem(hwnd, IDC_MAIN_EDIT);
     SetWindowPos(hEdit, NULL, 0, iToolHeight, rcClient.right, iEditHeight, SWP_NOZORDER);</code></pre></div>
-<p>不幸的是，这段代码有点长，但是很简单……工具栏可以自己调整自己的位置当向它发送 <code>TB_AUTOSIZE</code> 消息的时候，如果发送 <code>WM_SIZE</code> 
-的时候状态栏也可以。（通用控件库不以一致性好而闻名：）</p>
+<p>代码是长了些，但逻辑很直白：工具栏收到 <code>TB_AUTOSIZE</code> 会自己调整位置和大小；状态栏则要收到 <code>WM_SIZE</code> 才动（通用控件库在一致性方面名声不佳）。各自的最终高度量出来，从客户区高度里一减，剩下的就是编辑框的地盘。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="app_two_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">文件与常用对话框</span></a><a class="pager-link pager-next" href="app_four_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">多文档界面</span></a></nav>
