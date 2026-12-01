@@ -1,0 +1,200 @@
+范例：window_click
+
+不错，现在我们有窗口了。不过除了 `DefWindowProc()` 允许它做的那些事——拉伸、最大化之类——它什么也干不了，实在谈不上激动人心。
+
+下一章我会演示如何在你已有的代码上加点新功能。这一章先讲清楚一件事：什么叫「处理这个消息」，以及「在这里处理」到底该写在哪里。希望看完你就明白该怎么做，不必先读一个完整的例子。
+
+对初学者来说，请先把上一章那个窗口编译好，确认它能跑起来；然后在这个例子上直接改，或者拷到新工程里改都行。
+
+我们要加的功能是：用户点击窗口时，弹出一个对话框显示本程序的文件名。不算酷，但足够说明消息处理的基本套路。先看看现在的 `WndProc()` 长什么样：
+
+```c
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch(msg)
+    {
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+        break;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+        break;
+        default:
+            return DefWindowProc(hwnd, msg, wParam, lParam);
+    }
+    return 0;
+}
+```
+
+要处理鼠标点击，就得为 `WM_LBUTTONDOWN`（左键按下）增加一个分支；右键和中键对应的消息分别是 `WM_RBUTTONDOWN` 与 `WM_MBUTTONDOWN`。
+
+所以，当我说「处理某个消息」时，意思就是在窗口类的 `WndProc()` 里加上这样一段：
+
+```c
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+   switch(msg)
+   {
+      case WM_LBUTTONDOWN:    // <-
+                              // <-     we just added this stuff
+      break;                  // <-
+      case WM_CLOSE:
+         DestroyWindow(hwnd);
+      break;
+      case WM_DESTROY:
+         PostQuitMessage(0);
+      break;
+      default:
+         return DefWindowProc(hwnd, msg, wParam, lParam);
+   }
+   return 0;
+}
+```
+
+各个 `case` 的先后顺序基本无所谓，但**每个分支末尾的 `break` 千万别漏**——漏掉会「贯穿」到下一个分支。可以看到，我们只是在 `switch()` 里多加了一个 `case`。接下来要让程序执行到这个分支时真的做点什么。
+
+先把要执行的代码写出来（显示程序自身的文件名），再考虑怎么塞进程序。从下一章起，我只给出片段，由你自己合并——对我来说少打些字，对你来说更灵活，这些片段可以用在任何程序里。不知道怎么合？参考 zip 中对应本章的完整工程。
+
+```c
+GetModuleFileName(hInstance, szFileName, MAX_PATH);
+MessageBox(hwnd, szFileName, "This program is:", MB_OK | MB_ICONINFORMATION);
+```
+
+这两行不是自解释的，不能随手敲进原来的代码里。我们只想在用户点击鼠标时执行它，所以必须放进消息处理框架里：
+
+```c
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch(msg)
+    {
+        case WM_LBUTTONDOWN:
+// BEGIN NEW CODE
+        {
+            char szFileName[MAX_PATH];
+            HINSTANCE hInstance = GetModuleHandle(NULL);
+
+            GetModuleFileName(hInstance, szFileName, MAX_PATH);
+            MessageBox(hwnd, szFileName, "This program is:", MB_OK | MB_ICONINFORMATION);
+        }
+// END NEW CODE
+        break;
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+        break;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+        break;
+        default:
+            return DefWindowProc(hwnd, msg, wParam, lParam);
+    }
+    return 0;
+}
+```
+
+留意那对新增的花括号 `{}`。在 `switch()` 的 `case` 里声明变量时必须加上它：否则变量的作用域会跨过后面几个 `case` 标签，编译器多半会报「jump to case label crosses initialization」之类的错误。这属于 C 语言的基础规则，但常有人在这里卡住，所以特意点出来。
+
+代码加好后编译。一切正常的话，点击窗口就会弹出一个对话框，里面是本程序的 .exe 文件名。
+
+这里用了两个新变量：`hInstance` 和 `szFileName`。查一下 `GetModuleFileName()` 的文档，第一个参数类型是 `HINSTANCE`，指向可执行文件——也就是我们自己的 .exe。这个值从哪来？`GetModuleHandle()` 给了答案：它的文档说明，传入 `NULL` 会返回「调用进程的可执行文件」的句柄，正是我们需要的 `HINSTANCE`。合起来就是：
+
+```c
+HINSTANCE hInstance = GetModuleHandle(NULL);
+```
+
+第二个参数，继续查文档：它是「用于接收该模块文件名与路径的缓冲区指针」，类型为 `LPTSTR`（文档较旧的话写作 `LPSTR`）。既然 `LPSTR` 就是 `char*`，我们干脆定义一个字符数组：
+
+```c
+char szFileName[MAX_PATH];
+```
+
+`MAX_PATH` 是 `<windows.h>` 中定义的宏，表示 Win32 下文件名缓冲区的最大长度（260）。把它一并传给 `GetModuleFileName()`，函数才知道缓冲区有多大，不会写越界。
+
+调用之后，`szFileName` 里就是本程序的完整路径，以 null 结尾。再交给 `MessageBox()`，用最简单的方式显示出来。
+
+再编译一次：点击窗口，应当弹出带 .exe 文件名的对话框。
+
+若结果不符，下面是完整代码，对照一下看差在哪里。
+
+```c
+#include <windows.h>
+
+const char g_szClassName[] = "myWindowClass";
+
+LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch(msg)
+    {
+        case WM_LBUTTONDOWN:
+        {
+            char szFileName[MAX_PATH];
+            HINSTANCE hInstance = GetModuleHandle(NULL);
+
+            GetModuleFileName(hInstance, szFileName, MAX_PATH);
+            MessageBox(hwnd, szFileName, "This program is:", MB_OK | MB_ICONINFORMATION);
+        }
+        break;
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+        break;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+        break;
+        default:
+            return DefWindowProc(hwnd, msg, wParam, lParam);
+    }
+    return 0;
+}
+
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
+    LPSTR lpCmdLine, int nCmdShow)
+{
+    WNDCLASSEX wc;
+    HWND hwnd;
+    MSG Msg;
+
+    wc.cbSize        = sizeof(WNDCLASSEX);
+    wc.style         = 0;
+    wc.lpfnWndProc   = WndProc;
+    wc.cbClsExtra    = 0;
+    wc.cbWndExtra    = 0;
+    wc.hInstance     = hInstance;
+    wc.hIcon         = LoadIcon(NULL, IDI_APPLICATION);
+    wc.hCursor       = LoadCursor(NULL, IDC_ARROW);
+    wc.hbrBackground = (HBRUSH)(COLOR_WINDOW+1);
+    wc.lpszMenuName  = NULL;
+    wc.lpszClassName = g_szClassName;
+    wc.hIconSm       = LoadIcon(NULL, IDI_APPLICATION);
+
+    if(!RegisterClassEx(&wc))
+    {
+        MessageBox(NULL, "Window Registration Failed!", "Error!",
+            MB_ICONEXCLAMATION | MB_OK);
+        return 0;
+    }
+
+    hwnd = CreateWindowEx(
+        WS_EX_CLIENTEDGE,
+        g_szClassName,
+        "The title of my window",
+        WS_OVERLAPPEDWINDOW,
+        CW_USEDEFAULT, CW_USEDEFAULT, 240, 120,
+        NULL, NULL, hInstance, NULL);
+
+    if(hwnd == NULL)
+    {
+        MessageBox(NULL, "Window Creation Failed!", "Error!",
+            MB_ICONEXCLAMATION | MB_OK);
+        return 0;
+    }
+
+    ShowWindow(hwnd, nCmdShow);
+    UpdateWindow(hwnd);
+
+    while(GetMessage(&Msg, NULL, 0, 0) > 0)
+    {
+        TranslateMessage(&Msg);
+        DispatchMessage(&Msg);
+    }
+    return Msg.wParam;
+}
+```
