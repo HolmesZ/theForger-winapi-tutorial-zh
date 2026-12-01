@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://holmesz.github.io/win32-tutorial-theForger-zh/sitemap.xml

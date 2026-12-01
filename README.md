@@ -2,7 +2,9 @@
 
 theForger's Win32 API 教程简体中文译本的**排版优化与翻译润色版**：版面重做，译文在不改变原意与技术准确性的前提下改写为自然中文。章节顺序与代码示例均与原译本一致。
 
-> 纯静态站点，可直接部署到 GitHub Pages 或任意静态托管。
+> **在线访问：<https://holmesz.github.io/win32-tutorial-theForger-zh/>**
+>
+> 纯静态站点，也可克隆仓库后在本地打开，或部署到任意静态托管。
 
 ## 做了什么
 
@@ -34,7 +36,7 @@ theForger's Win32 API 教程简体中文译本的**排版优化与翻译润色�
 站点地址在 `_build/build.py` 顶部的 `SITE_URL` 中设置（末尾带斜杠），重新构建即会补上 `canonical` 链接、`sitemap.xml` 与 robots 里的 sitemap 声明：
 
 ```python
-SITE_URL = 'https://<用户名>.github.io/win32-api-tutorial-zh/'
+SITE_URL = 'https://<用户名>.github.io/win32-tutorial-theForger-zh/'
 ```
 
 ## 本地查看
@@ -78,6 +80,6 @@ Copyright © 1998-2008, Brook Miles. All rights reserved.
 
 ```bash
 pip install beautifulsoup4 opencc-python-reimplemented
-python _build/build.py     # 生成 win32-api-tutorial-zh/
+python _build/build.py     # 生成 win32-tutorial-theForger-zh/
 python _build/verify.py    # 一致性、链接与标点校验
 ```

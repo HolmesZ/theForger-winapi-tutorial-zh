@@ -15,12 +15,12 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 import copyedit as ce  # noqa: E402
 RAW = os.path.join(BASE, 'raw')
-OUT = os.path.abspath(os.path.join(BASE, '..', 'win32-api-tutorial-zh'))
+OUT = os.path.abspath(os.path.join(BASE, '..', 'win32-tutorial-theForger-zh'))
 
 # 部署到 GitHub Pages 后，把这里改成实际地址（末尾带斜杠），
 # 例如 "https://<用户名>.github.io/win32-api-tutorial-zh/"，
 # 重新构建即可生成 canonical、sitemap.xml 与 robots.txt。
-SITE_URL = ''
+SITE_URL = 'https://holmesz.github.io/win32-tutorial-theForger-zh/'
 
 SITE_NAME = "theForger's Win32 API 教程（简体中文）"
 SITE_DESC = ('theForger\'s Win32 API 教程简体中文版：用 C 语言从零编写 Windows 桌面程序，'
