@@ -181,13 +181,15 @@ def sole_image(node):
     return imgs[0] if not others else None
 
 
-def render_code(text):
+def render_code(text, lang='c'):
     code = text.replace('\r\n', '\n').strip('\n')
+    label = {'c': 'C', 'rc': 'RC', 'h': 'H'}.get(lang, lang.upper() or 'C')
+    cls = ' class="language-c"' if lang == 'c' else ''
     return ('<div class="code-block"><div class="code-head">'
-            '<span class="code-lang">C</span>'
+            '<span class="code-lang">%s</span>'
             '<button type="button" class="copy-btn" data-copy>复制</button>'
-            '</div><pre class="code"><code class="language-c">%s</code></pre></div>'
-            % esc(code))
+            '</div><pre class="code"><code%s>%s</code></pre></div>'
+            % (label, cls, esc(code)))
 
 
 def render_figure(tag, hero=False):
@@ -319,13 +321,14 @@ def parse_override(text):
             i += 1
             continue
         if line.startswith('```'):
+            lang = line[3:].strip().lower() or 'c'
             i += 1
             code = []
             while i < n and not lines[i].startswith('```'):
                 code.append(lines[i])
                 i += 1
             i += 1
-            blocks.append(('code', '\n'.join(code)))
+            blocks.append(('code', '\n'.join(code), lang))
             continue
         if line.startswith('- '):
             items = []
@@ -348,9 +351,10 @@ def render_override(blocks, state):
     global IDENT_RE
     IDENT_RE = ce.build_ident_re(ce.collect_vocab(codes))
     out, hid = [], 0
-    for kind, val in blocks:
+    for item in blocks:
+        kind, val = item[0], item[1]
         if kind == 'code':
-            out.append(render_code(val))
+            out.append(render_code(val, item[2]))
         elif kind in ('h2', 'h3'):
             hid += 1
             out.append('<h2 id="s%d">%s</h2>' % (hid, inline_text(val)))

@@ -92,58 +92,46 @@
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>基础</span></p>
         <h1>理解消息循环</h1>
-        <p class="article-meta">第 4 章 · 共 23 章<span class="dot">·</span>约 2.0 千 字</p>
+        <p class="article-meta">第 4 章 · 共 23 章<span class="dot">·</span>约 2.1 千 字</p>
       </header>
       
       <div class="article-body">
-<p>在写任何有实际价值的程序之前，都要理解整个消息循环和 windows 程序传递消息的结构。当前为止我们已经试了一些消息的处理，我还应该更进一步的看一下这个过程， 
-因为你如果不理解它们的话，后面的内容将会对你很难。</p>
+<p>在动手写任何有实际用处的程序之前，先把消息循环和 Windows 的消息传递机制搞清楚。前面我们已经试过处理几条消息，这里再往下挖一层——如果这部分没弄明白，后面的内容会很难啃。</p>
 <h2 id="s1">什么是消息？</h2>
-<p>一个消息就是一个整数。如果你到头文件中看一下（了解 API 的好地方）你就会发现这样的内容：</p>
+<p>一条消息就是一个整数。翻开头文件看看（头文件是了解 API 的好地方），你会看到这样的定义：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define WM_INITDIALOG                   0x0110
 #define WM_COMMAND                      0x0111
 
 #define WM_LBUTTONDOWN                  0x0201</code></pre></div>
-<p>……</p>
-<p>等等。消息用来进行 windows 系统中的所有通信，至少在基本方面是这样的。如果你想要你的窗口或是控件（其实就一种特别的窗口）做点什么你就给它发个消息。 
-如果另外一个窗口要你做点什么它也发给你一个消息。如果发生了用户按动了键盘，移动了鼠标，点击了一个按钮之类的事件，系统就向相关的窗口发送消息。你要是就是那个被传至消息的窗口，你就要处理这些消息。</p>
-<p>每个 windows消息可能拥有至多两个参数，<code>wParam</code> 和 <code>lParam</code>。最初 <code>wParam</code> 是 16bit，<code>lParam</code> 是 32bit，但在 Win32 平台下两者都是 32bit.不是每个消息使用了这些参数，而且每个消息以不同的方式来使用。比如，<code>WM_CLOSE</code> 不使用它们任一个，所以你应该忽略它们。<code>WM_COMMAND</code>消息两个都使用，<code>wParam</code> 有两个部分，<code>HIWORD</code>(<code>wParam</code>)中含有提示消息（如果有的话），LOWORD（<code>wParam</code>）含有发送消息的控件或菜单的标识号。<code>lParam</code> 含有发送消息的控件的 <code>HWND</code>（窗口的句柄）或者为 <code>NULL</code>，当消息不是由控件发送。</p>
-<p><code>HIWORD()</code>和 <code>LOWORD()</code>是 windows 定义的两个宏，用来从一个 32bit 值中分离出高字(0xffff0000)和低字(0x0000ffff)的两字节。在 Win32 中，一个 <code>WORD</code> 是 16bit，所以一个 <code>DWORD</code> 为 32bit。</p>
-<p>可以用 <code>PostMessage()</code>或 <code>SendMessage()</code>来发送消息。<code>PostMessage()</code>把消息放入消息队列再立即返回。就是说你调用了 <code>PostMessage()</code>后消息可能被处理了，也可能还没有被处理。 
-<code>SendMessage()</code>则真接把消息送往窗口并且在窗口没有结束处理消息之前不返回。如果我们想关闭一个窗口我们可以发送一个 <code>WM_CLOSE</code> 消息：<code>PostMessage</code>(<code>hwnd</code>，<code>WM_CLOSE</code>，0，0);这跟我们点击窗口顶部的 <img class="inline-img" src="assets/img/button_close.gif" alt="关闭按钮"> 
-按钮一样的效果。注意 <code>wParam</code> 和 <code>lParam</code> 都为 0。这是因为我们刚才说了 <code>WM_CLOSE</code> 并不用它们。</p>
+<p>……诸如此类。Windows 系统中几乎所有通信都靠消息完成，至少基本层面如此。想让某个窗口或控件（控件其实也是一种特殊的窗口）做点什么，就给它发条消息；反过来，别的窗口要你做事，也会给你发条消息。用户按键、移动鼠标、点击按钮，系统便把这些事件转成消息，送给相关的窗口。而如果你的窗口正是收信人，处理这些消息就是你的责任。</p>
+<p>每条消息最多带两个参数：<code>wParam</code> 和 <code>lParam</code>。历史上 <code>wParam</code> 是 16 位、<code>lParam</code> 是 32 位，到了 Win32 两者都是 32 位。并不是每条消息都会用到它们，用起来的方式也各不相同。例如 <code>WM_CLOSE</code> 两个都不用，你直接忽略即可。<code>WM_COMMAND</code> 两个都用：<code>HIWORD(wParam)</code> 里是通知码（如果有的话），<code>LOWORD(wParam)</code> 里是发出命令的控件或菜单项的标识号；<code>lParam</code> 则是发送消息的控件的 <code>HWND</code>，若消息不是控件发出的，它就是 <code>NULL</code>。</p>
+<p><code>HIWORD()</code> 和 <code>LOWORD()</code> 是 Windows 定义的两个宏，用来从一个 32 位值里切出高字（0xffff0000）和低字（0x0000ffff），各占两个字节。在 Win32 中，<code>WORD</code> 是 16 位，<code>DWORD</code> 是 32 位。</p>
+<p>发消息可以用 <code>PostMessage()</code>，也可以用 <code>SendMessage()</code>。<code>PostMessage()</code> 把消息放进队列就立即返回——也就是说，你调用之后，这条消息可能已经被处理了，也可能还排在队里。<code>SendMessage()</code> 则直接把消息送给窗口，并且在窗口处理完之前不返回。想关闭一个窗口，发一条 <code>WM_CLOSE</code> 即可：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">PostMessage(hwnd, WM_CLOSE, 0, 0);</code></pre></div>
+<p>效果与点击窗口标题栏上的关闭按钮相同。注意 <code>wParam</code> 和 <code>lParam</code> 都传 0——正如刚才所说，<code>WM_CLOSE</code> 用不到它们。</p>
 <h2 id="s2">对话框</h2>
-<p>一旦你开始使用对话框，你将需要向此控件发送消息以与它们通信。你可以先使用 <code>GetDlgItem()</code>来用 ID 得到控件的句柄然后用 <code>SendMessage()</code>，也可以直接用 <code>SendDlgItemMessage()</code>这个一步到位的函数。你给它一个窗口的句柄和一个子窗口的 ID，它就会得到字窗口的句柄并向它发送消息。<code>SendDlgItemMessage()</code>和类似的 API，如 <code>GetDlgItemText()</code>可以用在所有的窗口上面，而不是仅仅在对话框上。</p>
+<p>一旦开始用对话框，就免不了要向其中的控件发消息来与它们打交道。你可以先用 <code>GetDlgItem()</code> 按 ID 取到控件句柄，再调用 <code>SendMessage()</code>；也可以直接用 <code>SendDlgItemMessage()</code> 一步到位：给它窗口句柄和子窗口 ID，它自己取句柄并发消息。<code>SendDlgItemMessage()</code> 以及类似的一批 API（如 <code>GetDlgItemText()</code>）并不限于对话框，用在任何窗口上都可以。</p>
 <h2 id="s3">什么是消息队列</h2>
-<p>打个比方，你正在处理 <code>WM_PAINT</code> 消息，此时突然用户在键盘上敲了一大堆的东西。这时候会怎样？你应该中止你的工作去响应键盘的输入，还是简单地把这些输入给忽略掉？　错！显然两种方式都不能接受，所以我们引入了消息队列的概念，消息被发送时就被放入队列，被处理后就从队列中删除。这就保证了你不会丢掉消息，你在处理某个的时候，另外的就在队列中等待你来取走它们。</p>
+<p>设想一下：你正在处理 <code>WM_PAINT</code>，用户却在这时哗哗地敲键盘。该怎么办？停下来先去响应键盘，还是干脆把输入丢掉？</p>
+<p>都不行。于是有了<strong>消息队列</strong>：消息送达时先入队，处理完才出队。这样既不会丢消息，也不会互相打断——你在处理其中一条时，其它的就安静地在队列里等你来取。</p>
 <h2 id="s4">什么是消息循环</h2>
-<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">while(GetMessage(&amp;Msg, NULL, 0, 0) &gt; 0)
-{
-    TranslateMessage(&amp;Msg);
-    DispatchMessage(&amp;Msg);
-}</code></pre></div>
-<ol class="list"><li>消息循环调用了 <code>GetMessage()</code>， 它到你的消息队列中去看。如果队列是空的你的程序就在那里等（<em>阻塞</em>在那里）。</li><li>当一个事件发生导致一个消息加到队列中去（比如系统注册了一次鼠标点击）<code>GetMessage()</code>就返回一个<strong>正值</strong>表示有一个消息待处理，并且它将我们传递的 <code>MSG</code> 结构体填充。如果遇到了 <code>WM_QUIT</code> 它就返回 0，如果有错误发生就返回<strong>负值</strong>。</li><li>我们拿到信号（在 Msg 变量中）并传给 <code>TranslateMessage()</code>，它进行一些额外的处理，将虚键值转为字符信息。这一步其实是可有可无的，但是有些地方会依赖这个步骤。</li><li>一旦上面的工作完成了我们把消息传给 <code>DispatchMessage()</code>。<code>DispatchMessage()</code>先看看信号是给哪个窗口的，再找到那个窗口的窗口过程。 
-再调用那个过程，参数为窗口的句柄，消息，<code>wParam</code> 和 <code>lParam</code>。</li><li>在你的窗口过程中，你得到了那些参数，就可以为所欲为了。如果你没有处理某些特定的消息，那你就调用 <code>DefWindowProc()</code>来为你做一些默认的操作（一般就是什么都不做）。</li><li>一旦你完成了对消息的处理，你的窗口过程就返回了，<code>DispatchMessage()</code>返回了，我们就再次循环。</li></ol>
-<p>这是 windows 程序中一个非常重要的概念。你的窗口过程并不是由系统来神奇地调用的，实际上你在 <code>DispatchMessage()</code>中自己间接地调用了它。如果你愿意，你可以对消息调用 <code>GetWindowLong()</code>得到它的窗口过程再直接调用它！</p>
+<p>这是 Windows 程序里极为重要的一个概念。窗口过程并不是被系统用某种魔法调用的，实际上是你在 <code>DispatchMessage()</code> 里间接调用了它。真要说起来，你完全可以自己用 <code>GetWindowLong()</code> 取出窗口过程，再直接调用：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">while(GetMessage(&amp;Msg, NULL, 0, 0) &gt; 0)
 {
     WNDPROC fWndProc = (WNDPROC)GetWindowLong(Msg.hwnd, GWL_WNDPROC);
     fWndProc(Msg.hwnd, Msg.message, Msg.wParam, Msg.lParam);
 }</code></pre></div>
-<p>我对前面的例子用了这种方法，可以工作，但是有很多的方面这种方法没有注意到，比如 Unicode/ANSI 转换，时钟回调函数等等，它很可能在我们的简单试验中可以工作。所以试下就可以了，不要在实际的代码中用它：)</p>
-<p>注意我们用 <code>GetWindowLong()</code>来从窗口来查找它的窗口过程。为什么我们不直接调用 <code>WndProc()</code>？因为我们的消息循环为我们程序中的所有窗口的消息服务，包括按钮，列表框这样拥有自己的窗口过程的窗口，所以我们要我们调用了正确的窗口过程。因为多个窗口可能使用一个窗口过程， 
-第一个参数（窗口的句柄）告诉窗口过程某个消息是为那个窗口的。</p>
-<p>你可以看到，你的应用程序的主要时间就是在消息循环这里打转，你很高兴地向那些快乐的窗口发消息让他们处理。如果你要退出程序你怎么办？因为我们使用了一个 while 循环，如果 <code>GetMessage()</code>返回了 FLASE（就是 0），循环就结束我们就可以到 <code>WinMain()</code>的结束点。这就是 <code>PostQuitMessage()</code>做的工作。它向队列发送一个 <code>WM_QUIT</code> 消息，<code>GetMessage()</code>就向 Msg 结构体填充数据并返回 0，而不返回正的值。 
-这个地方，Msg 的 <code>wParam</code> 成员含有你传向 <code>PostQuitMessage()</code>的数据，你可以忽略它，也可以从 <code>WinMain()</code>返回当这个进程的结束码。</p>
-<p><strong>要点：</strong><code>GetMessage()</code>遇到错误后返回－１。你要记住这点，说不定哪次你在这里会犯错……即使 <code>GetMessage()</code>被定义为返回一个 <code>BOOL</code> 值，它还是会返回 <code>TRUE</code> 和 FLASE 之外的值，因为 <code>BOOL</code> 被定义为 <code>UINT</code>（unsigned 
-int）。下面的代码可能看起来可工作，但是不能正确处理某些情况：</p>
+<p>我在前面的例子里试过这种写法，能跑，但它漏掉了不少细节：Unicode 与 ANSI 的转换、定时器回调等等。拿来做小实验大概没问题，实际代码里别这么写。</p>
+<p>请注意我们是用 <code>GetWindowLong()</code> 从窗口反查它的窗口过程。为什么不直接调用 <code>WndProc()</code>？因为消息循环要服务于程序中<strong>所有</strong>窗口的消息，包括按钮、列表框这些自带窗口过程的窗口。必须保证调用的是正确的那个窗口过程。也正因为多个窗口可能共用一个窗口过程，第一个参数（窗口句柄）才必不可少——它告诉窗口过程，这条消息是给谁的。</p>
+<p>可以看到，程序的主要时间就在消息循环里打转：取消息、分发、再取。那要怎么退出？因为外面套着 <code>while</code> 循环，只要 <code>GetMessage()</code> 返回 FALSE（也就是 0），循环结束，流程就走到 <code>WinMain()</code> 的末尾。这正是 <code>PostQuitMessage()</code> 的作用：它往队列里投一条 <code>WM_QUIT</code>，<code>GetMessage()</code> 便填充 <code>Msg</code> 结构体并返回 0，而不是返回正值。此时 <code>Msg</code> 的 <code>wParam</code> 成员里带着你传给 <code>PostQuitMessage()</code> 的数据，你可以忽略它，也可以把它作为进程退出码从 <code>WinMain()</code> 返回。</p>
+<p><strong>要点</strong>：<code>GetMessage()</code> 出错时返回 -1。这一点务必记牢，说不定哪天就栽在这里……即便它被声明为返回 <code>BOOL</code>，返回值也可能既不是 <code>TRUE</code> 也不是 FALSE——因为 <code>BOOL</code> 实际上被定义为 <code>UINT</code>（<code>unsigned int</code>）。下面几种写法看着能跑，却处理不了某些情况：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    while(GetMessage(&amp;Msg, NULL, 0, 0))
     while(GetMessage(&amp;Msg, NULL, 0, 0) != 0)
     while(GetMessage(&amp;Msg, NULL, 0, 0) == TRUE)</code></pre></div>
-<p><strong>上面的</strong><strong>写法</strong><strong>都是错误的！</strong>可能你注意到我在这个教程中使用了第一个，刚刚提到了，如果 <code>GetMessage()</code>不失败，并不会出错，你代码要是正确的话是不会出错。但是你要是在读本教程的话我并不能以此做为前提，你的代码可能有很多错误，<code>GetMessage()</code>会在某些点出错：）这种写法我已经更正了，如果我漏了某些地方请原谅。</p>
+<p>这三种写法都是错的。你可能注意到本教程曾长期使用第一种：只要 <code>GetMessage()</code> 不出错，它确实不会出问题，而只要你的代码本身正确，它也不会出错。但读这篇教程的你，代码里多半还埋着不少错误，<code>GetMessage()</code> 总会在某些时候失败。目前教程中的写法已经更正，若有遗漏之处，还请见谅。</p>
+<p>应当始终使用下面这段——效果相同，但不会漏掉出错的情况：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    while(GetMessage(&amp;Msg, NULL, 0, 0) &gt; 0)</code></pre></div>
-<p>应该始终使用这段拥有相同的效果的代码。</p>
-<p>我希望你对 windows 消息循环有了进一步的了解，如果没有，不用怕，你使用它们一些时间后就会更清楚了。</p>
+<p>希望你现在对 Windows 的消息循环有了更深一层的理解。若还没有，也不必着急——用上一段时间，自然就清楚了。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="handle_msg_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">处理消息</span></a><a class="pager-link pager-next" href="resources_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">使用资源</span></a></nav>
