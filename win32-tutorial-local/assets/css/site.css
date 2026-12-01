@@ -711,6 +711,84 @@ img { max-width: 100%; height: auto; }
   font-size: 12px; line-height: 1.85; color: var(--text-faint);
 }
 
+
+/* ---------- 8.6 页内小目录（右侧悬浮） ---------- */
+.pagetoc {
+  position: fixed; right: 0; top: 50%;
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex; align-items: stretch;
+  width: 38px; max-height: 72vh;
+  background: var(--bg-elev);
+  border: 1px solid var(--border); border-right: 0;
+  border-radius: 10px 0 0 10px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: width .22s var(--ease), box-shadow .22s var(--ease);
+}
+.pagetoc:hover,
+.pagetoc:focus-within {
+  width: 262px;
+  box-shadow: var(--shadow-lg);
+}
+
+.pagetoc-tab {
+  flex: none; width: 37px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 14px 0;
+  color: var(--text-faint);
+  user-select: none;
+  transition: opacity .12s var(--ease);
+}
+.pagetoc-tab span {
+  writing-mode: vertical-rl;
+  font-size: 11px; letter-spacing: .18em;
+}
+.pagetoc-tab svg {
+  width: 15px; height: 15px;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.pagetoc:hover .pagetoc-tab,
+.pagetoc:focus-within .pagetoc-tab { opacity: 0; visibility: hidden; }
+
+.pagetoc-panel {
+  flex: 1 1 auto; min-width: 0;
+  padding: 14px 14px 12px 2px;
+  overflow-y: auto;
+  opacity: 0; visibility: hidden;
+  transition: opacity .14s var(--ease);
+  scrollbar-width: thin;
+}
+.pagetoc:hover .pagetoc-panel,
+.pagetoc:focus-within .pagetoc-panel {
+  opacity: 1; visibility: visible;
+  transition-delay: .06s;
+}
+
+.pagetoc-title {
+  margin: 0 0 8px 6px;
+  font-size: 11px; letter-spacing: .1em;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.pagetoc-list { list-style: none; margin: 0; padding: 0; }
+.pagetoc-list a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px; line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pagetoc-list a:hover { background: var(--bg-hover); color: var(--accent); text-decoration: none; }
+.pagetoc-list a.is-current { color: var(--accent); background: var(--bg-active); font-weight: 600; }
+
+@media (max-width: 1200px) {
+  .pagetoc { display: none; }
+}
+
 /* ---------- 9. 响应式 ---------- *//* ---------- 9. 响应式 ---------- */
 @media (max-width: 1180px) {
   :root { --sidebar-w: 266px; }
@@ -772,7 +850,7 @@ img { max-width: 100%; height: auto; }
 }
 
 @media print {
-  .topbar, .sidebar, .backdrop, .search-modal, .pager, .code-head, .skip-link { display: none !important; }
+  .topbar, .sidebar, .backdrop, .search-modal, .pager, .code-head, .skip-link, .pagetoc { display: none !important; }
   .shell { display: block; padding-top: 0; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .main { padding: 0; }

@@ -355,7 +355,7 @@ def render_override(blocks, state):
     codes = [b[1] for b in blocks if b[0] == 'code']
     global IDENT_RE
     IDENT_RE = ce.build_ident_re(ce.collect_vocab(codes))
-    out, hid = [], 0
+    out, hid, outline = [], 0, []
     for item in blocks:
         kind, val = item[0], item[1]
         if kind == 'code':
@@ -366,11 +366,12 @@ def render_override(blocks, state):
         elif kind in ('h2', 'h3'):
             hid += 1
             out.append('<h2 id="s%d">%s</h2>' % (hid, ce.render_text(val, '', '', None)))
+            outline.append(('s%d' % hid, val))
         elif kind == 'ul':
             out.append('<ul class="list">' + ''.join('<li>%s</li>' % inline_text(x) for x in val) + '</ul>')
         else:
             out.append('<p>' + inline_text(val) + '</p>')
-    return '\n'.join(out), codes
+    return '\n'.join(out), codes, outline
 
 
 def inline_text(text):
@@ -393,7 +394,7 @@ def transform(fname):
     if os.path.exists(ov):
         blocks = parse_override(open(ov, encoding='utf-8').read())
         state = {'hid': 0, 'text': '', 'code': [], 'hero': [], 'title': '', 'promote': True}
-        body, codes = render_override(blocks, state)
+        body, codes, outline = render_override(blocks, state)
         hero = ''
         raw = open(os.path.join(RAW, fname), 'rb').read()
         soup = BeautifulSoup(raw.decode('gb18030', errors='replace'), 'html.parser')
@@ -406,7 +407,7 @@ def transform(fname):
                 hero += render_figure(img, hero=True)
         plain_text = main.get_text()
         return {'title': title, 'body': body, 'hero': hero,
-                'text': plain_text, 'codes': codes}
+                'text': plain_text, 'codes': codes, 'outline': outline}
 
     raw = open(os.path.join(RAW, fname), 'rb').read()
     doc = raw.decode('gb18030', errors='replace')
@@ -415,7 +416,7 @@ def transform(fname):
     if main is None:
         raise RuntimeError('no main: ' + fname)
     state = {'hid': 0, 'text': '', 'code': [], 'hero': [], 'title': '',
-             'promote': len(main.find_all('h2')) == 0}
+             'promote': len(main.find_all('h2')) == 0, 'outline': []}
     codes_in = [p.get_text() for p in main.find_all('pre')]
     global IDENT_RE
     IDENT_RE = ce.build_ident_re(ce.collect_vocab(codes_in))
@@ -439,7 +440,7 @@ def transform(fname):
     body = re.sub(r'(?:<p>\s*</p>\s*)+', '', body)
     hero = ''.join(render_figure(i, hero=True) for i in state['hero'])
     return {'title': state['title'], 'body': body, 'hero': hero,
-            'text': state['text'], 'codes': codes}
+            'text': state['text'], 'codes': codes, 'outline': state['outline']}
 
 
 THEME_BOOT = ("<script>(function(){try{var s=localStorage.getItem('wp-theme');"
@@ -548,6 +549,7 @@ PAGE = """<!DOCTYPE html>
   </main>
 </div>
 
+{pagetoc}
 {search}
 {scripts}
 </body>
@@ -617,6 +619,23 @@ HOME = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+def page_toc_html(items):
+    if len(items) < 2:
+        return ''
+    lis = '\n'.join('        <li><a href="#%s">%s</a></li>' % (i, esc(t))
+                     for i, t in items)
+    return ('<aside class="pagetoc" id="pageToc">\n'
+            '  <div class="pagetoc-tab" aria-hidden="true">\n'
+            '    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg>\n'
+            '    <span>本页</span>\n'
+            '  </div>\n'
+            '  <nav class="pagetoc-panel" aria-label="本页目录">\n'
+            '    <p class="pagetoc-title">本页目录</p>\n'
+            '    <ol class="pagetoc-list">\n%s\n    </ol>\n'
+            '  </nav>\n'
+            '</aside>' % lis)
 
 
 def nav_html(active):
@@ -698,6 +717,7 @@ def build():
             hero=data['hero'],
             body=data['body'],
             pager=pager_html(idx),
+            pagetoc=page_toc_html(data['outline']),
             search=SEARCH_MODAL,
             scripts=SCRIPTS,
         )

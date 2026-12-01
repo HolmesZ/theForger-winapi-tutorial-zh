@@ -114,6 +114,36 @@
     centerActiveInToc._t = window.setTimeout(centerActiveInToc, 120);
   });
 
+
+  /* ---------------- 页内小目录：高亮当前小节 ---------------- */
+  var ptoc = document.getElementById('pageToc');
+  if (ptoc) {
+    var ptocLinks = Array.prototype.slice.call(ptoc.querySelectorAll('.pagetoc-list a'));
+    var ptocTargets = ptocLinks.map(function (a) {
+      return document.getElementById(a.getAttribute('href').slice(1));
+    });
+    var ptocTick = false;
+
+    function syncPageToc() {
+      ptocTick = false;
+      if (!ptocTargets.length) return;
+      var current = 0;
+      for (var i = 0; i < ptocTargets.length; i++) {
+        var el = ptocTargets[i];
+        if (el && el.getBoundingClientRect().top + window.pageYOffset - 140 <= window.pageYOffset) current = i;
+      }
+      for (var j = 0; j < ptocLinks.length; j++) {
+        ptocLinks[j].classList.toggle('is-current', j === current);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ptocTick) { ptocTick = true; requestAnimationFrame(syncPageToc); }
+    }, { passive: true });
+    window.addEventListener('resize', syncPageToc);
+    syncPageToc();
+  }
+
   /* ---------------- 代码复制 ---------------- */
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
