@@ -21,6 +21,22 @@ theForger's Win32 API 教程简体中文译本的**排版优化与翻译润色�
 
 23 章中已有 18 章重新润色译文（第 1–18 章），其余章节保留原译措辞，只做字符、标点与代码标记的规范化；源文被拆分的相邻代码片段已合并显示。
 
+## SEO
+
+每个页面都带完整的页面级 SEO 信息：
+
+- 独立 `<title>` 与 `<meta name="description">`（取自正文首段，非模板套话）
+- `keywords`、`robots`（`index,follow`）、`author`
+- Open Graph 与 Twitter Card 摘要
+- JSON-LD 结构化数据：章节页为 `TechArticle` + `BreadcrumbList`（含作者、译者、所属书籍），首页为 `CollectionPage` 并列出全部 23 章
+- `robots.txt` 已生成；`sitemap.xml` 需部署后设置站点地址再生成（见下）
+
+站点地址在 `_build/build.py` 顶部的 `SITE_URL` 中设置（末尾带斜杠），重新构建即会补上 `canonical` 链接、`sitemap.xml` 与 robots 里的 sitemap 声明：
+
+```python
+SITE_URL = 'https://<用户名>.github.io/win32-api-tutorial-zh/'
+```
+
 ## 本地查看
 
 ```bash
@@ -62,6 +78,6 @@ Copyright © 1998-2008, Brook Miles. All rights reserved.
 
 ```bash
 pip install beautifulsoup4 opencc-python-reimplemented
-python _build/build.py     # 生成 win32-tutorial-local/
+python _build/build.py     # 生成 win32-api-tutorial-zh/
 python _build/verify.py    # 一致性、链接与标点校验
 ```

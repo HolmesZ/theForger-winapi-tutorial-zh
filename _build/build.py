@@ -15,7 +15,16 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 import copyedit as ce  # noqa: E402
 RAW = os.path.join(BASE, 'raw')
-OUT = os.path.abspath(os.path.join(BASE, '..', 'win32-tutorial-local'))
+OUT = os.path.abspath(os.path.join(BASE, '..', 'win32-api-tutorial-zh'))
+
+# 部署到 GitHub Pages 后，把这里改成实际地址（末尾带斜杠），
+# 例如 "https://<用户名>.github.io/win32-api-tutorial-zh/"，
+# 重新构建即可生成 canonical、sitemap.xml 与 robots.txt。
+SITE_URL = ''
+
+SITE_NAME = "theForger's Win32 API 教程（简体中文）"
+SITE_DESC = ('theForger\'s Win32 API 教程简体中文版：用 C 语言从零编写 Windows 桌面程序，'
+             '23 章完整内容，排版优化与译文润色，支持代码高亮、亮暗主题与全文搜索。')
 
 CHAPTERS = [
     ("start_cn.html",            "开始学习",                "基础"),
@@ -520,6 +529,16 @@ PAGE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · theForger's Win32 API 教程（简体中文）</title>
 <meta name="description" content="{desc}">
+<meta name="keywords" content="{keywords}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Brooks Miles（theForger） / 湛宗儒">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="theForger's Win32 API 教程（简体中文）">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta name="twitter:card" content="summary">
+{canonical}<script type="application/ld+json">{jsonld}</script>
 <link rel="stylesheet" href="assets/css/site.css">
 {theme_boot}
 </head>
@@ -564,6 +583,16 @@ HOME = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>theForger's Win32 API 教程（简体中文）· 排版优化与翻译润色版</title>
 <meta name="description" content="theForger's Win32 API 教程简体中文译本的排版优化与翻译润色版：无衬线字体、代码语法高亮、可收起的两级目录、亮暗主题与全文搜索，译文经自然中文润色。">
+<meta name="keywords" content="Win32 API,Windows 编程,C 语言,Win32 教程,API 入门,桌面开发,theForger">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="author" content="Brooks Miles（theForger） / 湛宗儒">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="theForger's Win32 API 教程（简体中文）">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="theForger's Win32 API 教程（简体中文）· 排版优化与翻译润色版">
+<meta property="og:description" content="用 C 语言从零编写 Windows 桌面程序：23 章完整教程，排版优化与译文润色，支持代码高亮、亮暗主题与全文搜索。">
+<meta name="twitter:card" content="summary">
+{canonical}<script type="application/ld+json">{homejsonld}</script>
 <link rel="stylesheet" href="assets/css/site.css">
 {theme_boot}
 </head>
@@ -620,6 +649,108 @@ HOME = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+def page_description(data, title):
+    """取正文中第一段像「人话」的句子作摘要，跳过项目名与技术报错串。"""
+    text = ce.norm_punct(ce.to_hans(re.sub(r'\s+', ' ', data.get('text', ''))), '', '')
+    text = text.strip()
+
+    # 去掉开头的「范例：simple_window」与重复的标题
+    text = re.sub(r'范例[:：][A-Za-z0-9_]+', '', text)
+    strip_punct = lambda x: re.sub(r'[：:，,。．、\s]', '', x)
+    def drop_prefix(text, head):
+        head_norm = strip_punct(head)
+        if not head_norm or not strip_punct(text).startswith(head_norm):
+            return text
+        i = j = 0
+        while j < len(head_norm) and i < len(text):
+            if strip_punct(text[i]):
+                j += 1
+            i += 1
+        return text[i:]
+
+    text = drop_prefix(text, title)
+    for _id, head in sorted(data.get('outline', []), key=lambda x: -len(x[1])):
+        text = drop_prefix(text, head)
+
+    # 按句切分，取第一句汉字足够多的作为摘要
+    cjk = re.compile(r'[\u4e00-\u9fff]')
+    for seg in re.split(r'(?<=[。？！])', text):
+        seg = seg.strip().strip('，。；：、').strip()
+        cjk_n = len(cjk.findall(seg))
+        if cjk_n >= 12 and cjk_n >= len(seg) * 0.55:
+            if len(seg) > 100:
+                seg = seg[:100] + '……'
+            return '%s：%s' % (title, seg)
+
+    return '%s｜theForger\'s Win32 API 教程简体中文版' % title
+
+
+def page_keywords(title, group):
+    keys = ['Win32 API', 'Windows 编程', 'C 语言', '桌面开发', title, group,
+            'Win32 教程', 'API 入门']
+    seen, out = set(), []
+    for k in keys:
+        k = k.strip()
+        if k and k not in seen:
+            seen.add(k)
+            out.append(k)
+    return ','.join(out)
+
+
+def _abs(name):
+    return (SITE_URL + name) if SITE_URL else name
+
+
+def jsonld_article(title, desc, group, no, fname):
+    import json as _json
+    data = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": title,
+        "description": desc,
+        "inLanguage": "zh-CN",
+        "url": _abs(fname),
+        "position": no,
+        "author": {"@type": "Person", "name": "Brooks Miles", "alternateName": "theForger"},
+        "translator": {"@type": "Person", "name": "湛宗儒"},
+        "isPartOf": {
+            "@type": "Book",
+            "name": SITE_NAME,
+            "inLanguage": "zh-CN",
+            "numberOfPages": len(CHAPTERS),
+        },
+        "publisher": {"@type": "Organization", "name": SITE_NAME},
+    }
+    crumb = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "教程首页", "item": _abs('index.html')},
+            {"@type": "ListItem", "position": 2, "name": group},
+            {"@type": "ListItem", "position": 3, "name": title, "item": _abs(fname)},
+        ],
+    }
+    return (_json.dumps(data, ensure_ascii=False) + '</script>\n<script type="application/ld+json">'
+            + _json.dumps(crumb, ensure_ascii=False))
+
+
+def jsonld_home():
+    import json as _json
+    data = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": SITE_NAME,
+        "description": SITE_DESC,
+        "inLanguage": "zh-CN",
+        "url": _abs('index.html'),
+        "hasPart": [
+            {"@type": "TechArticle", "headline": t, "url": _abs(f), "position": i}
+            for i, (f, t, _g) in enumerate(CHAPTERS, 1)
+        ],
+    }
+    return _json.dumps(data, ensure_ascii=False)
 
 
 def page_toc_html(items):
@@ -686,6 +817,8 @@ def build_home(code_total):
     html_doc = HOME.format(theme_boot=THEME_BOOT,
                            topbar=TOPBAR.format(toggle=NAV_TOGGLE),
                            sidebar=sidebar_html(None),
+                           canonical=('<link rel="canonical" href="%s">' % esc_attr(SITE_URL + 'index.html')) if SITE_URL else '',
+                           homejsonld=jsonld_home(),
                            codes=code_total,
                            search=SEARCH_MODAL,
                            scripts=SCRIPTS)
@@ -704,9 +837,13 @@ def build():
         data = transform(fname)
         code_total += len(data['codes'])
         title = re.sub(r'\s+', ' ', data['title']).strip() or nav_title
+        desc = page_description(data, title)
         html_doc = PAGE.format(
             title=esc(title),
-            desc=esc_attr("theForger's Win32 API 教程简体中文版：" + title),
+            desc=esc_attr(desc),
+            keywords=esc_attr(page_keywords(title, group)),
+            canonical=('<link rel="canonical" href="%s">' % esc_attr(SITE_URL + fname)) if SITE_URL else '',
+            jsonld=jsonld_article(title, desc, group, idx + 1, fname),
             theme_boot=THEME_BOOT,
             topbar=TOPBAR.format(toggle=NAV_TOGGLE),
             sidebar=sidebar_html(fname),
@@ -748,6 +885,25 @@ def build():
         fh.write('window.WP_SEARCH_INDEX = ')
         json.dump(index, fh, ensure_ascii=False, separators=(',', ':'))
         fh.write(';\n')
+    if SITE_URL:
+        urls = ['index.html'] + [f for f, _t, _g in CHAPTERS]
+        body = '\n'.join('  <url><loc>%s</loc><changefreq>monthly</changefreq>'
+                         '<priority>%s</priority></url>'
+                         % (esc_attr(SITE_URL + u), '1.0' if u == 'index.html' else '0.8')
+                         for u in urls)
+        with open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                     + body + '\n</urlset>\n')
+        print('sitemap.xml 已生成（SITE_URL=%s）' % SITE_URL)
+    else:
+        print('未设置 SITE_URL，跳过 sitemap.xml（robots.txt 仍会生成）')
+
+    with open(os.path.join(OUT, 'robots.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('User-agent: *\nAllow: /\n')
+        if SITE_URL:
+            fh.write('\nSitemap: %ssitemap.xml\n' % SITE_URL)
+
     print('search index: %d pages, %.1f KB'
           % (len(index), os.path.getsize(os.path.join(OUT, 'assets', 'js', 'search-index.js')) / 1024.0))
 

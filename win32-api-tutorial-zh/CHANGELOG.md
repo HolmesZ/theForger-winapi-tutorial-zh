@@ -6,7 +6,16 @@
 
 ## 修订记录
 
-### 修订 9 · 本轮
+### 修订 10 · 本轮
+
+| 改动 | 说明 |
+|---|---|
+| 目录改名 | `win32-tutorial-local` → `win32-api-tutorial-zh`，构建/校验脚本与 README 同步更新 |
+| 页面级 SEO | 每页补 `keywords`、`robots`、`author`、Open Graph、Twitter Card；`description` 改为从正文首段自动提取（跳过项目名开头、剔除技术串、按中文字符占比筛选），不再重复标题 |
+| 结构化数据 | 章节页注入 `TechArticle` + `BreadcrumbList` JSON-LD；首页注入 `CollectionPage`，列出全部章节 |
+| 抓取文件 | 生成 `robots.txt`；设置 `SITE_URL` 后额外生成 `sitemap.xml` 与 `canonical` 链接 |
+
+### 修订 9 · 上一轮
 
 | 改动 | 说明 |
 |---|---|

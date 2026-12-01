@@ -9,7 +9,7 @@ builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 normalize = builder.normalize_punct
 
-RAW, OUT = '_build/raw', 'win32-tutorial-local'
+RAW, OUT = '_build/raw', 'win32-api-tutorial-zh'
 norm = lambda s: re.sub(r'\s+', '', s)
 # 标点归一：句号/省略号串视为等价，避免逐节点与整段规范化的实现差异造成误报
 canon = lambda s: re.sub(r'[。…\.]+', '。', s)
