@@ -1,0 +1,131 @@
+范例：dlg_one
+
+很难找到一个完全不用对话框的程序。随便打开哪个文本编辑器，点「文件 → 打开」，弹出的就是对话框——多半还等着你挑一个文件。
+
+对话框当然不限于「打开文件」这种标准样式，外观和功能都可以随意定制。它真正讨人喜欢的地方在于：创建图形界面、处理一批默认行为，都能借它一步到位，需要你写的代码少了很多。
+
+请记住一点：**对话框本身就是一个窗口**。它和普通窗口的差别，只在于系统替它多做了些事——创建并初始化控件、管理 Tab 切换顺序等等。几乎所有用于普通窗口的 API，用在对话框上都没问题。
+
+第一步是创建对话框资源。和所有资源一样，具体怎么处理取决于你用的编译器或 IDE。这里我把 `.rc` 文件里的对话框文本摊开给你看，由你自己整合进工程：
+
+```rc
+IDD_ABOUT DIALOG DISCARDABLE  0, 0, 239, 66
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "My About Box"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "&OK",IDOK,174,18,50,14
+    PUSHBUTTON      "&Cancel",IDCANCEL,174,35,50,14
+    GROUPBOX        "About this program...",IDC_STATIC,7,7,225,52
+    CTEXT           "An example program showing how to use Dialog Boxes\r\n\r\nby theForger",
+                    IDC_STATIC,16,18,144,33
+END
+```
+
+第一行里，`IDD_ABOUT` 是资源标识，`DIALOG` 是资源类型，后面四个数字依次是左、顶、宽、高。注意它们不是像素，而是**对话框单位**——一种随系统字体大小变化的长度单位。用户选了较大的字体，对话框就按比例变大；选了小字体则相应变小。这点很重要：只有按当前字体换算，控件才能以合适的大小显示。需要的话，可以在运行时用 `MapDialogRect()` 把对话框单位换算成像素。
+
+`DISCARDABLE` 告诉系统：这个资源暂时用不上时，可以换出到磁盘，以节省内存（虽然如今多半无关紧要）。
+
+第二行以 `STYLE` 开头，后面是创建这个对话框所用的窗口样式，含义见 `CreateWindow()` 的文档。想在 `.rc` 里使用那些已定义好的常量，需要 `#include <windows.h>`；用 VC++ 的话，`winres.h` 或 `afxres.h` 也行。若你用的是资源编辑器，这些头文件会在需要时自动加上。
+
+`CAPTION` 一行顾名思义，就是标题栏文字。
+
+`FONT` 一行指定创建对话框时使用的字体大小与名称。不同机器上字体可能不同，所以这行在不同电脑上的实际效果也会略有差异——通常不必为此操心。
+
+接下来用控件列表把对话框填起来：
+
+```rc
+    DEFPUSHBUTTON   "&OK",IDOK,174,18,50,14
+```
+
+这一行定义 OK 按钮。`&` 的作用和菜单里给字母加下划线一样：用户按 `Alt+O` 就能激活它——这正是上文所说「对话框替你做的默认处理」之一。`IDOK` 是控件标识，系统已经定义好了，不必自己 `#define`。末尾四个数字是左、顶、宽、高，同样是对话框单位。
+
+这些细节确实偏学术，实际开发中你多半用资源编辑器画对话框。但知道文本形式怎么写仍然有必要，尤其是在手头没有图形编辑器的时候。
+
+资源里有两个控件的标识都是 `IDC_STATIC`（即 -1），表示我们从不打算读写它们，所以不需要各自的标识。给它们单独指定标识也没坏处，资源编辑器通常会自动这么做。
+
+静态控件文本里的 `"\r\n"` 是一个 CR-LF 对，表示换行。
+
+至此对话框的样子有了。把上面这些加进 `.rc` 之后，还要写一个**对话框过程**来处理它的消息。别担心，这不是什么新东西——它和主窗口的窗口过程差不多（只是不完全一样）。
+
+对话框过程与窗口过程有几处重要差别：
+
+- **不处理的消息不要调用 `DefWindowProc()`**。对话框会替你完成默认处理；真去手工调用反而会出问题。
+- **返回值不同**：不处理的消息返回 `FALSE`，处理了则返回 `TRUE`——除非该消息另有规定。所以上面那段代码的默认分支是「什么都不做，返回 FALSE」，而处理完的消息跳出 `switch()` 后返回 `TRUE`。
+- **关闭对话框用 `EndDialog()`**，而不是 `DestroyWindow()`。它的第二个参数就是 `DialogBox()` 的返回值。
+- **不处理 `WM_CREATE`，改处理 `WM_INITDIALOG`**，在这里完成对话框显示前的准备，并返回 `TRUE`，让键盘焦点落在第一个控件上。你确实可以处理 `WM_CREATE`，但那时控件还没创建完，访问不到；等到 `WM_INITDIALOG` 时，控件已经齐备了。
+
+啰嗦半天，现在把它做出来：
+
+```c
+BOOL CALLBACK AboutDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
+{
+    switch(Message)
+    {
+        case WM_INITDIALOG:
+
+        return TRUE;
+        case WM_COMMAND:
+            switch(LOWORD(wParam))
+            {
+                case IDOK:
+                    EndDialog(hwnd, IDOK);
+                break;
+                case IDCANCEL:
+                    EndDialog(hwnd, IDCANCEL);
+                break;
+            }
+        break;
+        default:
+            return FALSE;
+    }
+    return TRUE;
+}
+```
+
+要弹出这个对话框，代码应当放进 `WM_COMMAND` 的处理里——如果你对这一点还没把握，回头复习一下菜单那一章。`ID_HELP_ABOUT` 是 Help → About 菜单项的标识。
+
+因为这里是由主窗口的菜单触发的，这段代码自然要写进主窗口的 `WndProc()`，而不是对话框过程里：
+
+```c
+case WM_COMMAND:
+    switch(LOWORD(wParam))
+    {
+        case ID_HELP_ABOUT:
+        {
+            int ret = DialogBox(GetModuleHandle(NULL), 
+                MAKEINTRESOURCE(IDD_ABOUT), hwnd, AboutDlgProc);
+            if(ret == IDOK){
+                MessageBox(hwnd, "Dialog exited with IDOK.", "Notice",
+                    MB_OK | MB_ICONINFORMATION);
+            }
+            else if(ret == IDCANCEL){
+                MessageBox(hwnd, "Dialog exited with IDCANCEL.", "Notice",
+                    MB_OK | MB_ICONINFORMATION);
+            }
+            else if(ret == -1){
+                MessageBox(hwnd, "Dialog failed!", "Error",
+                    MB_OK | MB_ICONINFORMATION);
+            }
+        }
+        break;
+        // Other menu commands...
+    }
+break;
+```
+
+这里把 `DialogBox()` 的返回值存了下来，方便你观察点「确定」「取消」、按 Esc 或 Enter 时的不同结果；同时也演示了如何借返回值判断调用是否成功、用户选了什么，以及对话框过程想回传给调用者的任何信息。
+
+最关键的是这一句，你可以把它放到任何需要弹出对话框的地方：
+
+```c
+DialogBox(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_ABOUT), hwnd, AboutDlgProc);
+```
+
+`IDD_ABOUT` 是对话框资源标识，`hwnd` 是父窗口句柄，`AboutDlgProc` 当然是这个对话框的过程函数。
+
+搞定了！
+
+有的读者可能会追问：既然 `DialogBox()` 要等对话框关闭才返回，那这期间程序岂不是没法处理消息了？其实不会——`DialogBox()` 自带一个消息循环，对话框显示期间，消息照常被取出并处理。按 Tab 键在控件间移动焦点之类的操作，也由这个循环负责。
+
+使用对话框还有另一个副作用：对话框关闭之前，主窗口处于禁用状态。这种模态行为有时正是你要的，有时不是——比如把对话框当作浮动工具栏使用时，我们希望主窗口和对话框能同时操作。这就是下一章的内容。

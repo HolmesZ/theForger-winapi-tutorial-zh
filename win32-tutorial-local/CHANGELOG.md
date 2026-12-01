@@ -14,7 +14,7 @@
 | 繁简统一 | 正文 34 个繁体字（戶、沒、內、別、顏、換…）统一为简体；「著」按时态助词统一作「着」（意味著 → 意味着） |
 | 行内代码标注 | 从每页代码块提取标识符建立词表，正文中的函数名（`CreateWindowEx()`）、类型（`WNDCLASSEX`）、宏（`WM_PAINT`、`CS_*`）、结构体成员（`lpfnWndProc`）、文件名（`simple_window.c`）统一加行内代码样式；三页共新增标注若干，均为上下文精确匹配，未误伤普通英文词 |
 | 中英混排 | 中文与拉丁字母、数字之间补空格（Win32API → Win32 API），提升可读性 |
-| 第 1–6 章重写 | 按原意改写为自然中文，拆开长句、补足术语解释（句柄、模块、窗口类、消息队列、阻塞、`NULL`、父子窗口、`case` 块作用域、`MAX_PATH`、`wParam`/`lParam` 的高低字、`PostMessage` 与 `SendMessage` 的差异、资源与 `MAKEINTRESOURCE`、菜单命令分发）；第 2 章成员说明改为列表；修正原译笔误：`DestoryWindow` → `DestroyWindow`、`WM_DESTORY` → `WM_DESTROY`、语义不通的「我们不永远收不到这个消息」、错字「拉抻」「攺变」等 |
+| 第 1–10 章重写 | 按原意改写为自然中文，拆开长句、补足术语解释（句柄、模块、窗口类、消息队列、阻塞、`NULL`、父子窗口、`case` 块作用域、`MAX_PATH`、`wParam`/`lParam` 的高低字、`PostMessage` 与 `SendMessage` 的差异、资源与 `MAKEINTRESOURCE`、菜单命令分发、模态与非模态对话框、`IsDialogMessage`、控件通知与 `GlobalAlloc` 的终止符陷阱）；第 2 章成员说明改为列表；修正原译笔误：`DestoryWindow` → `DestroyWindow`、`WM_DESTORY` → `WM_DESTROY`、语义不通的「我们不永远收不到这个消息」、错字「拉抻」「攺变」等 |
 | 代码块语言标签 | 改写稿支持 ```c / ```rc / ```h，代码框左上角按语言显示 C / RC / H；`.rc` 脚本不再套用 C 语法高亮 |
 | 校验口径 | `verify.py` 支持跳过人工改写页的逐字比对，其余页面仍严格校验 |
 

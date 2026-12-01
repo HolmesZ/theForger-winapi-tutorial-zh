@@ -1,0 +1,118 @@
+范例：dlg_two
+
+这次来看 `CreateDialog()`——`DialogBox()` 的姊妹函数。两者的区别在于：`DialogBox()` 自带消息循环，直到对话框关闭才返回；而 `CreateDialog()` 更像 `CreateWindowEx()` 创建出来的普通窗口，立即返回，之后的消息都送进你自己的消息循环，就跟主窗口的消息一样。前者叫**模态**对话框，后者叫**非模态**（无模态）对话框。
+
+对话框的创建方式和上一章相同，只是这回还要给对话框加上工具窗口的扩展样式，让标题栏呈现典型工具栏那种较窄的样子。我用的资源是这样的：
+
+```rc
+IDD_TOOLBAR DIALOGEX 0, 0, 98, 52
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "My Dialog Toolbar"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "&Press This Button",IDC_PRESS,7,7,84,14
+    PUSHBUTTON      "&Or This One",IDC_OTHER,7,31,84,14
+END
+```
+
+可以看到，资源编辑器把 `DIALOG` 换成了 `DIALOGEX`——一旦要为对话框指定扩展样式，就得用后者。
+
+接下来在程序运行时创建它。既然希望工具栏一启动就可见，就放在 `WM_CREATE` 的处理里创建。同时需要一个全局变量保存 `CreateDialog()` 返回的窗口句柄，后面还要用；`DialogBox()` 则拿不到句柄，因为它在窗口销毁之后才返回。
+
+```c
+HWND g_hToolbar = NULL;
+    case WM_CREATE:
+        g_hToolbar = CreateDialog(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_TOOLBAR),
+            hwnd, ToolDlgProc);
+        if(g_hToolbar != NULL)
+        {
+            ShowWindow(g_hToolbar, SW_SHOW);
+        }
+        else
+        {
+            MessageBox(hwnd, "CreateDialog returned NULL", "Warning!",  
+                MB_OK | MB_ICONINFORMATION);
+        }
+    break;
+```
+
+务必检查返回值——这永远是个好习惯。拿到非 `NULL` 的句柄后，用 `ShowWindow()` 把它显示出来；若换成 `DialogBox()`，这一步就不必了，系统会替你调用。
+
+接着写这个工具栏的对话过程：
+
+```c
+BOOL CALLBACK ToolDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
+{
+    switch(Message)
+    {
+        case WM_COMMAND:
+            switch(LOWORD(wParam))
+            {
+                case IDC_PRESS:
+                    MessageBox(hwnd, "Hi!", "This is a message", 
+                        MB_OK | MB_ICONEXCLAMATION);
+                break;
+                case IDC_OTHER:
+                    MessageBox(hwnd, "Bye!", "This is also a message", 
+                        MB_OK | MB_ICONEXCLAMATION);
+                break;
+            }
+        break;
+        default:
+            return FALSE;
+    }
+    return TRUE;
+}
+```
+
+适用于 `DialogBox()` 的大部分规则在这里同样成立：不调用 `DefWindowProc()`，不处理的消息返回 `FALSE`，处理了则返回 `TRUE`。
+
+差别在于关闭方式：非模态对话框不调用 `EndDialog()`，而像普通窗口那样用 `DestroyWindow()`。本例中，主窗口销毁时顺带销毁这个对话框，写在主窗口的 `WndProc()` 里：
+
+```c
+    case WM_DESTROY:
+        DestroyWindow(g_hToolbar);
+        PostQuitMessage(0);
+    break;
+```
+
+另外，我们希望能随时显示或隐藏这个工具栏，于是在菜单里加了两个命令，并这样处理：
+
+```c
+    case WM_COMMAND:
+        switch(LOWORD(wParam))
+        {   
+            case ID_DIALOG_SHOW:
+                ShowWindow(g_hToolbar, SW_SHOW);
+            break;
+            case ID_DIALOG_HIDE:
+                ShowWindow(g_hToolbar, SW_HIDE);
+            break;
+            //... other command handlers
+        }
+    break;
+```
+
+这两个菜单命令用资源编辑器画出来，或者手工写进 `.rc` 都行。若卡住了（多半会卡一下），可以参考本教程附带的 `dlg_two` 例子。
+
+现在运行程序，你应该能同时操作对话框和主窗口了。
+
+但如果这时试着用 Tab 在两个按钮之间切换，会发现没反应；按 `Alt+P`、`Alt+O` 也激活不了按钮。为什么？因为模态对话框的那些默认处理，来自 `DialogBox()` 内置的消息循环；`CreateDialog()` 没有这套东西。要补上它，就在自己的消息循环里调用 `IsDialogMessage()`——它会完成那些默认处理：
+
+```c
+    while(GetMessage(&Msg, NULL, 0, 0))
+    {
+        if(!IsDialogMessage(g_hToolbar, &Msg))
+        {
+            TranslateMessage(&Msg);
+            DispatchMessage(&Msg);
+        }
+    }
+```
+
+这里先把消息交给 `IsDialogMessage()`：如果这条消息是给工具栏的（由传入的窗口句柄判定），系统就做默认处理并返回 `TRUE`，此时消息已经处理完了，不必再调用 `TranslateMessage()` 或 `DispatchMessage()`；若消息属于别的窗口，就照常往下走。
+
+顺带一提，`IsDialogMessage()` 也可以用在并非对话框的窗口上，让它们获得类似对话框的键盘行为。别忘了：对话框本来就是窗口，大多数（如果不是全部）对话框 API 都能作用于任何窗口。
+
+关于非模态对话框，最后还有一个问题：如果你有多个工具栏呢？一种办法是维护一个句柄列表（数组、`std::list` 或类似结构），在消息循环里逐个传给 `IsDialogMessage()`，直到某个返回 `TRUE`；都没命中就按常规处理。这属于泛型编程的练习，与 Win32 本身无关，就留给你自己动手了。

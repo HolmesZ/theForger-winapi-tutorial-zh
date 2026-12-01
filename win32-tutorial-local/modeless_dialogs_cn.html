@@ -92,15 +92,14 @@
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>基础</span></p>
         <h1>无模态对话框</h1>
-        <p class="article-meta">第 8 章 · 共 23 章<span class="dot">·</span>约 1.0 千 字</p>
+        <p class="article-meta">第 8 章 · 共 23 章<span class="dot">·</span>约 1.2 千 字</p>
       </header>
       
       <div class="article-body">
-<figure class="figure"><img src="assets/img/dlg_two.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：dlg_two</p>
-<p>现在我们来看看 <code>CreateDialog()</code>，它是<code>DialogBox()</code>的姐妹函数。区别在于<code>DialogBox()</code>拥有自己的消息循环并且直到对话框关闭才返回，<code>CreateDialog()</code>则更加像<code>CreateWindowEx()</code>创建的一个窗口，立即返回并向你的消息循环发送消息，就像是你的主窗口发的消息样。这就是所谓的无模态，而<code>DialogBox()</code>创建的是模态对话框。</p>
-<p>你可以像上个例子样来创建对话框，你也需要设工具窗口的扩展风格来给你的标题栏一个典型的小些的工具栏。我创建的资源如下：</p>
-<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">IDD_TOOLBAR DIALOGEX 0, 0, 98, 52
+<p>这次来看 <code>CreateDialog()</code>——<code>DialogBox()</code> 的姊妹函数。两者的区别在于：<code>DialogBox()</code> 自带消息循环，直到对话框关闭才返回；而 <code>CreateDialog()</code> 更像 <code>CreateWindowEx()</code> 创建出来的普通窗口，立即返回，之后的消息都送进你自己的消息循环，就跟主窗口的消息一样。前者叫<strong>模态</strong>对话框，后者叫<strong>非模态</strong>（无模态）对话框。</p>
+<p>对话框的创建方式和上一章相同，只是这回还要给对话框加上工具窗口的扩展样式，让标题栏呈现典型工具栏那种较窄的样子。我用的资源是这样的：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>IDD_TOOLBAR DIALOGEX 0, 0, 98, 52
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
 EXSTYLE WS_EX_TOOLWINDOW
 CAPTION "My Dialog Toolbar"
@@ -109,8 +108,8 @@ BEGIN
     PUSHBUTTON      "&amp;Press This Button",IDC_PRESS,7,7,84,14
     PUSHBUTTON      "&amp;Or This One",IDC_OTHER,7,31,84,14
 END</code></pre></div>
-<p>你可以看到资源编辑器把 DIALOG 换成了 <code>DIALOGEX</code> 表明我们要为我们的对话框设置扩展风格。</p>
-<p>接下来我们想在我们的程序运行的时候创建对话框，我们想要我们的对话框可视，所以我们在 <code>WM_CREATE</code> 的消息处理中创建它。我们也需要声明一个全局变量来保持从 <code>CreateDialog()</code>返回的窗口句柄以便在后面使用它。<code>DialogBox()</code>不向我们返回句柄因为 <code>DialogBox()</code>在窗口销毁的时候才返回。</p>
+<p>可以看到，资源编辑器把 <code>DIALOG</code> 换成了 <code>DIALOGEX</code>——一旦要为对话框指定扩展样式，就得用后者。</p>
+<p>接下来在程序运行时创建它。既然希望工具栏一启动就可见，就放在 <code>WM_CREATE</code> 的处理里创建。同时需要一个全局变量保存 <code>CreateDialog()</code> 返回的窗口句柄，后面还要用；<code>DialogBox()</code> 则拿不到句柄，因为它在窗口销毁之后才返回。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HWND g_hToolbar = NULL;
     case WM_CREATE:
         g_hToolbar = CreateDialog(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_TOOLBAR),
@@ -125,8 +124,8 @@ END</code></pre></div>
                 MB_OK | MB_ICONINFORMATION);
         }
     break;</code></pre></div>
-<p>我们要检查返回值，这什么时候总是一个好的习惯，如果是正确的（不为 <code>NULL</code>）我们就用 <code>ShowWindow()</code>来显示这个窗口，要是用 <code>DiaglogBox()</code>，这一步就是不必要的，因为系统为我们调用了 <code>ShowWindow()</code>。</p>
-<p>现在我需要为我们的工具栏写一个对话过程。</p>
+<p>务必检查返回值——这永远是个好习惯。拿到非 <code>NULL</code> 的句柄后，用 <code>ShowWindow()</code> 把它显示出来；若换成 <code>DialogBox()</code>，这一步就不必了，系统会替你调用。</p>
+<p>接着写这个工具栏的对话过程：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">BOOL CALLBACK ToolDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
 {
     switch(Message)
@@ -149,13 +148,13 @@ END</code></pre></div>
     }
     return TRUE;
 }</code></pre></div>
-<p>大多数适用于 <code>DialogBox()</code>的消息处理规则也适用于 <code>CreateDialog()</code>，不调用 <code>DefWindowProc()</code>，对不处理的消息返回 <code>FALSE</code>，处理的返回 <code>TRUE</code>。</p>
-<p>有个攺变就是我们不为无模态窗口调用 <code>EndDialog()</code>，我们可以像对常规的窗口一样调用 <code>DestroyWindow()</code>。我们的例子中主窗口销毁的时候对话框才销毁。在主窗口的 <code>WndProc()</code>中这样写……</p>
+<p>适用于 <code>DialogBox()</code> 的大部分规则在这里同样成立：不调用 <code>DefWindowProc()</code>，不处理的消息返回 <code>FALSE</code>，处理了则返回 <code>TRUE</code>。</p>
+<p>差别在于关闭方式：非模态对话框不调用 <code>EndDialog()</code>，而像普通窗口那样用 <code>DestroyWindow()</code>。本例中，主窗口销毁时顺带销毁这个对话框，写在主窗口的 <code>WndProc()</code> 里：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_DESTROY:
         DestroyWindow(g_hToolbar);
         PostQuitMessage(0);
     break;</code></pre></div>
-<p>还有一点，我们希望在任何我们希望的时候显示或隠藏我们的工具栏，所以我在菜单上加上了两个命令来做这件事情，并这样处理：</p>
+<p>另外，我们希望能随时显示或隐藏这个工具栏，于是在菜单里加了两个命令，并这样处理：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_COMMAND:
         switch(LOWORD(wParam))
         {   
@@ -168,10 +167,9 @@ END</code></pre></div>
             //... other command handlers
         }
     break;</code></pre></div>
-<p>你现在应该可以用资源编辑器或手工的方法来创建你自己的菜单，如果还有问题（一般是这样）可以参看一个本教程提供的例子 dlg_two。</p>
-<p>现在你运行你的程序的时候，你就应该可以同时访问你的对话框和主窗口。</p>
-<p>如果你在此时运行你的程序并试图在两个按钮间切换的话，就会注意到不行，按 Alt+P 和 Alt+O 来激活按钮都不行。为什么？ 
-因为 <code>DialogBox()</code>有自己的消息循环并默认地处理这些事件，<code>CreateDialog()</code>却没有。但是我们可以通过在我们的消息循环中调用可以为我们做默认处理的 <code>IsDialogMessage()</code>来自己处理它们。</p>
+<p>这两个菜单命令用资源编辑器画出来，或者手工写进 <code>.rc</code> 都行。若卡住了（多半会卡一下），可以参考本教程附带的 <code>dlg_two</code> 例子。</p>
+<p>现在运行程序，你应该能同时操作对话框和主窗口了。</p>
+<p>但如果这时试着用 Tab 在两个按钮之间切换，会发现没反应；按 <code>Alt+P</code>、<code>Alt+O</code> 也激活不了按钮。为什么？因为模态对话框的那些默认处理，来自 <code>DialogBox()</code> 内置的消息循环；<code>CreateDialog()</code> 没有这套东西。要补上它，就在自己的消息循环里调用 <code>IsDialogMessage()</code>——它会完成那些默认处理：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    while(GetMessage(&amp;Msg, NULL, 0, 0))
     {
         if(!IsDialogMessage(g_hToolbar, &amp;Msg))
@@ -180,10 +178,9 @@ END</code></pre></div>
             DispatchMessage(&amp;Msg);
         }
     }</code></pre></div>
-<p>这里我们首先将消息传给 <code>IsDialogMessage()</code>，如果消息是为我们的工具栏的（由我们传进的窗口的句柄来指示），系统就作默认的处理并返回 <code>TRUE</code>。这种情况下消息已经被处理了所以我们不需要再调用 <code>TranslateMessage()</code>或 <code>DispatchMessage()</code>了。如果消息是为另外一个窗口的我们就照常处理。</p>
-<p>值得提出来的是 <code>IsDialogMessage()</code>也可以用于不是对话框的窗口来给它们一些像对话框的功能。记住，对话框就是一个窗口，并且大多数（如果不是全部的话）对话框的 API 可以工作于任何窗口。</p>
-<p>关于无模态的对话框讲得够多了！一个问题就是如果你有多个工具栏……怎么办？一种解决方案就是定义一个列表（或是一个数组，一个标准模板库的 std::list，或类似的东西）并在你的消息循环里循环把每个句柄传给 <code>IsDialogMessage()</code> 
-直至找到那个正确的，如果没有找到，就作常规的处理。这是一个泛型编程问题，不是一个 Win32 问题，就留为读者的练习吧。</p>
+<p>这里先把消息交给 <code>IsDialogMessage()</code>：如果这条消息是给工具栏的（由传入的窗口句柄判定），系统就做默认处理并返回 <code>TRUE</code>，此时消息已经处理完了，不必再调用 <code>TranslateMessage()</code> 或 <code>DispatchMessage()</code>；若消息属于别的窗口，就照常往下走。</p>
+<p>顺带一提，<code>IsDialogMessage()</code> 也可以用在并非对话框的窗口上，让它们获得类似对话框的键盘行为。别忘了：对话框本来就是窗口，大多数（如果不是全部）对话框 API 都能作用于任何窗口。</p>
+<p>关于非模态对话框，最后还有一个问题：如果你有多个工具栏呢？一种办法是维护一个句柄列表（数组、<code>std::list</code> 或类似结构），在消息循环里逐个传给 <code>IsDialogMessage()</code>，直到某个返回 <code>TRUE</code>；都没命中就按常规处理。这属于泛型编程的练习，与 Win32 本身无关，就留给你自己动手了。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="dialogs_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">对话框</span></a><a class="pager-link pager-next" href="controls_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">标准控件</span></a></nav>

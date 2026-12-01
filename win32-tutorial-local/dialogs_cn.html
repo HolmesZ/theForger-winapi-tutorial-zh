@@ -92,18 +92,16 @@
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>基础</span></p>
         <h1>对话框：图形界面设计者的好朋友</h1>
-        <p class="article-meta">第 7 章 · 共 23 章<span class="dot">·</span>约 2.0 千 字</p>
+        <p class="article-meta">第 7 章 · 共 23 章<span class="dot">·</span>约 2.1 千 字</p>
       </header>
       
       <div class="article-body">
-<p>范例： dlg_one</p>
-<figure class="figure"><img src="assets/img/dlg_one.gif" alt="示意图" loading="lazy"></figure>
-<p>很难找到一个没有使用对话框的程序。在任何文本编辑器或其它的什么编辑器之类的东西，点　文件-&gt;打开　菜单，你就会看到一个对话框，很可能就要你选择一要打开的文件。</p>
-<p>对话框不限于标准的打开文件框，可以是任意外观和任意功能。对话框的吸引人的地方在于它提供了一种快捷的方式来创建一个图形界面和一些默认的处理工作，大大地减少了你所需要写的代码。</p>
-<p>要记住的一点就是对话框其实就是窗口。对话框与普通的窗口的区别在于系统为对话框作了一些额外的处理工作，比如创建并初始化控件，并处理 tab 顺序。几乎所有用于普通窗口的 API 函数都可以用于对话框。</p>
-<p>第一步是创建对话框资源。对于任何的资源而言如何处理它们都与你用的编译器/IDE 相关。 
-这里我向你展示.rc 文件中的对话框的文本并让你将其整合到你的项目中去。</p>
-<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">IDD_ABOUT DIALOG DISCARDABLE  0, 0, 239, 66
+<p>范例：dlg_one</p>
+<p>很难找到一个完全不用对话框的程序。随便打开哪个文本编辑器，点「文件 → 打开」，弹出的就是对话框——多半还等着你挑一个文件。</p>
+<p>对话框当然不限于「打开文件」这种标准样式，外观和功能都可以随意定制。它真正讨人喜欢的地方在于：创建图形界面、处理一批默认行为，都能借它一步到位，需要你写的代码少了很多。</p>
+<p>请记住一点：<strong>对话框本身就是一个窗口</strong>。它和普通窗口的差别，只在于系统替它多做了些事——创建并初始化控件、管理 Tab 切换顺序等等。几乎所有用于普通窗口的 API，用在对话框上都没问题。</p>
+<p>第一步是创建对话框资源。和所有资源一样，具体怎么处理取决于你用的编译器或 IDE。这里我把 <code>.rc</code> 文件里的对话框文本摊开给你看，由你自己整合进工程：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>IDD_ABOUT DIALOG DISCARDABLE  0, 0, 239, 66
 STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "My About Box"
 FONT 8, "MS Sans Serif"
@@ -114,18 +112,21 @@ BEGIN
     CTEXT           "An example program showing how to use Dialog Boxes\r\n\r\nby theForger",
                     IDC_STATIC,16,18,144,33
 END</code></pre></div>
-<p>第一行中，<code>IDD_AGOUTDLG</code> 为资源的标识。<code>DIALOG</code> 是资源的类型，四个数字为左，顶，寛，高坐标。它们不是像素，而是基于系统的字体（由用户选择）的大小对话框单位。如果你选择了一个大的字体，对话框就大，如果选择了小点的字体，对话框就相应的小些。这一点很重要，因为要确保所有的控件用当前的字体以合适的大小显示。你可以用 <code>MapDialogRect()</code>在运行的时候把对话框单位转换为像素。<code>DISCARDABLE</code> 告诉系统在不用此资源的时候将其交换至磁盘以节省系统资源（这是不用说的）。</p>
-<p>第二行以 <code>STYLE</code> 开头然后在后面跟上用来创建此对话框的窗口风格。这些在你的帮助文档中的关于 <code>CreateWindow()</code>说明中会有解释。为了使用已定义好的那些常量你需要在你的.rc 文件中加上#include 
-"<code>windows.h</code>"，或者如果你使用 VC++的话 <code>winres.h</code>，<code>afxres.h</code> 也可以。如果你使用资源编辑器的话这些文件则在需要的时候自动被加上去。</p>
-<p><code>CAPTION</code> 那行应该一看就知道是什么意思。</p>
-<p><code>FONT</code>那行指明了你想用来创建此对话框的字体的大小和名字。因为不同的人有不同的字体并可能指定不同的字体所以这行在不同的计算机上可能看起来不一样。当然你一般不用为此操心。</p>
-<p>现在我们用控件的列表来创建此对话框</p>
-<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    DEFPUSHBUTTON   "&amp;OK",IDOK,174,18,50,14</code></pre></div>
-<p>这行指定 OK 按扭。这里的&amp;有点像菜单项的那个有下划线的那个字母”O”，所以用户可以按下 Alt+O 来激活这个控件（这就我上面所提到的对话框所做的默认处理的一部分）。<code>IDOK</code> 是控件的标识。<code>IDOK</code> 是己经定义好的，所以我们不需要自己用#define 来定义它了。最后的四个数字为左，顶，寛，高坐标，都是对话框单位。</p>
-<p>这些信息太过于学术化了，所以你一般都用一个资源编辑器来创建对话框，但是知道如何用文本的方式来做这些事情还是很有必要的，尤其在你没有一个图形化的编辑器的情况下。</p>
-<p>有两个控件的标识为 <code>IDC_STATIC</code>（就是-1），这表明我们永远并不需要去读写它们，所以它们并不需要一个标识。但是给它们一个标识也没有什么害处，而且资源编辑器会自动为你做一点。</p>
-<p>静态控件中的文本中的"\r\n"是一个 CR-LF 对，表示换一个新行。</p>
-<p>至此！把这些加到.rc 文件中去后我们要写一个对话框的过程来处理这个对话框的消息。不要担心，这不是什么很新的知识，实际上它跟我们的主窗口的窗口的过程差不多（不是完全一样）。</p>
+<p>第一行里，<code>IDD_ABOUT</code> 是资源标识，<code>DIALOG</code> 是资源类型，后面四个数字依次是左、顶、宽、高。注意它们不是像素，而是<strong>对话框单位</strong>——一种随系统字体大小变化的长度单位。用户选了较大的字体，对话框就按比例变大；选了小字体则相应变小。这点很重要：只有按当前字体换算，控件才能以合适的大小显示。需要的话，可以在运行时用 <code>MapDialogRect()</code> 把对话框单位换算成像素。</p>
+<p><code>DISCARDABLE</code> 告诉系统：这个资源暂时用不上时，可以换出到磁盘，以节省内存（虽然如今多半无关紧要）。</p>
+<p>第二行以 <code>STYLE</code> 开头，后面是创建这个对话框所用的窗口样式，含义见 <code>CreateWindow()</code> 的文档。想在 <code>.rc</code> 里使用那些已定义好的常量，需要 <code>#include &lt;windows.h&gt;</code>；用 VC++ 的话，<code>winres.h</code> 或 <code>afxres.h</code> 也行。若你用的是资源编辑器，这些头文件会在需要时自动加上。</p>
+<p><code>CAPTION</code> 一行顾名思义，就是标题栏文字。</p>
+<p><code>FONT</code> 一行指定创建对话框时使用的字体大小与名称。不同机器上字体可能不同，所以这行在不同电脑上的实际效果也会略有差异——通常不必为此操心。</p>
+<p>接下来用控件列表把对话框填起来：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">RC</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code>    DEFPUSHBUTTON   "&amp;OK",IDOK,174,18,50,14</code></pre></div>
+<p>这一行定义 OK 按钮。<code>&amp;</code> 的作用和菜单里给字母加下划线一样：用户按 <code>Alt+O</code> 就能激活它——这正是上文所说「对话框替你做的默认处理」之一。<code>IDOK</code> 是控件标识，系统已经定义好了，不必自己 <code>#define</code>。末尾四个数字是左、顶、宽、高，同样是对话框单位。</p>
+<p>这些细节确实偏学术，实际开发中你多半用资源编辑器画对话框。但知道文本形式怎么写仍然有必要，尤其是在手头没有图形编辑器的时候。</p>
+<p>资源里有两个控件的标识都是 <code>IDC_STATIC</code>（即 -1），表示我们从不打算读写它们，所以不需要各自的标识。给它们单独指定标识也没坏处，资源编辑器通常会自动这么做。</p>
+<p>静态控件文本里的 <code>"\r\n"</code> 是一个 CR-LF 对，表示换行。</p>
+<p>至此对话框的样子有了。把上面这些加进 <code>.rc</code> 之后，还要写一个<strong>对话框过程</strong>来处理它的消息。别担心，这不是什么新东西——它和主窗口的窗口过程差不多（只是不完全一样）。</p>
+<p>对话框过程与窗口过程有几处重要差别：</p>
+<ul class="list"><li><strong>不处理的消息不要调用 `<code>DefWindowProc()</code>`</strong>。对话框会替你完成默认处理；真去手工调用反而会出问题。</li><li><strong>返回值不同</strong>：不处理的消息返回 <code>FALSE</code>，处理了则返回 <code>TRUE</code>——除非该消息另有规定。所以上面那段代码的默认分支是「什么都不做，返回 <code>FALSE</code>」，而处理完的消息跳出 <code>switch()</code> 后返回 <code>TRUE</code>。</li><li><strong>关闭对话框用 `<code>EndDialog()</code>`</strong>，而不是 <code>DestroyWindow()</code>。它的第二个参数就是 <code>DialogBox()</code> 的返回值。</li><li><strong>不处理 `<code>WM_CREATE</code>`，改处理 `<code>WM_INITDIALOG</code>`</strong>，在这里完成对话框显示前的准备，并返回 <code>TRUE</code>，让键盘焦点落在第一个控件上。你确实可以处理 <code>WM_CREATE</code>，但那时控件还没创建完，访问不到；等到 <code>WM_INITDIALOG</code> 时，控件已经齐备了。</li></ul>
+<p>啰嗦半天，现在把它做出来：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">BOOL CALLBACK AboutDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
 {
     switch(Message)
@@ -149,11 +150,8 @@ END</code></pre></div>
     }
     return TRUE;
 }</code></pre></div>
-<p>对话框过程跟窗口过程有一些重要的差别。其中一个就是对于你不处理的消息不调用 <code>DefWndowProc()</code>。在对话框中这是自动完成的（你要是真的要自己调用的话会有问题）。</p>
-<p>第二，通常上你不处理的消息就返回一个 <code>FALSE</code>，处理的话就是 <code>TRUE</code>，除非那个消息指明了你要返回一个别的值。注意这就是我们在上面做的，默认的就是什么都不做并返回一个 <code>FALSE</code>，而我们处理的消息就跳出 switch()并返回 <code>TRUE</code>。</p>
-<p>第三，不调用 <code>DestroyWindow()</code>来关闭一个对话框，而调用 <code>EndDialog()</code>。第二个参数是返回给调用 <code>DialogBox()</code>的那个地方的代码的。</p>
-<p>最后，不处理 <code>WM_CREATE</code> 消息，取而代之，处理 <code>WM_INITDIALOG</code> 消息来做对话框出现之前的任何操作，并返回 <code>TRUE</code> 以使键盘将焦点置于点的控件之上。（你确实可以处理 <code>WM_CREATE</code> 消息，但那是在所有控件被创建之前就发送了，这样你就不能访问它们了，而在 <code>WM_INITDIALOG</code> 消息来的时候，控件己经创建好了）。</p>
-<p>叽叽歪歪的半天了，现在创建它……</p>
+<p>要弹出这个对话框，代码应当放进 <code>WM_COMMAND</code> 的处理里——如果你对这一点还没把握，回头复习一下菜单那一章。<code>ID_HELP_ABOUT</code> 是 Help → About 菜单项的标识。</p>
+<p>因为这里是由主窗口的菜单触发的，这段代码自然要写进主窗口的 <code>WndProc()</code>，而不是对话框过程里：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">case WM_COMMAND:
     switch(LOWORD(wParam))
     {
@@ -178,15 +176,13 @@ END</code></pre></div>
         // Other menu commands...
     }
 break;</code></pre></div>
-<p>这就是我用来创建我的关于对话框的代码，你应该看出来这应该移到你的 <code>WM_COMMAND</code> 消息处理的代码中去，如果你对这点还不清楚，你可能需要复习关于菜单的那些章节。<code>ID_HELP_ABOUT</code> 是我的 Help-&gt;About 菜单项的标识。</p>
-<p>因为我们要我们的主窗口的菜单来创建这个对话话，我们显然需要把这些代码放到我们主窗口的 <code>WndProc()</code>中去，而不是对话框的过程中。</p>
-<p>现在我存储了调用 <code>DialogBox()</code>的返回值，这样你就可以观察你点击两个按钮的效果，在对话框中按 Esc，Enter 等等……这样做也展示了如何通过对话框的返回值来判断是否调用成功，和用户用选择，或是你想从你的对话框过程中想返回给调用者的任何消息。</p>
+<p>这里把 <code>DialogBox()</code> 的返回值存了下来，方便你观察点「确定」「取消」、按 Esc 或 Enter 时的不同结果；同时也演示了如何借返回值判断调用是否成功、用户选了什么，以及对话框过程想回传给调用者的任何信息。</p>
+<p>最关键的是这一句，你可以把它放到任何需要弹出对话框的地方：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">DialogBox(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_ABOUT), hwnd, AboutDlgProc);</code></pre></div>
-<p>这是唯一重要的地方，你可以把这段代码放到你想要对话框出现的任何地方。<code>IDD_ABOUT</code> 是对话框资源的标识。<code>hwnd</code> 是对话框的父窗口的句柄。<code>AboutDlgProc()</code>当然是用来控制对话框的对话过程。</p>
-<p>搞定了！Sit 
-<code>IDD_UBU</code>，sit.</p>
-<p>某些特别敏感的读者可能会问，如果 <code>DialogBox()</code>直到对话关闭才返回的话，我们在它显示的时候不能处理消息，它怎么工作的？这是因为 <code>DialogBox()</code>有个特点就是有自己的消息循环，所以当对话框显示的时候，我们的消息循环正在进行并且窗口处理了默认的消息循环。这个消息循环也处理类似当你按下 Tab 键时在控件之间移动键盘的焦点的事情。</p>
-<p>另外一个使用对话框的效果就是在对话框关闭之前你的主窗口将被禁止。有时候你就是要这种效果，有时你不是想这样，比如有时我们想要我们的对话框作为一个浮动的工具栏，这种情况下我们想要能够同时操作我们的对话框与主窗口，这也是下面的章节要讲的内容。</p>
+<p><code>IDD_ABOUT</code> 是对话框资源标识，<code>hwnd</code> 是父窗口句柄，<code>AboutDlgProc</code> 当然是这个对话框的过程函数。</p>
+<p>搞定了！</p>
+<p>有的读者可能会追问：既然 <code>DialogBox()</code> 要等对话框关闭才返回，那这期间程序岂不是没法处理消息了？其实不会——<code>DialogBox()</code> 自带一个消息循环，对话框显示期间，消息照常被取出并处理。按 Tab 键在控件间移动焦点之类的操作，也由这个循环负责。</p>
+<p>使用对话框还有另一个副作用：对话框关闭之前，主窗口处于禁用状态。这种模态行为有时正是你要的，有时不是——比如把对话框当作浮动工具栏使用时，我们希望主窗口和对话框能同时操作。这就是下一章的内容。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="menus_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">菜单和图标</span></a><a class="pager-link pager-next" href="modeless_dialogs_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">非模态对话框</span></a></nav>
