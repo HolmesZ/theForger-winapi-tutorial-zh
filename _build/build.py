@@ -542,7 +542,7 @@ PAGE = """<!DOCTYPE html>
       </div>
       <footer class="article-foot">
 {pager}
-        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（原作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化与翻译润色版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
       </footer>
     </article>
   </main>
@@ -559,8 +559,8 @@ HOME = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>theForger's Win32 API 教程（简体中文）· 排版优化版</title>
-<meta name="description" content="theForger's Win32 API 教程简体中文译本的排版优化版：无衬线字体、代码语法高亮、可收起的两级目录、亮暗主题与全文搜索。23 章正文与原译本一致。">
+<title>theForger's Win32 API 教程（简体中文）· 排版优化与翻译润色版</title>
+<meta name="description" content="theForger's Win32 API 教程简体中文译本的排版优化与翻译润色版：无衬线字体、代码语法高亮、可收起的两级目录、亮暗主题与全文搜索，译文经自然中文润色。">
 <link rel="stylesheet" href="assets/css/site.css">
 {theme_boot}
 </head>
@@ -575,14 +575,14 @@ HOME = """<!DOCTYPE html>
   <main class="main" id="content">
     <div class="home">
       <section class="home-hero">
-        <p class="eyebrow">排版优化版 · 非官方 · 内容与原译本一致</p>
+        <p class="eyebrow">排版优化 · 翻译润色 · 非官方</p>
         <h1>用 C 语言，从零写一个 Windows 桌面程序</h1>
         <p class="byline">
-          <span><b>作者</b>Brooks Miles（theForger）</span>
-          <span><b>译者</b>湛宗儒</span>
-          <span><b>本站</b>排版与阅读体验优化</span>
+          <span><b>原作者</b>Brooks Miles（theForger）</span>
+          <span><b>原译者</b>湛宗儒</span>
+          <span><b>本站</b>排版优化与翻译润色</span>
         </p>
-        <p class="lede">这是 theForger's Win32 API 教程简体中文译本的<strong>排版优化版</strong>：章节顺序、代码示例与原译本一致，改动集中在呈现与表达——全站改用无衬线字体，代码块加入语法高亮，两级目录可收起，并提供亮/暗主题与全文搜索；行文上统一了繁简与标点，为函数名、宏、参数补上代码标记，开篇两章还按原意重写了句子。教程本身是一套<strong>基础的 Win32 API 桌面开发教程</strong>，面向会写 C、但尚未接触 Windows 编程的读者，建议从头顺序阅读。</p>
+        <p class="lede">本站是 theForger's Win32 API 教程简体中文译本的<strong>排版优化与翻译润色版</strong>。排版方面，全站改用无衬线字体，代码块加入语法高亮，两级目录可收起，并提供亮/暗主题与全文搜索；译文方面，在不改变原意与技术准确性的前提下，把英文句式痕迹改写成自然中文，统一繁简与标点，并为函数名、宏、参数补上代码标记。章节顺序与代码示例均与原译本一致。教程本身是一套<strong>基础的 Win32 API 桌面开发教程</strong>，面向会写 C、但尚未接触 Windows 编程的读者，建议从头顺序阅读。</p>
         <div class="home-actions">
           <a class="btn btn-primary" href="start_cn.html">从第 1 章开始<span class="arrow">→</span></a>
           <a class="btn" href="downloads/source.zip" download>下载示例源码 · zip</a>
@@ -599,15 +599,15 @@ HOME = """<!DOCTYPE html>
       <section class="home-notes">
         <div class="note-col">
           <h3>本站做了什么</h3>
-          <p>排版与阅读体验优化：无衬线字体与中文排版节奏、代码块的语法高亮与一键复制、可收起的两级目录、亮/暗主题、全文搜索、桌面与移动端适配。正文文字、章节顺序与代码示例保持原样，仅统一了句末标点。</p>
+          <p>两件事：一是排版优化——无衬线字体与中文排版节奏、代码块的语法高亮与一键复制、可收起的两级目录、亮/暗主题、全文搜索、桌面与移动端适配；二是翻译润色——改写拗口的英文式长句、补充术语解释、统一繁简与标点、标注行内代码。章节顺序与代码示例未作改动。</p>
         </div>
         <div class="note-col">
           <h3>致谢</h3>
-          <p>感谢原作者 Brooks Miles（theForger）撰写并长期维护这套教程，感谢译者湛宗儒完成简体中文翻译。原文与译文的著作权归原作者与译者所有；本站为排版优化版本，非官方发布，也不代表原作者或译者的观点。</p>
+          <p>感谢原作者 Brooks Miles（theForger）撰写并长期维护这套教程，感谢原译者湛宗儒完成简体中文翻译。原文与译文的著作权归原作者与原译者所有；本站是在其基础上的排版优化与翻译润色，非官方发布，也不代表原作者或原译者的观点。</p>
         </div>
       </section>
 
-      <p class="home-foot-note">原文：theForger's Win32 API Tutorial（<a href="https://winprog.org/tutorial/" class="external" target="_blank" rel="noopener noreferrer">winprog.org</a>）· 作者 Brooks Miles · 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布。Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      <p class="home-foot-note">原文：theForger's Win32 API Tutorial（<a href="https://winprog.org/tutorial/" class="external" target="_blank" rel="noopener noreferrer">winprog.org</a>）· 原作者 Brooks Miles · 简体中文译本：湛宗儒<br>本站为排版优化与翻译润色版本，非官方发布。Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
     </div>
   </main>
 </div>
