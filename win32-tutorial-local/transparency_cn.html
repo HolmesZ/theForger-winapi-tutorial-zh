@@ -92,33 +92,32 @@
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>图形设备接口</span></p>
         <h1>透明位图</h1>
-        <p class="article-meta">第 16 章 · 共 23 章<span class="dot">·</span>约 2.0 千 字</p>
+        <p class="article-meta">第 16 章 · 共 23 章<span class="dot">·</span>约 2.2 千 字</p>
       </header>
       
       <div class="article-body">
-<figure class="figure"><img src="assets/img/bmp_two.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：bmp_two</p>
+<figure class="figure"><img src="assets/img/bmp_two.gif" alt="透明位图效果" loading="lazy"></figure>
 <h2 id="s1">透明</h2>
-<p>给位图加上透明效果很简单，除了我们要显示透明效果的彩色图像外，还要用到它的黑白色的掩图。</p>
-<p>以下是要正确显示我们的这种效果的条件：第一，<strong>彩色的图像的我们要显示为透明的地方要都是黑色的。</strong>其次，<strong>掩图中我们要显示为透明效果的地方要都是白的，并在其它的地方都是黑色的。</strong>彩色图像和它的掩图在例图中的最左边显示。</p>
-<h2 id="s2"><code>BitBlt</code> 操作</h2>
-<p>我们怎么样做到透明效果的？首先我们将 <code>BitBlt()</code>的最后一个参数设为 <code>SRCAND</code> 来显示掩图，然后再把其设为 <code>SRCPAINT</code> 用 <code>BitBlt()</code>来显示彩图。结果就是我们想要透明的地方并没有改变而其它的地方如通常一样显示。</p>
+<p>给位图加上透明效果并不复杂：除了要显示的彩色图像，再准备一张与它对应的<strong>黑白掩图</strong>就够了。</p>
+<p>要正确显示这种效果，有两个前提。第一，彩色图像中凡是希望透明的地方，颜色都必须是黑色。第二，掩图中对应这些透明位置的地方必须是白色，其余地方全是黑色。例图最左边画的就是彩色图像和它的掩图。</p>
+<h2 id="s2">BitBlt 操作</h2>
+<p>具体怎么做？先用 <code>SRCAND</code> 把掩图贴到目标上，再用 <code>SRCPAINT</code> 把彩色图贴上去。结果就是该透明的地方保持不变，其余地方照常显示。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SelectObject(hdcMem, g_hbmMask);
     BitBlt(hdc, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCAND);
 
     SelectObject(hdcMem, g_hbmBall);
     BitBlt(hdc, 0, bm.bmHeight, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCPAINT);</code></pre></div>
-<p>相当简单吧？有点幸运，但是有个问题……掩图从哪里来？大致上有两个方法来获取掩图……</p>
-<p>·就用你创建彩图的绘图工具来自己创建，当你使用得不多的话这样做也是合理的。这样的话你就把你创建的掩图加入资源并用 <code>LoadBitmap()</code>来装入它。</p>
-<p>·在你程序运行的时候来创建，把你原来的图片中的一种颜色选为''透明''色，创建一个这种颜色存在的地方为白色的，其它的地方都为黑色的图片。</p>
-<p>因为第一种方法没有什么可以说的，如果你愿意的话就可以采取这种方法。第二种牵涉一些 <code>BitBlt()</code>的技巧，所以我来演示一下这种方法。</p>
+<p>相当简单，甚至有点运气成分。但问题来了：掩图从哪来？大致有两条路。</p>
+<ul class="list"><li><strong>用画图工具手工做</strong>：用得不多的话，这么做很合理。做好后加进资源，用 <code>LoadBitmap()</code> 装入即可。</li><li><strong>在程序运行时生成</strong>：把原图中某一种颜色定为「透明色」，据此生成一张掩图——该颜色所在处为白，其余为黑。</li></ul>
+<p>第一种没什么好讲的，随你喜欢。第二种要用到一点 <code>BitBlt()</code> 的技巧，这里演示一下。</p>
 <h2 id="s3">创建掩图</h2>
-<p>最简单的方法，就是遍历彩图中的每个像素，检查它的值并把相应的像素设为掩图中的黑或白……但是 <code>SetPixel()</code>绘图起来很慢，并且这也是不太实际。</p>
-<p>用 <code>BitBlt()</code>来把彩图转为黑白色则有效率得多。如果你用 <code>BitBlt()</code>带上 <code>SRCCOPY</code> 参数把保存有一个彩图的 <code>HDC</code> 写向一个保存有一个黑白图片的 <code>HDC</code>，它就会检查彩图中设为背景色的颜色，并把这种颜色的像素都设为白，任何不是背景色的其它像素都会设为黑色。</p>
-<p>这对我们来说是个很好的功能，因为我们需要做的就是把我们彩图中要透明效果的颜色指定为背景色，并把彩图用 <code>BitBlt()</code>从彩图绘向掩图就行了。注意这只能对单色的掩图有效（黑和白）……就是说每个像素的颜色深度为 1 个 bit 的位图。如果你对一个只有黑白像素的彩图这样操作，但是位图的深度大于 1 
-个 bit(比如 16 或是 24bit)就不行。</p>
-<p>记住上面的我们要成功的首要条件没有？就是我们要透明效果的地方都要是黑色的。因为我们用于此例的位图已经满足这个条件了，不需要再来怎么操作了，但是如果你把这里的代码用于另外一个位图相使一个不同的颜色为透明效果（一般是粉红色）那我们就要进行第二步的操作，就是用我们刚刚创建的掩图来把原图变一点，以使我们要透明效果的地方都为黑色。别的什么地方也是黑色也不要紧，因为掩图上它们不是白色的，它们就不会为透明的。我们可以用 <code>BitBlt()</code>带上 <code>SRCINVERT</code> 参数来把新的掩图写向原彩图，把它的掩图中为白色的地方设为黑色。</p>
-<p>这里可能有点复杂，所以就用一个小函数来为我们完成这个操作，如下面：</p>
+<p>最笨的办法是遍历彩色图的每一个像素，逐个判断、再 <code>SetPixel()</code> 写进掩图。可是 <code>SetPixel()</code> 慢得离谱，实际不可行。</p>
+<p>用 <code>BitBlt()</code> 把彩图转成黑白要高效得多：只要用 <code>SRCCOPY</code> 把一个存有彩图的 <code>HDC</code> 写向一个存有黑白位图的 <code>HDC</code>，它就会检查彩图中被设为<strong>背景色</strong>的那种颜色，把这类像素统统变成白色，其余像素全变黑色。</p>
+<p>这个特性正好合用：只要把彩图中要透明的颜色指定为背景色，再用 <code>BitBlt()</code> 从彩图往掩图上一画就行。注意这招只对<strong>单色</strong>（每像素 1 位，即只有黑白）的掩图有效；若掩图的色深大于 1 位（比如 16 位或 24 位），就不灵了。</p>
+<p>还记得前面说的首要条件吗——要透明的地方必须是黑色。本例用的位图本来就满足，不必额外处理。但若你把这段代码用于别的位图，而透明色是别的颜色（常见的是粉红），那就得再补一步：用刚生成的掩图把原图「修正」一下，让该透明的位置变成黑色。</p>
+<p>至于别的地方也是黑色，不要紧——它们在掩图上不是白色，就不会被当作透明。这一步可以用 <code>SRCINVERT</code> 把掩图写回彩图：掩图中为白的地方，会被翻成黑色。</p>
+<p>说起来有点绕，索性写成一个小函数：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HBITMAP CreateBitmapMask(HBITMAP hbmColour, COLORREF crTransparent)
 {
     HDC hdcMem, hdcMem2;
@@ -160,7 +159,8 @@
 
     return hbmMask;
 }</code></pre></div>
-<p><strong>注意：</strong>这个函数用了<code>SelectObject()</code>来暂时地把我们传向一个<code>HDC</code>的位图选入。一个位图不能同时被选入多个<code>HDC</code>，所以要确认这个位图在你调用这个函数的时候没有被选入另外一个<code>HDC</code>，否则就会出错。现在有了这个可爱的小函数，我们就装入一个原图的时候立马上就可以创建一个掩图了：</p>
+<p><strong>注意</strong>：这个函数用 <code>SelectObject()</code> 临时把传入的位图选进某个 <code>HDC</code>。同一张位图不能同时被选进多个 <code>HDC</code>，所以调用这个函数时，要确保该位图没有被别的 <code>HDC</code> 占着，否则就会出错。</p>
+<p>有了这个顺手的小函数，装入原图之后立刻就能造出掩图：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_CREATE:
         g_hbmBall = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_BALL));
         if(g_hbmBall == NULL)
@@ -170,23 +170,23 @@
         if(g_hbmMask == NULL)
             MessageBox(hwnd, "Could not create mask!", "Error", MB_OK | MB_ICONEXCLAMATION);
     break;</code></pre></div>
-<p>第二个参数当然是我们要在原图中显示为透明效果的颜色，这个地方为黑色。</p>
+<p>第二个参数当然就是「原图中要显示为透明的颜色」，这里是黑色。</p>
 <h2 id="s4">这些是怎么工作的啊？</h2>
-<p>……你可能会问这句话。如果你编了这么久的 C 或是 C++程序的话，你应该熟悉这些二进制的操作如 OR，XOR，AND，NOT 等等。我不打算完全讲解这些东西，但是我要说说我怎样在这个例子中用它们的。如果我的解释不够清楚(好像就是这样的)，去复习一下二进制操作的知识可能就明白了。理解不是现在使用它们的必要条件，你如果想完全信任它们你也可以略过理解这一步。</p>
-<h2 id="s5"><code>SRCAND</code></h2>
-<p><code>BitBlt()</code>的 <code>SRCAND</code> 光栅操作或称为 ROP 代码意味着用 AND 来组合位。就是说：只有源和目的的位都是 1 结果才为 1.我们用这个操作来把我们的彩图中的那些有颜色部分在掩图中都设为黑色。我们要颜色的地方在掩图中都是黑色(在二进制上都为0)，然后掩图中所有的为黑色的像素在结果中被设为0，所以也是黑色。所有用AND跟1操作的值都不会受影响，如果原来是1就得出1，原来是0就得出0 
-……所以我们的掩图中为白色的部分在<code>BitBlt()</code>调用之后完全没有被影响。
-结果就是样例图片中的右上角的那个图像。</p>
-<h2 id="s6"><code>SRCPAINT</code></h2>
-<p><code>SRCPAINT</code> 是用的 OR 操作，所以如果两者之一或两者都为 1，则结果就为 1. 我们对彩图进行这个操作。 
-当我们的彩图的黑色部分(透明部分)用 OR 来跟目的数据组合，结果就是没有影响，因为任何值跟 0 进行 OR 运算的数都会不受影响。</p>
-<p>但是，我们彩图的其它部分不是黑色的，如果目的数据也不是黑色的，我们就得到源与目的色彩的混合，结果就是我们样例图片第二行的第二个球。这就是我们首先要用掩图把我们要留为彩色的地方设为黑色的全部理由，所以我们用 OR 来操作彩图时，彩色的像素不会跟任何其它的像素混合。</p>
-<h2 id="s7"><code>SRCINVERT</code></h2>
-<p>这是用来把我们源彩图中的要透明效果的地方设为黑色的 XOR 操作(如果不是黑色的话).用掩图中的黑像素与目的像素组合对目的像素不会有任何影响，而用掩图中的白色像素（我们设一个特定的背景色来生成的）与背景色的像素来组合就会把它取消掉，把它变为黑色。</p>
-<p>这就是一点关于彩图与单色的操作把戏，把我的头想得都有点痛了，但是怎么说还是有它的意义的……说真的。</p>
-<h2 id="s8"><strong>范</strong>例</h2>
-<p>在与章配合的 bmp_two 工程中的样例代码包含了可以绘出本章开始的样例图片的程序。先是用 <code>SRCCOPY</code> 参数把掩图与原彩图原样画出来，再分别用 <code>SRCAND</code> 和 <code>SRCPAINT</code> 对两个图片操作，最后把它们合成最终结果。</p>
-<p>本范例中把背景色设为灰色以使透明效果更明显，要是用白色或是黑色作背景色的话就很难看出来是否真的起了效果。</p>
+<p>大概有人会追问这句。写过一段时间 C 或 C++ 的话，对 OR、XOR、AND、NOT 这些位运算应该不陌生。我不打算从头讲一遍，只说本例里怎么用；若下面的解释还不够清楚（很可能），回去复习一下位运算就明白了。当然，眼下不理解也不妨碍你使用——愿意的话，完全可以先信它。</p>
+<h2 id="s5">SRCAND</h2>
+<p><code>SRCAND</code> 这个光栅操作（ROP 代码）的意思是：把源与目标的位做 AND 组合——<strong>两位都是 1，结果才为 1</strong>。</p>
+<p>用它把彩图贴上去时，掩图中黑色的部分（二进制 0）与目标相 AND，结果必为 0，于是目标在对应位置被清成黑色；而掩图中白色的部分（1）与任何值相 AND 都不改变对方，所以目标在那些位置毫发无损。</p>
+<p>结果就如图例右上角那张：彩色区域被清干净，可以准备贴图了。</p>
+<h2 id="s6">SRCPAINT</h2>
+<p><code>SRCPAINT</code> 用的是 OR：两者之中只要有一个为 1，结果就是 1。这一回贴的是彩色图。</p>
+<p>彩图中的黑色部分（也就是透明部分）与目标相 OR，等于任何值与 0 相 OR——目标不变，这就是透明。</p>
+<p>而彩色部分不是黑的，若目标数据也不是黑的，两者就会混色，出现图例第二行第二个球那种效果。这正是为什么要先用掩图把「该保留彩色」的地方在目标上清成黑色：这样再用 OR 贴彩图时，彩色像素就不会与任何背景混在一起。</p>
+<h2 id="s7">SRCINVERT</h2>
+<p><code>SRCINVERT</code> 是 XOR，用来把源彩图中该透明的区域变成黑色（如果它本来不是黑色的话）。掩图中的黑像素（0）与目标相 XOR，不影响目标；掩图中的白像素（1）与背景色像素相 XOR，会把后者抵消为 0，也就是变成黑色。</p>
+<p>以上就是彩色图与单色掩图之间的这点把戏。当年想明白它，着实让我的脑袋疼了一阵——不过它确实有用，真的。</p>
+<h2 id="s8">范例</h2>
+<p>配套的 <code>bmp_two</code> 工程里，代码能画出本章开头那张示例图：先用 <code>SRCCOPY</code> 把掩图和原彩图原样画出来，再分别用 <code>SRCAND</code> 与 <code>SRCPAINT</code> 对两图操作，最后合成最终结果。</p>
+<p>范例中把背景色设成灰色，好让透明效果更明显——若背景是白色或黑色，看不看得出效果还真不好说。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="bitmaps_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">位图，设备上下文</span></a><a class="pager-link pager-next" href="animation_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">定时器与动画</span></a></nav>

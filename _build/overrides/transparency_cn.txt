@@ -1,0 +1,136 @@
+范例：bmp_two
+
+![透明位图效果](bmp_two.gif)
+
+## 透明
+
+给位图加上透明效果并不复杂：除了要显示的彩色图像，再准备一张与它对应的**黑白掩图**就够了。
+
+要正确显示这种效果，有两个前提。第一，彩色图像中凡是希望透明的地方，颜色都必须是黑色。第二，掩图中对应这些透明位置的地方必须是白色，其余地方全是黑色。例图最左边画的就是彩色图像和它的掩图。
+
+## BitBlt 操作
+
+具体怎么做？先用 `SRCAND` 把掩图贴到目标上，再用 `SRCPAINT` 把彩色图贴上去。结果就是该透明的地方保持不变，其余地方照常显示。
+
+```c
+    SelectObject(hdcMem, g_hbmMask);
+    BitBlt(hdc, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCAND);
+
+    SelectObject(hdcMem, g_hbmBall);
+    BitBlt(hdc, 0, bm.bmHeight, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCPAINT);
+```
+
+相当简单，甚至有点运气成分。但问题来了：掩图从哪来？大致有两条路。
+
+- **用画图工具手工做**：用得不多的话，这么做很合理。做好后加进资源，用 `LoadBitmap()` 装入即可。
+- **在程序运行时生成**：把原图中某一种颜色定为「透明色」，据此生成一张掩图——该颜色所在处为白，其余为黑。
+
+第一种没什么好讲的，随你喜欢。第二种要用到一点 `BitBlt()` 的技巧，这里演示一下。
+
+## 创建掩图
+
+最笨的办法是遍历彩色图的每一个像素，逐个判断、再 `SetPixel()` 写进掩图。可是 `SetPixel()` 慢得离谱，实际不可行。
+
+用 `BitBlt()` 把彩图转成黑白要高效得多：只要用 `SRCCOPY` 把一个存有彩图的 HDC 写向一个存有黑白位图的 HDC，它就会检查彩图中被设为**背景色**的那种颜色，把这类像素统统变成白色，其余像素全变黑色。
+
+这个特性正好合用：只要把彩图中要透明的颜色指定为背景色，再用 `BitBlt()` 从彩图往掩图上一画就行。注意这招只对**单色**（每像素 1 位，即只有黑白）的掩图有效；若掩图的色深大于 1 位（比如 16 位或 24 位），就不灵了。
+
+还记得前面说的首要条件吗——要透明的地方必须是黑色。本例用的位图本来就满足，不必额外处理。但若你把这段代码用于别的位图，而透明色是别的颜色（常见的是粉红），那就得再补一步：用刚生成的掩图把原图「修正」一下，让该透明的位置变成黑色。
+
+至于别的地方也是黑色，不要紧——它们在掩图上不是白色，就不会被当作透明。这一步可以用 `SRCINVERT` 把掩图写回彩图：掩图中为白的地方，会被翻成黑色。
+
+说起来有点绕，索性写成一个小函数：
+
+```c
+HBITMAP CreateBitmapMask(HBITMAP hbmColour, COLORREF crTransparent)
+{
+    HDC hdcMem, hdcMem2;
+    HBITMAP hbmMask;
+    BITMAP bm;
+
+    // Create monochrome (1 bit) mask bitmap.  
+
+    GetObject(hbmColour, sizeof(BITMAP), &bm);
+    hbmMask = CreateBitmap(bm.bmWidth, bm.bmHeight, 1, 1, NULL);
+
+    // Get some HDCs that are compatible with the display driver
+
+    hdcMem = CreateCompatibleDC(0);
+    hdcMem2 = CreateCompatibleDC(0);
+
+    SelectBitmap(hdcMem, hbmColour);
+    SelectBitmap(hdcMem2, hbmMask);
+
+    // Set the background colour of the colour image to the colour
+    // you want to be transparent.
+    SetBkColor(hdcMem, crTransparent);
+
+    // Copy the bits from the colour image to the B+W mask... everything
+    // with the background colour ends up white while everythig else ends up
+    // black...Just what we wanted.
+
+    BitBlt(hdcMem2, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCCOPY);
+
+    // Take our new mask and use it to turn the transparent colour in our
+    // original colour image to black so the transparency effect will
+    // work right.
+    BitBlt(hdcMem, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem2, 0, 0, SRCINVERT);
+
+    // Clean up.
+
+    DeleteDC(hdcMem);
+    DeleteDC(hdcMem2);
+
+    return hbmMask;
+}
+```
+
+**注意**：这个函数用 `SelectObject()` 临时把传入的位图选进某个 HDC。同一张位图不能同时被选进多个 HDC，所以调用这个函数时，要确保该位图没有被别的 HDC 占着，否则就会出错。
+
+有了这个顺手的小函数，装入原图之后立刻就能造出掩图：
+
+```c
+    case WM_CREATE:
+        g_hbmBall = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_BALL));
+        if(g_hbmBall == NULL)
+            MessageBox(hwnd, "Could not load IDB_BALL!", "Error", MB_OK | MB_ICONEXCLAMATION);
+
+        g_hbmMask = CreateBitmapMask(g_hbmBall, RGB(0, 0, 0));
+        if(g_hbmMask == NULL)
+            MessageBox(hwnd, "Could not create mask!", "Error", MB_OK | MB_ICONEXCLAMATION);
+    break;
+```
+
+第二个参数当然就是「原图中要显示为透明的颜色」，这里是黑色。
+
+## 这些是怎么工作的啊？
+
+大概有人会追问这句。写过一段时间 C 或 C++ 的话，对 OR、XOR、AND、NOT 这些位运算应该不陌生。我不打算从头讲一遍，只说本例里怎么用；若下面的解释还不够清楚（很可能），回去复习一下位运算就明白了。当然，眼下不理解也不妨碍你使用——愿意的话，完全可以先信它。
+
+## SRCAND
+
+`SRCAND` 这个光栅操作（ROP 代码）的意思是：把源与目标的位做 AND 组合——**两位都是 1，结果才为 1**。
+
+用它把彩图贴上去时，掩图中黑色的部分（二进制 0）与目标相 AND，结果必为 0，于是目标在对应位置被清成黑色；而掩图中白色的部分（1）与任何值相 AND 都不改变对方，所以目标在那些位置毫发无损。
+
+结果就如图例右上角那张：彩色区域被清干净，可以准备贴图了。
+
+## SRCPAINT
+
+`SRCPAINT` 用的是 OR：两者之中只要有一个为 1，结果就是 1。这一回贴的是彩色图。
+
+彩图中的黑色部分（也就是透明部分）与目标相 OR，等于任何值与 0 相 OR——目标不变，这就是透明。
+
+而彩色部分不是黑的，若目标数据也不是黑的，两者就会混色，出现图例第二行第二个球那种效果。这正是为什么要先用掩图把「该保留彩色」的地方在目标上清成黑色：这样再用 OR 贴彩图时，彩色像素就不会与任何背景混在一起。
+
+## SRCINVERT
+
+`SRCINVERT` 是 XOR，用来把源彩图中该透明的区域变成黑色（如果它本来不是黑色的话）。掩图中的黑像素（0）与目标相 XOR，不影响目标；掩图中的白像素（1）与背景色像素相 XOR，会把后者抵消为 0，也就是变成黑色。
+
+以上就是彩色图与单色掩图之间的这点把戏。当年想明白它，着实让我的脑袋疼了一阵——不过它确实有用，真的。
+
+## 范例
+
+配套的 `bmp_two` 工程里，代码能画出本章开头那张示例图：先用 `SRCCOPY` 把掩图和原彩图原样画出来，再分别用 `SRCAND` 与 `SRCPAINT` 对两图操作，最后合成最终结果。
+
+范例中把背景色设成灰色，好让透明效果更明显——若背景是白色或黑色，看不看得出效果还真不好说。

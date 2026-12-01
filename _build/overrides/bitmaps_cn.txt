@@ -1,0 +1,128 @@
+范例：bmp_one
+
+![程序运行效果](bmp_one.gif)
+
+## GDI
+
+与 DOS 相比，Windows 真正了不起的一点是：你不必知道机器上装的是什么显示卡，照样能把图形画出来。为此 Windows 提供了一整套 API，称为**图形设备接口**（Graphics Device Interface，GDI）。GDI 用一组通用的图形对象，向屏幕、内存乃至打印机输出图形。
+
+## 设备上下文
+
+GDI 与**设备上下文**（Device Context，DC）这个概念绑得很紧，在代码里用 `HDC` 表示——Handle to Device Context，即设备上下文的句柄。
+
+一个 `HDC` 大致就是「一个可以往上画的句柄」。它可能代表整个屏幕、某个窗口的客户区、内存里的一张位图，或者一台打印机。妙处在于你根本不必知道它指向哪里：同一套画图代码，换个 `HDC` 就能用于上述任何一种设备，无需为每种设备各写一份。
+
+和大多数 GDI 对象一样，`HDC` 是「不透明」的——你不能直接读写它内部的数据；但可以把它交给各种 GDI 函数，由它们去绘图、查询状态或做出修改。
+
+比如想在窗口上画东西，先用 `GetDC()` 取得代表该窗口的 `HDC`，之后就能调用任何接受 `HDC` 的 GDI 函数：`BitBlt()` 贴图、`TextOut()` 输出文字、`LineTo()` 画线，诸如此类。
+
+## 位图
+
+位图可以像前面章节里的图标那样装入：`LoadBitmap()` 能应付大多数基本操作，比如装一个位图资源；`LoadImage()` 则可以从 `*.bmp` 文件装入，用法与装图标相同。
+
+GDI 有个别扭之处：**不能直接往位图对象（`HBITMAP`）上画**。绘图操作已经被设备上下文抽象掉了，所以要想在位图上作画，得先创建一个内存 DC，再用 `SelectObject()` 把 `HBITMAP` 选进去。这样一来，这个 `HDC` 所指向的「设备」就变成了内存中的那张位图——你对它做的任何操作，实际都落在位图上。
+
+这也带来一个好处：只要代码是「对某个 HDC 绘图」的写法，就能原封不动地用在窗口 DC 或内存 DC 上，不必加任何判断。
+
+内存中位图的像素数据，你是碰不到的。想直接操作像素，得改用**设备无关位图**（Device Independent Bitmap，DIB），那时连普通的指针操作都能用上。不过那已经超出本教程的范围，这里只谈 GDI 操作本身。
+
+## GDI 泄漏
+
+用完一个 `HDC`，务必释放——具体怎么放，取决于它是怎么来的，稍后会说。GDI 对象是有限资源。
+
+Windows 95 之前的版本，这类资源少得惊人，而且全系统共享：一个程序用得多了，别的程序可能连一根线都画不出来。现在好多了，Windows 2000/XP 下可以用掉相当多的资源才会出问题——但释放 GDI 对象这件事极容易被忘掉，在 Windows 9x 上，程序很快就能把资源耗尽。理论上 NT 系列（NT/2K/XP）不该被单个程序耗尽，可极端情况总是有的，一不留神就踩进去了。
+
+判断依据很直接：如果程序刚跑起来几分钟一切正常，随后绘图变得古怪、甚至干脆不画了，那多半是漏了 GDI 资源。需要注意释放的不只是 `HDC`——不过位图、字体这类东西，在程序整个生命周期里一直留着是安全的，也比每次要用再装一次更高效。
+
+还有一点：一个 `HDC` 同一时刻只能选入同一种对象（位图、字体、画笔……）各一个。选入新对象时，函数会把旧对象还给你，**这个返回值必须妥善处理**。若随手丢掉，它就会在内存里越积越多，最终酿成泄漏。
+
+`HDC` 创建时，还会带上若干默认选入的对象。当这些默认对象被换出来交到你手上时，最好存好，等画完再换回去。这么做不只是把自己的对象从 DC 里摘掉（这是好事），更是把默认对象放回原处，好让 DC 释放或销毁时能干净收场（这是大好事）。
+
+**重要更新**：并非所有对象都默认选入 `HDC`，具体哪些不是，可以查 MSDN。我原先不确定 `HBITMAP` 是否属于此列——似乎没有明确文档，而示例（连微软自己的示例也一样）常常忽略默认位图。几年前写完原教程之后我才确认：确实存在一个默认位图，需要换回去。这条信息是微软工程师、#winprog 上的朋友 Shaun Ivory 提供的。
+
+事实上，微软早年有款屏幕保护程序就栽在这上面：默认位图对象没有换回或销毁，GDI 资源被慢慢耗光。引以为戒——这个错误太容易犯了。
+
+## 显示位图
+
+言归正传。窗口上最简单的绘图，发生在处理 `WM_PAINT` 消息时。窗口从最小化恢复、或被别的窗口遮住后重新露出来，Windows 就会发来 `WM_PAINT`，提示你重画内容。
+
+注意：你在屏幕上画的东西并非永久保留，被遮住就没了，该重画的时候必须重画。
+
+第一步当然是装入位图。对位图资源来说这很简单，与装入其它资源没什么两样：
+
+```c
+HBITMAP g_hbmBall = NULL;
+    case WM_CREATE:
+        g_hbmBall = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_BALL));
+        if(g_hbmBall == NULL)
+            MessageBox(hwnd, "Could not load IDB_BALL!", "Error", MB_OK | MB_ICONEXCLAMATION);
+    break;
+```
+
+然后就可以画了。
+
+## 获取窗口 DC
+
+```c
+    case WM_PAINT:
+    {
+        BITMAP bm;
+        PAINTSTRUCT ps;
+
+        HDC hdc = BeginPaint(hwnd, &ps);
+
+        HDC hdcMem = CreateCompatibleDC(hdc);
+        HBITMAP hbmOld = SelectObject(hdcMem, g_hbmBall);
+
+        GetObject(g_hbmBall, sizeof(bm), &bm);
+
+        BitBlt(hdc, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCCOPY);
+
+        SelectObject(hdcMem, hbmOld);
+        DeleteDC(hdcMem);
+
+        EndPaint(hwnd, &ps);
+    }
+    break;
+```
+
+开头先声明几个变量。注意第一个是 `BITMAP` 而非 `HBITMAP`：`BITMAP` 是一个**结构体**，用来保存某个 `HBITMAP` 对象的信息。我们需要知道位图的宽高，于是调用 `GetObject()`——这个名字有点名不副实，它并不「获取对象」，而是「获取已有对象的信息」，叫 `GetObjectInfo` 才贴切。`GetObject()` 能用于多种 GDI 对象，靠第二个参数（结构体大小）来区分类型。
+
+`PAINTSTRUCT` 保存与本次绘制有关的窗口与内容信息。多数简单场景下，里面的信息可以直接忽略，但调用 `BeginPaint()` 时必须传它。`BeginPaint()` 顾名思义，是专为处理 `WM_PAINT` 设计的；不在处理 `WM_PAINT` 时，可以用 `GetDC()`——后面的定时动画例子就会这么做。但在 `WM_PAINT` 处理中，`BeginPaint()` 与 `EndPaint()` 的配对至关重要。
+
+`BeginPaint()` 返回一个 `HDC`，代表你传入的那个 `HWND`，也就是这条 `WM_PAINT` 所属的窗口。对这个 `HDC` 所做的任何绘制，都会立刻显示在屏幕上。
+
+## 为位图创建一个内存 DC
+
+前面提过，要在位图上或借助位图绘图，得先在内存里建一个 DC。最简单的办法是用 `CreateCompatibleDC()`，基于已有的 DC 来创建——这样得到的内存 DC，其色深与显示属性都与窗口 DC 一致。
+
+接着用 `SelectObject()` 把位图选进这个 DC，同时**小心保存返回的默认位图**，否则换回去的时候就会造成 GDI 对象泄漏。
+
+## 绘图
+
+取得位图尺寸并填入 `BITMAP` 结构体之后，就可以调用 `BitBlt()`，把图像从内存 DC 拷贝到窗口 DC，显示到屏幕上。
+
+参数细节可以查 MSDN，简单说依次是：目标 DC、目标位置与大小、源 DC 与源位置，最后是**光栅操作**（Raster Operation，ROP 代码），用来说明「怎么复制」。本例只想老老实实复制，不搞花样，所以用 `SRCCOPY`。
+
+`BitBlt()` 大概是所有 Win32 API 里最讨人喜欢的函数——凡是想在 Windows 下写游戏或图形程序的人都会喜欢它。它也可能是我第一个把所有参数都记住的 API。
+
+## 清除
+
+到这里位图应该已经显示在屏幕上了，剩下的收尾工作得自己做。第一步是把内存 DC 恢复成刚取来时的样子，也就是把之前存下的默认位图换回去；然后用 `DeleteDC()` 把这个 DC 删掉。
+
+```c
+    case WM_DESTROY:
+        DeleteObject(g_hbmBall);
+        PostQuitMessage(0);
+    break;
+```
+
+最后用 `EndPaint()` 释放 `BeginPaint()` 给出的窗口 DC。
+
+销毁一个 `HDC` 有时让人犯迷糊，因为按获取方式不同，至少有三套配对的写法：
+
+- `GetDC()` —— `ReleaseDC()`
+- `BeginPaint()` —— `EndPaint()`
+- `CreateCompatibleDC()` —— `DeleteDC()`
+
+程序退出时，还应该把分配的资源全部释放。严格说来这一步并非必需——现代 Windows 在进程结束时能相当聪明地清理干净——但管好自己的东西总是好的；偷懒惯了，习惯就会松垮。更何况某些老版本 Windows 在清理 GDI 对象上确实存在缺陷，你不自己做，它就真不给你做。

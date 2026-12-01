@@ -92,18 +92,17 @@
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>图形设备接口</span></p>
         <h1>文本与字体</h1>
-        <p class="article-meta">第 18 章 · 共 23 章<span class="dot">·</span>约 2.4 千 字</p>
+        <p class="article-meta">第 18 章 · 共 23 章<span class="dot">·</span>约 2.6 千 字</p>
       </header>
       
       <div class="article-body">
-<figure class="figure"><img src="assets/img/font_one.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：font_one</p>
+<figure class="figure"><img src="assets/img/font_one.gif" alt="字体示例" loading="lazy"></figure>
 <h2 id="s1">装入字体</h2>
-<p>Win32 
-GDI 在处理不同的绘图类型，风格式样，语言和字符集的能力向来为人称道。但是在对字体的处理上有个例外，尤其是对初学者来说更是如此。主要的跟字体相关的 API 函数，<code>CreateFont()</code>有 14 个参数来指定高度，式样，线宽，字体族，和其它的一些属性。</p>
-<p>幸好，它并不像看起来那么难以理解，很多这里的工作牵涉到处理一些敏感的默认参数值。除了其中的 2 个之外，所有的 <code>CreateFont()</code>有参数都可以设为 0 或是 <code>NULL</code>，这样系统就会用一些使你看到一般的效果的默认字体。</p>
-<p><code>CreateFont()</code>创建一个 <code>HFONT</code>，即一个内存中的逻辑字体的句柄。这个句柄所包含的数据可以用 <code>GetObject()</code>获取到一个 <code>LOGFONT</code> 结构体中，就像 <code>HBITMAP</code> 可以填充 BITMAP 结构体一样。</p>
-<p><code>LOGFONT</code> 的成员跟 <code>CreateFont()</code>的几乎一模一样，为了方便你也可以用 <code>CreateFontIndirect()</code>从一个已有的 <code>LOGFONT</code> 直接创建一个字体。这样是相当简便的，当你只有改变某些己存在的字体句柄的参数来创建一个新字体时候。用 <code>GetObject()</code>填充一个 <code>LOGFONT</code>，按照你的需要来改变其中的某些成员，再用 <code>CreateFontIndirect()</code>创建一个新字体。</p>
+<p>Win32 GDI 在处理各种绘图类型、样式、语言和字符集方面一向口碑不错，唯独字体是个例外——对初学者尤其如此。与字体打交道的主要 API 是 <code>CreateFont()</code>，它有 14 个参数，分别指定高度、样式、线宽、字体族以及其它属性。</p>
+<p>好在它没有看上去那么吓人，其中不少参数只是「敏感度」问题。除了两个之外，<code>CreateFont()</code> 的参数统统可以填 0 或 <code>NULL</code>，系统会用一套默认值，效果看上去还算正常。</p>
+<p><code>CreateFont()</code> 返回一个 <code>HFONT</code>，即内存中某个<strong>逻辑字体</strong>的句柄。这个句柄所含的数据，可以用 <code>GetObject()</code> 取到 <code>LOGFONT</code> 结构体里——就像 <code>HBITMAP</code> 能填充 <code>BITMAP</code> 一样。</p>
+<p><code>LOGFONT</code> 的成员与 <code>CreateFont()</code> 的参数几乎一一对应。方便起见，也可以用 <code>CreateFontIndirect()</code> 直接从一个现成的 <code>LOGFONT</code> 创建字体。这在「已有字体稍作修改」时很省事：先用 <code>GetObject()</code> 把现有字体填进 <code>LOGFONT</code>，按需改掉几个成员，再调 <code>CreateFontIndirect()</code>。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HFONT hf;
     HDC hdc;
     long lfHeight;
@@ -123,19 +122,20 @@ GDI 在处理不同的绘图类型，风格式样，语言和字符集的能力�
     {
         MessageBox(hwnd, "Font creation failed!", "Error", MB_OK | MB_ICONEXCLAMATION);
     }                   </code></pre></div>
-<p>这就是用来创建样例图片中字体的代码。这是 Times New 
-Roman 字体，12Point 宽，并有 Italics 式样.italics 的标志是 <code>CreateFont()</code>的第 6 个参数，你可以看到我们将其设为了 <code>TRUE</code>.我们要创建字体的名字是最后一个参数。</p>
-<p>有一点要说明的是代码中用来指定字体大小的值， <code>CreateFont()</code>的 <code>lfHeight</code> 参数。一般来说人们习惯于用线宽来指定字体的大小，10 
-号，12 号，等等……但 <code>CreateFont()</code>却不接受线宽指定大小的方法，它接受逻辑单位，在你的屏幕和打印机上是不同的，甚至在打印机之间，屏幕之间也是不同的。</p>
-<p>这种情况的原因就是不同的设备的分辨率是相当不同的……打印机可以轻易达到 600 或 1200dpi，而屏幕达到 200 就很不错了……如果在屏幕和打印机上用同样大小的字体，你可能甚至看不清单个的字母。</p>
-<p>我们要做的就是把所要线宽的字体转为设备上接近的逻辑大小。本例中设备为屏幕，所以我们获取屏幕的 <code>HDC</code>，并用 <code>GetDeviceCaps()</code>来获取每个英寸它能显示多个像素，再传给 MSDN 慷慨提供的 <code>MulDiv()</code>函数去来把我们的 12 号字体转为 <code>CreateFont()</code>需要的正确的逻辑大小。我们把这个值在 <code>lfHeight</code> 存起来并当第一个参数传给 <code>CreateFont()</code>。</p>
+<p>这就是范例图中那个字体的创建代码：Times New Roman，12 磅，带斜体。斜体标志是 <code>CreateFont()</code> 的第 6 个参数，这里设为 <code>TRUE</code>；字体名则放在最后一个参数。</p>
+<p>有件事得说清楚：代码里用于指定字号的那个值，即 <code>lfHeight</code>。人们习惯用「磅」来说字号——10 号、12 号云云——但 <code>CreateFont()</code> 并不接受磅值，它要的是<strong>逻辑单位</strong>，而这个单位在屏幕和打印机上并不相同，不同打印机之间、不同屏幕之间也不相同。</p>
+<p>原因在于设备分辨率差异巨大：打印机轻松就有 600 或 1200 dpi，屏幕能到 200 就算不错。若在屏幕和打印机上用同样大小的字体，你很可能连单个字母都看不清。</p>
+<p>要做的就是把「磅」换算成设备上接近的逻辑高度。本例设备是屏幕，所以先取屏幕的 <code>HDC</code>，用 <code>GetDeviceCaps()</code> 问出每英寸有多少像素，再交给 MSDN 慷慨提供的 <code>MulDiv()</code>，把 12 磅换算成 <code>CreateFont()</code> 需要的逻辑高度，存入 <code>lfHeight</code> 并作为第一个参数传进去。</p>
 <h2 id="s2">默认字体</h2>
-<p>当你首次用<code>GetDC()</code>来获取你窗口的<code>HDC</code>时，系统为你把默认字体选入其中，一般来说不是很好看。 
-要得到一个可以接受的字体最简单的方法（不用麻烦地调用<code>CreatFont()</code>了）就是调用<code>GetStockObject()</code>来获取一个<code>DEFAULT_GUI_FONT</code>。</p>
-<p>这属于系统资源所以你想得到多少都可以，不用担忧会引起内存泄漏，在不需要的时候可以调用 <code>DeleteObject()</code>对其进行删除，这样做的好处就是你不需要来释放一个字体的时候一直跟踪它是从 <code>CreateFont()</code>或是 <code>GetStockObject()</code>获取的。</p>
+<p>第一次用 <code>GetDC()</code> 取得窗口 <code>HDC</code> 时，系统会往里面选入一个默认字体——通常不太好看。</p>
+<p>想要一个能看的字体，最简单的办法（不必劳烦 <code>CreateFont()</code>）是用 <code>GetStockObject()</code> 取一个 <code>DEFAULT_GUI_FONT</code>：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HFONT g_hfFont = GetStockObject(DEFAULT_GUI_FONT);
+COLORREF g_rgbText = RGB(0, 0, 0);</code></pre></div>
+<p>这属于系统资源，取多少个都行，不用担心内存泄漏；不用的时候调用 <code>DeleteObject()</code> 删掉即可。好处是你无须记住某个字体究竟是 <code>CreateFont()</code> 造的，还是 <code>GetStockObject()</code> 取的——两者都能这样释放。</p>
 <h2 id="s3">绘文本</h2>
-<p>现在我们有了一个比较 cute 的字体了，我们怎样在屏幕上绘一点文本？ 这里假设我们不用编辑框或是静态控件。</p>
-<p>你基本上有两个选择，<code>TextOut()</code>和 <code>DrawText()</code>.<code>TextOut()</code>简单些，但是选项少些并且不为你做单词换行和对齐等操作。</p>
+<p>现在有了个还算可爱的字体，怎么在屏幕上写点字？这里假设不用编辑框或静态控件。</p>
+<p>基本上有两个选择：<code>TextOut()</code> 与 <code>DrawText()</code>。前者简单，但选项少，不会替你折行或对齐。</p>
+<p>首先要做的，是用 <code>SelectObject()</code> 把字体选进 <code>HDC</code>，为绘制做准备。在换入下一个字体之前，所有文本操作都用这个字体。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    char szSize[100];
     char szTitle[] = "These are the dimensions of your client area:";
     HFONT hfOld = SelectObject(hdc, hf);
@@ -158,19 +158,15 @@ Roman 字体，12Point 宽，并有 Italics 式样.italics 的标志是 <code>Cr
     DrawText(hdc, szSize, -1, prc, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
 
     SelectObject(hdc, hfOld);</code></pre></div>
-<p>我们所做的第一件事就是用 <code>SelectObject()</code>来获取我们要在我们的 <code>HDC</code> 中使用的字体并为绘图作准备。在选入下一个字体之前所有的文本操作都用这个字体。</p>
-<p>下一步我们设置文本和背景颜色。设置背景颜色并不会让整个背景都成这个颜色，它只影响某些用背景颜色来绘图的操作（绘文本是其中之一）。这也跟当前的背景模式有关。如果为 <code>OPAQUE</code>(默认)，那么所有的文本绘制都会填入一个背景色的方框。如果设为 <code>TRANSPARENT</code>，那么文本绘制就不会随着背景色一起绘制，原来在后面有什么就还是什么，这种情况下背景色没有效果。</p>
-<p>现在我们用 <code>DrawText()</code>来绘制文本，我们传入要用的 <code>HDC</code> 和要绘的字符串。第三个参数是字符串的长度，但我们传入了-1 因为 <code>DrawText()</code>很聪明可以自己算出文本的长度。第四个参数我们传入了 prc，指向客户 <code>RECT</code> 的指针。<code>DrawText()</code>将会根据你给的其它的参数来在这个方框中进行绘制。</p>
-<p>在第一次调用中，我们指定了 <code>DT_WORDBREAK</code>，默认地把文本左对齐，并把所绘的文本自动地在方框的边缘换行……非常有用。</p>
-<p>第二次调用中，我们只打印了一个单行而没有换行，并且我们要它在水平和纵向的方向上都是居中的（<code>DrawText()</code>只会在单行绘制的时候这样做）。</p>
+<p>接着设置文字颜色与背景色。注意背景色并不会把整块背景刷成那个颜色，它只影响某些「用到背景色」的绘图操作（绘制文本就是其中之一），而且效果还取决于当前的背景模式：若为 <code>OPAQUE</code>（默认），每段文字背后都会填上背景色的矩形；若设为 <code>TRANSPARENT</code>，文字就只画字形本身，背后原来是什么还留什么，此时背景色不起作用。</p>
+<p>然后调用 <code>DrawText()</code>，传入 <code>HDC</code> 和字符串。第三个参数是字符串长度，这里传 -1——<code>DrawText()</code> 足够聪明，会自己算出长度。第四个参数 <code>prc</code> 指向客户区的 <code>RECT</code>，<code>DrawText()</code> 会在这个方框内、按你给的其它参数绘制。</p>
+<p>第一次调用用了 <code>DT_WORDBREAK</code>：文本左对齐，并在方框边缘自动折行——很好用。第二次只画单行、不折行，并要求水平与垂直方向都居中（<code>DrawText()</code> 仅在单行绘制时才支持居中）。</p>
 <h2 id="s4">客户区重绘</h2>
-<p>关于范例的一个说明……当 <code>WNDCLASS</code> 被注册的时候我设置了 <code>CS_VREDRAW</code> 和 <code>CS_HREDRAW</code> 式样。这会导致如果窗口被拉抻的时候整个客户区被重绘，默认地只是重绘改变的部分。这样看起来，当拉抻你的窗口时候，居中的文本就不如你所想像的那么更新，有点糟糕。</p>
+<p>关于范例还有一点要说明：注册 <code>WNDCLASS</code> 时我设置了 <code>CS_VREDRAW</code> 与 <code>CS_HREDRAW</code>。这会让窗口拉伸时整个客户区重绘；若不加，则只重绘真正发生变化的那部分。那样一来，拉伸窗口时居中的文本更新得就不如你期待的那般及时，看上去有点别扭。</p>
 <h2 id="s5">选择字体</h2>
-<p>一般讲，任何牵涉到字体的程序都要使用户可以自己选字体显示的颜色和大小。</p>
-<p>如同获取打开与保存文件名字的通用对话框样，有一个选择字的通用对话框。有点古怪，叫作 <code>ChooseFont()</code>和一个叫 <code>CHOOSEFONT</code> 的结构体一起用，为你选择默认的开始字体，并返回用户最终的选择结果。</p>
-<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HFONT g_hfFont = GetStockObject(DEFAULT_GUI_FONT);
-COLORREF g_rgbText = RGB(0, 0, 0);
-void DoSelectFont(HWND hwnd)
+<p>一般来说，凡是涉及字体的程序，都该让用户自己挑字体、颜色和大小。</p>
+<p>就像打开/保存文件有通用对话框一样，选字体也有一个通用对话框，名字有点古怪，叫 <code>ChooseFont()</code>，配合 <code>CHOOSEFONT</code> 结构体使用：它能为你设好初始的默认字体，并带回用户最终的选择。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">void DoSelectFont(HWND hwnd)
 {
     CHOOSEFONT cf = {sizeof(CHOOSEFONT)};
     LOGFONT lf;
@@ -197,15 +193,13 @@ void DoSelectFont(HWND hwnd)
         g_rgbText = cf.rgbColors;
     }
 }</code></pre></div>
-<p>这个调用中的 <code>hwnd</code> 就是你要作为调用这个字体对话框的父窗口。</p>
-<p>最简单使用这个对话框的方式就是和一个已有的 <code>LOGFONT</code> 结构体一起使用，一般来讲就是你当前使用的 <code>HFONT</code> 的那个。我们把这个结构体中的 <code>lpLogFont</code> 成员指向我们刚刚填充过我们当前消息的 <code>LOGFONT</code>，并加上 <code>CF_INITTOLOGFONTSTRUCT</code> 标志以使 <code>ChooseFont()</code>知道用这个成员。<code>CF_EFFECTS</code> 告诉 <code>ChooseFont()</code>要允许用户选择颜色和下划线和删除线的属性。</p>
-<p>更怪的是，黑体和斜体不算效果，而被看作字体的一部分，事实上有些字体只有黑体和斜体。如果你想检查或是阻止用户选择一个黑体或斜体的字体你可以在用户作出选择后分别检查 <code>LOGFONT</code> 中的 lfWeight 和 lfItalic 成员。你就可以在此提醒用户更改选择或是做出别的什么操作对成员变量进行一些更改，再去调用 <code>CreateFontIndirect()</code>。</p>
-<p>字体的颜色没有跟 <code>HFONT</code> 关联，所以要单独存储，<code>CHOOSEFONT</code> 结构体中的 <code>rgbColors</code> 成员就可以用来传入初始的颜色，也可以用来获取新的颜色。</p>
-<p><code>CF_SCREENFONTS</code> 指示我们要把字体设计为在屏幕上显示，而不是在打印机上使用。 
-有些字体都支持，有些只支持一种。根据你想要用字体的目的，还有很多用来限制用户选择字体的各种标志，可以在 MSDN 中查到。</p>
+<p>调用中的 <code>hwnd</code> 是对话框的父窗口。</p>
+<p>最简单的用法是让它跟一个现成的 <code>LOGFONT</code> 配合，一般就是你当前所用 <code>HFONT</code> 的那份。把 <code>lpLogFont</code> 指向刚用 <code>GetObject()</code> 填好的 <code>LOGFONT</code>，并加上 <code>CF_INITTOLOGFONTSTRUCT</code> 标志，<code>ChooseFont()</code> 就知道要读这个成员作为初始值。<code>CF_EFFECTS</code> 则允许用户挑选颜色、下划线和删除线。</p>
+<p>更古怪的是：粗体和斜体<strong>不算</strong>「效果」，而被视为字体本身的一部分——事实上有些字体只提供粗体或斜体。若你想检查、或阻止用户选择粗体/斜体字体，可以在用户确认后分别检查 <code>LOGFONT</code> 的 <code>lfWeight</code> 与 <code>lfItalic</code>，据此提醒用户重选，或者干脆改动这些成员再调 <code>CreateFontIndirect()</code>。</p>
+<p>字体颜色并不属于 <code>HFONT</code>，得单独保存；<code>CHOOSEFONT</code> 的 <code>rgbColors</code> 成员既可传入初始颜色，也能带回新颜色。</p>
+<p><code>CF_SCREENFONTS</code> 表示字体是给屏幕显示用的，而非打印机。有些字体两者都支持，有些只支持其一。按用途限制用户可选范围，还有一批标志可用，具体查 MSDN。</p>
 <h2 id="s6">选择颜色</h2>
-<p>为了使用户可以选择字体的颜色，或是让他为所有的东西指定一个颜色，还有一个 <code>ChooseColor()</code>通用对话框。 
-这是样例程序中用来允许用户来选择背景色的代码。</p>
+<p>若想让用户挑字体颜色，或者给某个东西指定颜色，还有 <code>ChooseColor()</code> 通用对话框。这是范例里让用户选背景色的代码：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">COLORREF g_rgbBackground = RGB(255, 255, 255);
 COLORREF g_rgbCustom[16] = {0};
 void DoSelectColour(HWND hwnd)
@@ -222,16 +216,14 @@ void DoSelectColour(HWND hwnd)
         g_rgbBackground = cc.rgbResult;
     }
 }</code></pre></div>
-<p>这应该相当直观，我们这里的 <code>hwnd</code> 也是对话框的父窗口。<code>CC_RGBINIT</code> 参数说用了要用我们用 <code>rgbResult</code> 成员传入的颜色来开始，这个成员也是我们可以在对话框关闭后获取用户选择的颜色的地方。</p>
-<p><code>g_rgbCustom</code> 是 16 个 <code>COLORREF</code> 的数组，用来存储用户在对话框中决定的放入自定义格子中的值。 
-你可以把这些值存在一些比如注册表的位置，不然当你程序关闭的时候它们就丢失了。 这个参数不是可选的（要填）。</p>
+<p>相当直观。<code>hwnd</code> 同样是对话框的父窗口。<code>CC_RGBINIT</code> 表示用 <code>rgbResult</code> 里的颜色作为初始值——对话框关闭后，用户选定的颜色也从这里取回。</p>
+<p><code>g_rgbCustom</code> 是含 16 个 <code>COLORREF</code> 的数组，用来存放用户在「自定义颜色」格子里定下的值。你可以把这些值存到某处（比如注册表），否则程序一关就丢了。这个参数不可省略，必须填。</p>
 <h2 id="s7">控件字体</h2>
-<p>还有，你可能想使你的窗口或是对话框上的控件来在某个时候更改字体。 
-这如我们在前面的例子中用 <code>CreateWindow()</code>来创建控件一样。如同系统默认用的窗口控件一样，我们用 <code>WM_SETFONT</code> 来设置一个新的字体的句柄(来自于 <code>GetStockObject()</code>)以便在控件中用。 
-你也可以对你用 <code>CreateFont()</code>创建的字体用这个方法。 把字体句柄传入 wParam 并把 lParam 设为 <code>TRUE</code> 让控件重绘就行了。</p>
-<p>我曾在前面的例子中做过这样的操作，但是值得在这再提一下，因为关系紧密，也比较短：</p>
+<p>另外，你可能想在某时改掉窗口或对话框上控件的字体。</p>
+<p>做法与前面用 <code>CreateWindow()</code> 创建控件时一样。和系统给控件设默认字体一样，我们用 <code>WM_SETFONT</code> 给控件换一个新字体句柄（可以来自 <code>GetStockObject()</code>），也可以用 <code>CreateFont()</code> 自己造的字体。把字体句柄传入 <code>wParam</code>，<code>lParam</code> 设为 <code>TRUE</code> 让控件重绘即可。</p>
+<p>前面例子里其实已经这么做过，但这里关系紧密、代码又短，值得再提一次：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SendDlgItemMessage(hwnd, IDC_OF_YOUR_CONTROL, WM_SETFONT, (WPARAM)hfFont, TRUE);</code></pre></div>
-<p><code>hfFont</code> 当然是你要用的 <code>HFONT</code>，<code>IDC_OF_YOUR_CONTROL</code> 就是你要更改字体的那个控件的标识。</p>
+<p><code>hfFont</code> 当然就是你要用的 <code>HFONT</code>，<code>IDC_OF_YOUR_CONTROL</code> 则是待改字体的那个控件的标识。</p>
       </div>
       <footer class="article-foot">
 <nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="animation_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">定时器与动画</span></a><a class="pager-link pager-next" href="references_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">参考</span></a></nav>

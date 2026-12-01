@@ -92,15 +92,14 @@
       <header class="article-head">
         <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>图形设备接口</span></p>
         <h1>定时器与动画</h1>
-        <p class="article-meta">第 17 章 · 共 23 章<span class="dot">·</span>约 1.5 千 字</p>
+        <p class="article-meta">第 17 章 · 共 23 章<span class="dot">·</span>约 1.8 千 字</p>
       </header>
       
       <div class="article-body">
-<figure class="figure"><img src="assets/img/anim_one.gif" alt="示意图" loading="lazy"></figure>
 <p>范例：anim_one</p>
+<figure class="figure"><img src="assets/img/anim_one.gif" alt="动画窗口" loading="lazy"></figure>
 <h2 id="s1">设置</h2>
-<p>在我们开始动画之前，我们要设置一个可以存储在移动之间的球的位置的结构。这个结构将用来存储球现在的位置与大小，和其增量，就是我们要求其在每帧之间移动的距离。</p>
-<p>一旦我们声明了我们的结构体类型，我们同时也要声明一个此结构体的全局实例。我们现在只有一个球，如果我们想要使一堆的球来动画的话，就要声明一个数组或是其它的什么容器（比如 C++中的链表）来方便地保存它们。</p>
+<p>动画开始之前，先要有个地方存球的位置。这个结构体记录球当前的位置与大小，以及每次更新时移动多远（也就是增量）。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">const int BALL_MOVE_DELTA = 2;
 
 typedef struct _BALLINFO 
@@ -115,8 +114,9 @@ typedef struct _BALLINFO
 }BALLINFO;
 
 BALLINFO g_ballInfo;</code></pre></div>
-<p>这里我们也定义了一个常量 <code>BALL_MOVE_DELTA</code>，表示我们要将这个球在每次更新时移动多远的距离。我们之所以要把增量保存在一个 <code>BALLINFO</code> 结构体中，是因为想让移动球至上下左右四个方向的操作为独立的过程，<code>BALL_MOVE_DELTA</code> 只是为了叫起来方便，如果需要，我们可以在后面的程序中进行更改。</p>
-<p>现在我们要在装入位图后对此结构体进行初始化：</p>
+<p>定义了结构体类型，顺手声明一个全局实例。眼下只有一个球；若要一堆球同时动画，就该换成数组，或别的容器（比如 C++ 的链表）。</p>
+<p>这里还定义了一个常量 <code>BALL_MOVE_DELTA</code>，表示每次更新时球移动的距离。之所以把增量也放进 <code>BALLINFO</code>，是想让上下左右四个方向的移动各自独立；常量只是为了写起来方便，必要时可以在程序里改。</p>
+<p>装入位图之后，接着初始化这个结构体：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    BITMAP bm;
     GetObject(g_hbmBall, sizeof(bm), &amp;bm);
 
@@ -126,17 +126,17 @@ BALLINFO g_ballInfo;</code></pre></div>
 
     g_ballInfo.dx = BALL_MOVE_DELTA;
     g_ballInfo.dy = BALL_MOVE_DELTA;</code></pre></div>
-<p>球于左上角开始运动，根据 <code>BALLINFO</code> 中的 dx 和 dy 向右和下的方向移动。</p>
+<p>球从左上角出发，依照 <code>BALLINFO</code> 里的 <code>dx</code> 与 <code>dy</code>，朝右下方向移动。</p>
 <h2 id="s2">设置定时器</h2>
-<p>最简单的向窗口程序添加一个定时器的方法是用 <code>SetTimer()</code>，但不是最好的方法，而且不推荐在真实或是纯粹的游戏中使用，然而在我们的样例中的这样简单的动画中还是没问题的。如果要更好的请在 MSDN 查阅一下 timeSetEvent()，那个更精确些。</p>
+<p>给窗口加定时器最简单的办法是 <code>SetTimer()</code>——但它不是最好的办法，真实的游戏或对时序有要求的程序里并不推荐。不过本例这种简单动画，够用了。想要更精确的定时，可以查 MSDN 上的 <code>timeSetEvent()</code>。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">const int ID_TIMER = 1;
     ret = SetTimer(hwnd, ID_TIMER, 50, NULL);
     if(ret == 0)
         MessageBox(hwnd, "Could not SetTimer()!", "Error", MB_OK | MB_ICONEXCLAMATION);</code></pre></div>
-<p>这里我们声明了一个定时器的标识以在后面引用它（终止它）并在我们的主窗口的 <code>WM_CREATE</code> 消息处理代码中来设置它。每次时间到了，它就向我们的窗口发送一个 <code>WM_TIMER</code> 消息，并把定时器标识放于 wParam 中。因为我们只有一个定时器所以不需要标识，在有多个定时器的时候你就需要它们来作区分。</p>
-<p>我们把定时器的间隔设为 50 毫秒，大致上每秒钟可以数 20 帧。之所以说大致上，因为我说过，<code>SetTimer()</code>有点不精确，但是这里不是很关键的代码，这里那里的一点毫秒的误差并不是什么致命的问题。</p>
-<h2 id="s3">在<code>WM_TIMER</code>来<strong>实现</strong>动画</h2>
-<p>现在我们在得到 <code>WM_TIMER</code> 消息的时候我们要计算出球的新位置并在更新的位置再绘制一次。</p>
+<p>这里声明了一个定时器标识，方便日后引用（或终止）它，并在主窗口的 <code>WM_CREATE</code> 里创建定时器。时间一到，窗口就会收到 <code>WM_TIMER</code>，定时器标识放在 <code>wParam</code> 里。本例只有一个定时器，标识其实用不上；有多个定时器时，就得靠它来区分。</p>
+<p>间隔设为 50 毫秒，大致相当于每秒 20 帧。之所以说「大致」，是因为前面提过，<code>SetTimer()</code> 并不精确——但这段代码对时序不敏感，差个几毫秒无伤大雅。</p>
+<h2 id="s3">在 WM_TIMER 中实现动画</h2>
+<p>收到 <code>WM_TIMER</code>，就计算球的新位置，然后在新位置重画一次。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_TIMER:
     {
         RECT rcClient;
@@ -150,7 +150,8 @@ BALLINFO g_ballInfo;</code></pre></div>
         ReleaseDC(hwnd, hdc);
     }
     break;</code></pre></div>
-<p>我把更新和绘图的代码分别放于两个单独的函数中。这样做的好处就是可以让我们在每个 <code>WM_TIMER</code> 或 <code>WM_PAINT</code> 消息中来绘制球而不会有重复的代码，注意我们在两个地方获取 <code>HDC</code> 的方法是不同的，所以最好是把这些代码留在消息处理中并把结果传到 <code>DrawBall()</code>函数中去。</p>
+<p>我把「更新位置」和「绘制」拆成了两个函数。好处是：无论 <code>WM_TIMER</code> 还是 <code>WM_PAINT</code>，都能复用同一套绘制代码，不必各写一遍。注意两处取得 <code>HDC</code> 的方式并不相同，所以取 DC 的代码留在各自的消息处理里，只把结果传给 <code>DrawBall()</code>。</p>
+<p>位置更新都是些基本运算：把增量加到坐标上，球就动了。若球跑出客户区，就把它拉回边界内，并把对应的增量取反——于是球在边缘「弹」了回来。</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">void UpdateBall(RECT* prc)
 {
     g_ballInfo.x += g_ballInfo.dx;
@@ -178,7 +179,7 @@ BALLINFO g_ballInfo;</code></pre></div>
         g_ballInfo.dy = -BALL_MOVE_DELTA;
     }
 }</code></pre></div>
-<p>这都是些基本的数学运算，我们把增量值加到 x 坐标来移动这个球。如果球到了客户区域外，就把它拉回来范围内并把增量值改为相反方向的值以使球在边缘”弹”回来了。</p>
+<p>绘制部分与前几个例子几乎一样，位置和尺寸都从 <code>BALLINFO</code> 里取。但这里有一处重要的不同——</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">void DrawBall(HDC hdc, RECT* prc)
 {
     HDC hdcBuffer = CreateCompatibleDC(hdc);
@@ -204,21 +205,21 @@ BALLINFO g_ballInfo;</code></pre></div>
     DeleteDC(hdcBuffer);
     DeleteObject(hbmBuffer);
 }</code></pre></div>
-<p>这里的绘图操作跟先前几个例子中的几乎是一样的，就是从 <code>BALLINFO</code> 结构体中取了球的位置与大小。但是还有一个重要的差异……</p>
 <h2 id="s4">双缓冲</h2>
-<p>当对你的窗口的 <code>HDC</code> 直接做绘图操作的时候，非常有可能的是屏幕会在你完成操作前就更新了……比如在你绘完掩图，还没有在顶上绘彩图，用户就会在你有机会绘彩色之前看到一个黑色背景的闪烁。你的计算机愈是慢，你的绘图操作愈多，闪烁就愈明显，很有可能看起来就像一个大的乱污点。</p>
-<p>这是相当郁闷的，但我们可以通过先在内存中完成所有的绘图操作，再把完成的杰作用一个 <code>BitBlt()</code>拷入屏幕，这样屏幕就是直接从旧的图像直接更新至完全新的图像，而不再留下可见的单个操作。</p>
-<p>为了这样做，我们在内存中创建一个暂时的 <code>HBITMAP</code>，跟我们要绘向屏幕的那个区域一模一样大小。我们也需要一个 <code>HDC</code> 以能向这个位图使用 <code>BitBlt()</code>.</p>
+<p>直接往窗口的 <code>HDC</code> 上画，屏幕很可能在你画完之前就刷新了。比如掩图已经贴好、彩图还没盖上，用户就会先看到一个黑底的闪烁。机器越慢、绘图操作越多，闪烁越明显，看上去就是一大片乱糟糟的污迹。</p>
+<p>解决办法是<strong>双缓冲</strong>：先在内存里把整幅画面画完，再用一次 <code>BitBlt()</code> 整体拷到屏幕。这样屏幕上的画面是从旧图直接跳到完整的新图，中间那些半成品步骤一次都不会露出来。</p>
+<p>为此需要一张与目标区域同样大小的临时 <code>HBITMAP</code>，以及一个对应的 <code>HDC</code>：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HDC hdcBuffer = CreateCompatibleDC(hdc);
     HBITMAP hbmBuffer = CreateCompatibleBitmap(hdc, prc-&gt;right, prc-&gt;bottom);
     HBITMAP hbmOldBuffer = SelectObject(hdcBuffer, hbmBuffer);</code></pre></div>
-<p>现在我们就有一个向内存绘图的地方了，所有的绘图操作用 <code>hdcBuffer</code> 而不是 <code>hdc</code>(窗口的)，这样在我们完成之前所有的结果都存于内存中的位图。我们现在就可以一步到位地把整个拷向窗口。</p>
+<p>有了这块「内存画布」，所有绘制都针对 <code>hdcBuffer</code> 而不是窗口的 <code>hdc</code>，结果全部留在内存位图里。等画完了，一步到位拷过去：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    BitBlt(hdc, 0, 0, prc-&gt;right, prc-&gt;bottom, hdcBuffer, 0, 0, SRCCOPY);</code></pre></div>
-<p>就这样，清除 <code>HDC</code> 和 <code>HBITMAP</code> 的操作还是如往常一样。</p>
+<p>至于清理 <code>HDC</code> 和 <code>HBITMAP</code>，和往常一样，按配对关系释放即可。</p>
 <h2 id="s5">更快的双缓冲</h2>
-<p>这个例子中我在每个帧都创建和销毁了用于双缓冲的位图，这样做的目的是我想能够拉抻窗口的大小，所以总是创建一个新缓冲比在每次窗口的位置改变的时候都要跟踪并且要重新决定缓冲区的大小。如果创建一个全局的缓冲位图，要么不允许窗口拉抻，要么在窗口拉抻的时候只拉抻这个位图，而不是每次创建一个新的，就会有效率得多。如果你要为一个游戏或别的什么程序作优化的话，你就自己试一下。</p>
+<p>本例每一帧都新建、销毁用于双缓冲的位图。这么做是为了让窗口能自由拉伸——每次都按当前尺寸新建缓冲，总比在窗口大小变动时去跟踪、重新计算缓冲区尺寸要省事。</p>
+<p>如果改用一张全局的缓冲位图，效率会高得多：要么干脆禁止窗口拉伸，要么在拉伸时按新尺寸重建。若你要为游戏之类的东西做优化，不妨自己动手试试。</p>
 <h2 id="s6">终止定时器</h2>
-<p>当我们的窗口被销毁的时候，将我们用的所有的资源进行释放是个好主意，这里就要包括我们设置的定时器了。要停止它，我们简单地把我们创建时用的标识传入 <code>KillTimer()</code>就行了。</p>
+<p>窗口销毁时，把用过的资源释放干净是好习惯，定时器也在其列。停掉它很简单，把创建时用的标识传给 <code>KillTimer()</code> 即可：</p>
 <div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    KillTimer(hwnd, ID_TIMER);</code></pre></div>
       </div>
       <footer class="article-foot">
