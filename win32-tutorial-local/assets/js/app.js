@@ -40,6 +40,13 @@
       if (backdrop) { backdrop.hidden = false; requestAnimationFrame(function () { backdrop.classList.add('is-open'); }); }
       if (navBtn) navBtn.setAttribute('aria-expanded', 'true');
       body.style.overflow = 'hidden';
+      requestAnimationFrame(function () {
+        var el = document.querySelector('.toc');
+        var act = el && el.querySelector('.toc-item.is-active');
+        if (el && act && el.clientHeight) {
+          el.scrollTop = Math.max(0, el.scrollTop + (act.getBoundingClientRect().top - el.getBoundingClientRect().top) - (el.clientHeight - act.getBoundingClientRect().height) / 2);
+        }
+      });
     } else if (mode === 'collapsed') {
       root.setAttribute('data-nav', 'collapsed');
       if (backdrop) { backdrop.classList.remove('is-open'); backdrop.hidden = true; }
@@ -81,13 +88,31 @@
     a.addEventListener('click', function () { if (mqMobile.matches) setNav('close'); });
   });
 
-  // 让当前章节在侧栏中可见
-  var active = document.querySelector('.toc-item.is-active');
-  if (active) {
-    var toc = active.parentElement;
-    var need = active.offsetTop - toc.clientHeight / 2 + active.offsetHeight / 2;
-    if (need > 0) { toc.scrollTop = Math.max(0, need); }
+  // 让当前章节在侧栏中居中显示（进入页面、窗口尺寸变化、抽屉打开时各算一次）
+  var tocEl = document.querySelector('.toc');
+
+  function centerActiveInToc() {
+    if (!tocEl) return;
+    var active = tocEl.querySelector('.toc-item.is-active');
+    if (!active || !tocEl.clientHeight) return;
+
+    var box = tocEl.getBoundingClientRect();
+    var rect = active.getBoundingClientRect();
+    var offset = (rect.top - box.top) - (tocEl.clientHeight - rect.height) / 2;
+    var max = tocEl.scrollHeight - tocEl.clientHeight;
+    if (max <= 0) return;
+
+    tocEl.scrollTop = Math.max(0, Math.min(tocEl.scrollTop + offset, max));
   }
+
+  centerActiveInToc();
+  requestAnimationFrame(centerActiveInToc);
+  window.addEventListener('load', centerActiveInToc);
+  window.addEventListener('pageshow', centerActiveInToc);
+  window.addEventListener('resize', function () {
+    window.clearTimeout(centerActiveInToc._t);
+    centerActiveInToc._t = window.setTimeout(centerActiveInToc, 120);
+  });
 
   /* ---------------- 代码复制 ---------------- */
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
