@@ -1,0 +1,656 @@
+# -*- coding: utf-8 -*-
+"""
+构建脚本：将 winprog.org 简体中文教程（GB2312 旧式表格布局）
+重建为现代静态站点：语义化结构 + 亮/暗主题 + Prism 高亮 + 全文搜索 + 首页。
+"""
+import os
+import re
+import json
+import html as htmlmod
+from bs4 import BeautifulSoup, NavigableString, Tag
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+RAW = os.path.join(BASE, 'raw')
+OUT = os.path.abspath(os.path.join(BASE, '..', 'win32-tutorial-local'))
+
+CHAPTERS = [
+    ("start_cn.html",            "开始学习",                "基础"),
+    ("simple_window_cn.html",    "一个简单的窗口",            "基础"),
+    ("handle_msg_cn.html",       "处理消息",                "基础"),
+    ("message_loop_cn.html",     "理解消息循环",              "基础"),
+    ("resources_cn.html",        "使用资源",                "基础"),
+    ("menus_cn.html",            "菜单和图标",              "基础"),
+    ("dialogs_cn.html",          "对话框",                  "基础"),
+    ("modeless_dialogs_cn.html", "非模态对话框",             "基础"),
+    ("controls_cn.html",         "标准控件",                "基础"),
+    ("dlgfaq_cn.html",           "对话框常见问题",            "基础"),
+    ("app_one_cn.html",          "在运行时创建控件",           "创建一个简单应用"),
+    ("app_two_cn.html",          "文件与常用对话框",           "创建一个简单应用"),
+    ("app_three_cn.html",        "工具栏与状态栏",            "创建一个简单应用"),
+    ("app_four_cn.html",         "多文档界面",              "创建一个简单应用"),
+    ("bitmaps_cn.html",          "位图，设备上下文",           "图形设备接口"),
+    ("transparency_cn.html",     "透明位图",                "图形设备接口"),
+    ("animation_cn.html",        "定时器与动画",             "图形设备接口"),
+    ("fonts_cn.html",            "文本，字体与顏色",           "图形设备接口"),
+    ("references_cn.html",       "参考",                   "工具与文档"),
+    ("msvc_cn.html",             "免费的 Visual C++",       "工具与文档"),
+    ("errors_cn.html",           "常见错误的解決方法",          "附表"),
+    ("apivsmfc_cn.html",         "API vs. MFC",           "附表"),
+    ("resnotes_cn.html",         "关于资源文件的说明",          "附表"),
+]
+
+GROUP_DESC = {
+    "基础": "从最简单的 Win32 程序开始，依次讲清窗口、消息、资源、菜单与对话框。",
+    "创建一个简单应用": "四步搭建一个可用的多文档编辑器：控件、文件对话框、工具栏、MDI。",
+    "图形设备接口": "GDI 绘图基础：设备上下文、位图与透明、定时器动画、字体与文字。",
+    "工具与文档": "参考书目、编译器与工具链说明。",
+    "附表": "常见错误速查、API 与 MFC 的取舍、资源文件细节。",
+}
+
+
+_CJK_RANGES = [(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x3000, 0x303F)]
+
+
+def _is_cjk(ch):
+    if not ch:
+        return False
+    o = ord(ch)
+    return any(a <= o <= b for a, b in _CJK_RANGES[:3])
+
+
+def _norm_run(text, prev, nxt):
+    """按中文排版规则规范化一段连续文本，prev/nxt 为同一段落中的相邻可见字符。"""
+    if not text:
+        return text
+    # 被标签切开的纯点段（如 <strong>...</strong>）
+    if len(text) >= 2 and set(text) <= {'.', '．'}:
+        return '……'
+    # 连续的半角/全角点：3 个及以上视为省略号，2 个视为句末句号的误写
+    # 连续的点一律按省略号处理（源文常用「．．」「..」代替省略号）
+    text = re.sub(r'(?<=[\u4e00-\u9fff])[.．]{2,}', '……', text)
+    out = []
+    n = len(text)
+    for i, ch in enumerate(text):
+        left = text[i - 1] if i > 0 else prev
+        right = text[i + 1] if i + 1 < n else nxt
+        if ch == '．':
+            ch = '。'
+        elif ch == ':' and _is_cjk(left):
+            ch = '：'
+        elif ch == ';' and _is_cjk(left):
+            ch = '；'
+        elif ch == '!' and _is_cjk(left):
+            ch = '！'
+        elif ch == '?' and _is_cjk(left):
+            ch = '？'
+        elif ch == '.' and _is_cjk(left) and (
+                right == '' or _is_cjk(right) or right.isspace()
+                or right in '（(' or right.isupper()):
+            # 仅句末位置转换；小写字母前多为 .c/.h/.rc 等文件名，保持原样
+            ch = '。'
+        out.append(ch)
+    return ''.join(out)
+
+
+def normalize_punct(text):
+    """整段文本的规范化（供校验脚本复用，与逐节点版本等价，含收尾修正）。"""
+    t = _norm_run(text, '', '')
+    t = re.sub(r'。\s*。', '。', t)
+    t = t.replace('……。', '……').replace('。。', '。').replace('，。', '。')
+    return t
+
+
+class _Ctx:
+    """记录整段纯文本与游标，使跨标签的标点判断仍然准确。"""
+    __slots__ = ('text', 'pos')
+
+    def __init__(self, text):
+        self.text = text
+        self.pos = 0
+
+
+esc = lambda s: htmlmod.escape(s, quote=False)
+esc_attr = lambda s: htmlmod.escape(s, quote=True)
+
+BLOCK_TAGS = {'p', 'pre', 'h1', 'h2', 'h3', 'h4', 'h5', 'ul', 'ol', 'dl',
+              'table', 'div', 'blockquote', 'hr', 'center'}
+
+IMG_ALT = {'button_close.gif': '关闭按钮'}
+
+
+def map_href(href):
+    if not href:
+        return None
+    href = href.strip()
+    if href.startswith('images/'):
+        return 'assets/img/' + href[len('images/'):]
+    if href in ('#free_borland_command_line',):
+        return None
+    if href.startswith('http://winprog.org/tutorial/errors.html'):
+        frag = href.split('#', 1)[1] if '#' in href else ''
+        return 'errors_cn.html' + ('#' + frag if frag else '')
+    if href.startswith('http://winprog.org/tutorial'):
+        return 'index.html'
+    if re.match(r'^[A-Za-z0-9_\-]+\.html(#.*)?$', href):
+        return href
+    return href
+
+
+def inline(node, ctx=None):
+    if ctx is None:
+        ctx = _Ctx(node.get_text() if isinstance(node, Tag) else '')
+    out = []
+    for c in node.children:
+        if isinstance(c, NavigableString):
+            raw = str(c)
+            start = ctx.pos
+            ctx.pos += len(raw)
+            prev = ctx.text[start - 1] if start > 0 else ''
+            nxt = ctx.text[start + len(raw)] if start + len(raw) < len(ctx.text) else ''
+            out.append(esc(_norm_run(raw, prev, nxt)))
+            continue
+        n = c.name
+        if n in ('font', 'span', 'small', 'big', 'tt', 'o:p'):
+            out.append(inline(c, ctx))
+        elif n in ('b', 'strong'):
+            out.append('<strong>' + inline(c, ctx) + '</strong>')
+        elif n in ('i', 'em'):
+            out.append('<em>' + inline(c, ctx) + '</em>')
+        elif n == 'u':
+            out.append('<u>' + inline(c, ctx) + '</u>')
+        elif n == 'br':
+            out.append('<br>')
+        elif n == 'code':
+            out.append('<code>' + esc(c.get_text()) + '</code>')
+        elif n == 'a':
+            href = map_href(c.get('href'))
+            txt = inline(c, ctx)
+            aid = c.get('name') or (c.get('id') if not c.get('href') else None)
+            if aid:
+                txt = '<span id="%s"></span>%s' % (esc_attr(aid), txt)
+            if not href:
+                out.append(txt)
+            elif href.startswith('http'):
+                out.append('<a href="%s" class="external" target="_blank" rel="noopener noreferrer">%s</a>'
+                           % (esc_attr(href), txt))
+            else:
+                out.append('<a href="%s">%s</a>' % (esc_attr(href), txt))
+        elif n == 'img':
+            src = map_href(c.get('src') or '')
+            name = os.path.basename(src or '')
+            alt = IMG_ALT.get(name, '界面示意图')
+            align = (c.get('align') or '').lower()
+            cls = 'inline-img'
+            if align in ('right', 'left'):
+                cls += ' float-' + align
+            out.append('<img class="%s" src="%s" alt="%s">' % (cls, esc_attr(src), esc_attr(alt)))
+        else:
+            out.append(inline(c))
+    frag = ''.join(out)
+    # 源文件常把一个标点拆到多个标签里（如「．．</font>．」「.</font><font>.」），此处收尾
+    frag = re.sub(r'(?<=[\u4e00-\u9fff])\.{2,}', '……', frag)
+    frag = frag.replace('……。', '……').replace('。。', '。')
+    return frag
+
+
+def plain(text_html):
+    return re.sub(r'<[^>]+>', '', text_html).replace('\u3000', '').strip()
+
+
+def is_pseudo_heading(p):
+    txt = p.get_text().strip()
+    if not txt or len(txt) > 40:
+        return None
+    fonts = p.find_all('font')
+    if len(fonts) == 1 and fonts[0].get('size') in ('4', '5'):
+        if fonts[0].get_text().strip() == txt:
+            return txt
+    return None
+
+
+def sole_image(node):
+    imgs = node.find_all('img')
+    if len(imgs) != 1:
+        return None
+    if plain(node.get_text()):
+        return None
+    others = [t for t in node.find_all(True)
+              if t.name not in ('img', 'font', 'span', 'br', 'p')]
+    return imgs[0] if not others else None
+
+
+def render_code(text):
+    code = text.replace('\r\n', '\n').strip('\n')
+    return ('<div class="code-block"><div class="code-head">'
+            '<span class="code-lang">C</span>'
+            '<button type="button" class="copy-btn" data-copy>复制</button>'
+            '</div><pre class="code"><code class="language-c">%s</code></pre></div>'
+            % esc(code))
+
+
+def render_figure(tag, hero=False):
+    src = map_href(tag.get('src') or '')
+    if not src:
+        return ''
+    cls = 'figure figure-hero' if hero else 'figure'
+    return ('<figure class="%s"><img src="%s" alt="示意图" loading="lazy"></figure>'
+            % (cls, esc_attr(src)))
+
+
+def walk(node, out, state):
+    for c in node.children:
+        if isinstance(c, NavigableString):
+            t = str(c)
+            if plain(esc(t)):
+                out.append('<p>' + esc(normalize_punct(t.strip())) + '</p>')
+            continue
+        n = c.name
+        if n in ('font', 'span', 'center', 'div', 'small', 'big'):
+            if any(isinstance(x, Tag) and x.name in BLOCK_TAGS for x in c.find_all(recursive=False)):
+                walk(c, out, state)
+            else:
+                img = sole_image(c)
+                if img is not None:
+                    out.append(render_figure(img))
+                    continue
+                frag = inline(c).strip()
+                if frag and (plain(frag) or '<img' in frag):
+                    out.append('<p>' + frag + '</p>')
+                    state['text'] += ' ' + plain(frag)
+            continue
+        if n == 'p':
+            # Word 导出的页面里 <p> 常把 <h3>/<pre>/<p> 套在里面，此时按容器处理
+            if any(isinstance(x, Tag) and x.name in BLOCK_TAGS for x in c.find_all(recursive=False)):
+                walk(c, out, state)
+                continue
+            cls = ' '.join(c.get('class') or []).upper()
+            if 'NOTE' in cls:
+                frag = inline(c).strip()
+                if frag:
+                    out.append('<aside class="note">' + frag + '</aside>')
+                    state['text'] += ' ' + plain(frag)
+                continue
+            img = sole_image(c)
+            if img is not None:
+                out.append(render_figure(img))
+                continue
+            ph = is_pseudo_heading(c)
+            if ph:
+                state['hid'] += 1
+                out.append('<h3 id="s%d">%s</h3>' % (state['hid'], esc(normalize_punct(ph))))
+                continue
+            frag = inline(c).strip()
+            if frag and (plain(frag) or '<img' in frag):
+                out.append('<p>' + frag + '</p>')
+                state['text'] += ' ' + plain(frag)
+            continue
+        if n == 'h1':
+            for img in c.find_all('img'):
+                state['hero'].append(img)
+            state['title'] = normalize_punct(c.get_text().strip())
+            continue
+        if n in ('h2', 'h3', 'h4'):
+            frag = inline(c).strip()
+            if plain(frag):
+                state['hid'] += 1
+                lvl = 2
+                out.append('<h%d id="s%d">%s</h%d>' % (lvl, state['hid'], frag, lvl))
+                state['text'] += ' ' + plain(frag)
+            continue
+        if n == 'pre':
+            # 以元组暂存，稍后合并被拆开的相邻代码块
+            out.append(('code', c.get_text()))
+            continue
+        if n in ('ul', 'ol'):
+            items = []
+            for li in c.find_all('li', recursive=False):
+                frag = inline(li).strip()
+                if frag:
+                    items.append('<li>' + frag + '</li>')
+                    state['text'] += ' ' + plain(frag)
+            if items:
+                out.append('<%s class="list">%s</%s>' % (n, ''.join(items), n))
+            continue
+        if n == 'dl':
+            walk(c, out, state)
+            continue
+        if n == 'img':
+            fig = render_figure(c)
+            if fig:
+                out.append(fig)
+            continue
+        if n == 'hr':
+            continue
+        if n == 'a':
+            frag = inline(c).strip()
+            if plain(frag):
+                out.append('<p>' + frag + '</p>')
+            continue
+        if n == 'table':
+            walk(c, out, state)
+            continue
+        walk(c, out, state)
+
+
+def transform(fname):
+    raw = open(os.path.join(RAW, fname), 'rb').read()
+    doc = raw.decode('gb18030', errors='replace')
+    soup = BeautifulSoup(doc, 'html.parser')
+    main = soup.find('td', class_=re.compile('SECONDARYMAIN', re.I))
+    if main is None:
+        raise RuntimeError('no main: ' + fname)
+    state = {'hid': 0, 'text': '', 'code': [], 'hero': [], 'title': '',
+             'promote': len(main.find_all('h2')) == 0}
+    out = []
+    walk(main, out, state)
+
+    # 合并相邻代码块：原文常把一个片段拆成多个 <pre>，中间只有空白
+    merged = []
+    for item in out:
+        if isinstance(item, tuple):
+            if merged and isinstance(merged[-1], tuple):
+                merged[-1] = ('code', merged[-1][1].rstrip('\n') + '\n' + item[1].lstrip('\n'))
+            else:
+                merged.append(item)
+        else:
+            merged.append(item)
+
+    codes = [i[1] for i in merged if isinstance(i, tuple)]
+    body = '\n'.join(render_code(x[1]) if isinstance(x, tuple) else x for x in merged)
+    body = re.sub(r'(?:<p>\s*</p>\s*)+', '', body)
+    hero = ''.join(render_figure(i, hero=True) for i in state['hero'])
+    return {'title': state['title'], 'body': body, 'hero': hero,
+            'text': state['text'], 'codes': codes}
+
+
+THEME_BOOT = ("<script>(function(){try{var s=localStorage.getItem('wp-theme');"
+              "var d=window.matchMedia('(prefers-color-scheme: dark)').matches;"
+              "document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}"
+              "catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>")
+
+TOPBAR = """<header class="topbar">
+  {toggle}
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>"""
+
+NAV_TOGGLE = """<button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>"""
+
+SEARCH_MODAL = """<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>"""
+
+SCRIPTS = """<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>"""
+
+SIDEBAR = """<aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home{home_cls}" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+{nav}
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>"""
+
+
+def sidebar_html(active_file):
+    home_cls = ' is-active' if active_file is None else ''
+    return SIDEBAR.format(home_cls=home_cls, nav=nav_html(active_file))
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="{desc}">
+<link rel="stylesheet" href="assets/css/site.css">
+{theme_boot}
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+{topbar}
+
+<div class="shell">
+  {sidebar}
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>{group}</span></p>
+        <h1>{h1}</h1>
+        <p class="article-meta">第 {no} 章 · 共 23 章<span class="dot">·</span>约 {words} 字</p>
+      </header>
+      {hero}
+      <div class="article-body">
+{body}
+      </div>
+      <footer class="article-foot">
+{pager}
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+{search}
+{scripts}
+</body>
+</html>
+"""
+
+HOME = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theForger's Win32 API 教程（简体中文）· 排版优化版</title>
+<meta name="description" content="theForger's Win32 API 教程简体中文译本的排版优化版：无衬线字体、代码语法高亮、可收起的两级目录、亮暗主题与全文搜索。23 章正文与原译本一致。">
+<link rel="stylesheet" href="assets/css/site.css">
+{theme_boot}
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+{topbar}
+
+<div class="shell">
+  {sidebar}
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <div class="home">
+      <section class="home-hero">
+        <p class="eyebrow">排版优化版 · 非官方 · 内容与原译本一致</p>
+        <h1>用 C 语言，从零写一个 Windows 桌面程序</h1>
+        <p class="byline">
+          <span><b>作者</b>Brooks Miles（theForger）</span>
+          <span><b>译者</b>湛宗儒</span>
+          <span><b>本站</b>排版与阅读体验优化</span>
+        </p>
+        <p class="lede">这是 theForger's Win32 API 教程简体中文译本的<strong>排版优化版</strong>：正文、章节顺序与代码示例与原译本一致，改动集中在阅读体验——全站改用无衬线字体，代码块加入语法高亮，两级目录可收起，并提供亮/暗主题与全文搜索。教程本身是一套<strong>基础的 Win32 API 桌面开发教程</strong>，面向会写 C、但尚未接触 Windows 编程的读者，建议从头顺序阅读。</p>
+        <div class="home-actions">
+          <a class="btn btn-primary" href="start_cn.html">从第 1 章开始<span class="arrow">→</span></a>
+          <a class="btn" href="downloads/source.zip" download>下载示例源码 · zip</a>
+          <a class="btn btn-ghost external" href="https://winprog.org/tutorial/" target="_blank" rel="noopener noreferrer">英文原站</a>
+        </div>
+        <ul class="home-stats">
+          <li><b>23</b><span>章正文</span></li>
+          <li><b>{codes}</b><span>段代码示例</span></li>
+          <li><b>16</b><span>张示意图</span></li>
+          <li><b>100%</b><span>可离线浏览</span></li>
+        </ul>
+      </section>
+
+      <section class="home-notes">
+        <div class="note-col">
+          <h3>本站做了什么</h3>
+          <p>排版与阅读体验优化：无衬线字体与中文排版节奏、代码块的语法高亮与一键复制、可收起的两级目录、亮/暗主题、全文搜索、桌面与移动端适配。正文文字、章节顺序与代码示例保持原样，仅统一了句末标点。</p>
+        </div>
+        <div class="note-col">
+          <h3>致谢</h3>
+          <p>感谢原作者 Brooks Miles（theForger）撰写并长期维护这套教程，感谢译者湛宗儒完成简体中文翻译。原文与译文的著作权归原作者与译者所有；本站为排版优化版本，非官方发布，也不代表原作者或译者的观点。</p>
+        </div>
+      </section>
+
+      <p class="home-foot-note">原文：theForger's Win32 API Tutorial（<a href="https://winprog.org/tutorial/" class="external" target="_blank" rel="noopener noreferrer">winprog.org</a>）· 作者 Brooks Miles · 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布。Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+    </div>
+  </main>
+</div>
+
+{search}
+{scripts}
+</body>
+</html>
+"""
+
+
+def nav_html(active):
+    parts = []
+    last = None
+    for i, (f, title, group) in enumerate(CHAPTERS, 1):
+        if group != last:
+            if last is not None:
+                parts.append('  </div>')
+            parts.append('  <div class="toc-group">')
+            parts.append('    <p class="toc-group-title">%s</p>' % group)
+            last = group
+        cls = 'toc-item is-active' if f == active else 'toc-item'
+        cur = ' aria-current="page"' if f == active else ''
+        parts.append('    <a class="%s" href="%s"%s><span class="toc-num">%02d</span>'
+                     '<span class="toc-title">%s</span></a>' % (cls, f, cur, i, title))
+    parts.append('  </div>')
+    return '\n'.join(parts)
+
+
+def pager_html(idx):
+    parts = ['<nav class="pager" aria-label="章节导航">']
+    if idx > 0:
+        f, t, _ = CHAPTERS[idx - 1]
+        parts.append('<a class="pager-link pager-prev" href="%s"><span class="pager-dir">上一章</span>'
+                     '<span class="pager-title">%s</span></a>' % (f, t))
+    else:
+        parts.append('<span class="pager-link is-empty"></span>')
+    if idx < len(CHAPTERS) - 1:
+        f, t, _ = CHAPTERS[idx + 1]
+        parts.append('<a class="pager-link pager-next" href="%s"><span class="pager-dir">下一章</span>'
+                     '<span class="pager-title">%s</span></a>' % (f, t))
+    else:
+        parts.append('<span class="pager-link is-empty"></span>')
+    parts.append('</nav>')
+    return ''.join(parts)
+
+
+def word_count(text):
+    cn = len(re.findall(r'[\u4e00-\u9fff]', text))
+    words = len(re.findall(r'[A-Za-z0-9_]+', text))
+    total = cn + words
+    return ('%.1f 千' % (total / 1000.0)) if total >= 1000 else str(total)
+
+
+def build_home(code_total):
+    html_doc = HOME.format(theme_boot=THEME_BOOT,
+                           topbar=TOPBAR.format(toggle=NAV_TOGGLE),
+                           sidebar=sidebar_html(None),
+                           codes=code_total,
+                           search=SEARCH_MODAL,
+                           scripts=SCRIPTS)
+    with open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write(html_doc)
+
+
+def build():
+    os.makedirs(os.path.join(OUT, 'assets', 'js'), exist_ok=True)
+    os.makedirs(os.path.join(OUT, 'assets', 'css'), exist_ok=True)
+    os.makedirs(os.path.join(OUT, 'assets', 'img'), exist_ok=True)
+
+    pages = []
+    code_total = 0
+    for idx, (fname, nav_title, group) in enumerate(CHAPTERS):
+        data = transform(fname)
+        code_total += len(data['codes'])
+        title = re.sub(r'\s+', ' ', data['title']).strip() or nav_title
+        html_doc = PAGE.format(
+            title=esc(title),
+            desc=esc_attr("theForger's Win32 API 教程简体中文版：" + title),
+            theme_boot=THEME_BOOT,
+            topbar=TOPBAR.format(toggle=NAV_TOGGLE),
+            sidebar=sidebar_html(fname),
+            nav=nav_html(fname),
+            group=group,
+            h1=esc(title),
+            no=idx + 1,
+            words=word_count(data['text']),
+            hero=data['hero'],
+            body=data['body'],
+            pager=pager_html(idx),
+            search=SEARCH_MODAL,
+            scripts=SCRIPTS,
+        )
+        with open(os.path.join(OUT, fname), 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(html_doc)
+        pages.append((fname, title, group, idx))
+        print('built %-26s %s' % (fname, title))
+
+    build_home(code_total)
+    print('built index.html          %d 段代码' % code_total)
+
+    index = []
+    for fname, title, group, idx in pages:
+        soup = BeautifulSoup(open(os.path.join(OUT, fname), encoding='utf-8').read(), 'html.parser')
+        body = soup.find('div', class_='article-body')
+        sections = [{'a': '', 'h': title, 'x': '', 'c': ''}]
+        for el in body.find_all(['h2', 'p', 'li', 'aside', 'pre'], recursive=True):
+            if el.name == 'h2':
+                sections.append({'a': el.get('id', ''), 'h': el.get_text(' ', strip=True), 'x': '', 'c': ''})
+            elif el.name == 'pre':
+                sections[-1]['c'] += ' ' + el.get_text(' ', strip=True)
+            else:
+                sections[-1]['x'] += ' ' + el.get_text(' ', strip=True)
+        index.append({'u': fname, 'n': idx + 1, 't': title, 'g': group, 's': sections})
+
+    with open(os.path.join(OUT, 'assets', 'js', 'search-index.js'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('window.WP_SEARCH_INDEX = ')
+        json.dump(index, fh, ensure_ascii=False, separators=(',', ':'))
+        fh.write(';\n')
+    print('search index: %d pages, %.1f KB'
+          % (len(index), os.path.getsize(os.path.join(OUT, 'assets', 'js', 'search-index.js')) / 1024.0))
+
+
+if __name__ == '__main__':
+    build()

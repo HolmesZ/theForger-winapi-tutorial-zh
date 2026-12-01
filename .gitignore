@@ -1,0 +1,12 @@
+# 工作区数据与临时产物
+.workbuddy/
+_build/shots/
+_build/edge-*/
+_build/dom.*
+_build/*.zip
+_build/__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db

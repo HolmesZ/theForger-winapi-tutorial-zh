@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>关于资源文件的几点说明 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：关于资源文件的几点说明">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item is-active" href="resnotes_cn.html" aria-current="page"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>附表</span></p>
+        <h1>关于资源文件的几点说明</h1>
+        <p class="article-meta">第 23 章 · 共 23 章<span class="dot">·</span>约 783 字</p>
+      </header>
+      
+      <div class="article-body">
+<h2 id="s1">啊！</h2>
+<p>我在把我的主要的开发环境从Borland C++转向微软的Visual C++后最痛恨的一件事就是VC++处理资源腳本的方式。</p>
+<p>在BC++中我可以自由地控制.rc文件的佈局和內容，而且在使用资源编辑器时，只有我在编辑器中作过修改的地方才在资源文件中被修改。令我十分沮丧的是，VC++的资源编辑器会完全地把你的.rc文件进行改写，并可能毀掉或是忽略掉你自己作的任何修改。</p>
+<p>刚开始我是非常的郁闷，但是我基本上学会处理这种情況了，过了一些时间后就至少沒有那么差劲了，因为我一般不是完全手工写我的资源文件，只是在不能编辑器完成的时候作一点小小的修改。</p>
+<h2 id="s2">兼容性</h2>
+<p>我试图把这个教程中的所有的样例做得能不做修改地在VC++和BC++中都能正确地编译。 
+在原来的版本的教程中，我用Borland的命名规则来命名资头文件，即project_name.rh.但是在VC++中这个头文件默认总是叫作resource.h，所以为了简便我在这个教程中作了一些调整修改，反正对BC++沒有什么影响的。</p>
+<p>对于那些好奇的人，他们可以修改资源的名字，在VC++中可以手动修改.rc文件并在两个位置修换名字，一个是#include的地方，另外一个包含于一个TEXTINCLUDE资源之中。</p>
+<p>另外一个问题就是VC++默认地需要在.rc文件中包含afxres.h，而BC++自动地定义了所有必要的预处理宏所以不需要这个包含。还有一件事就是afxres.h只存在于那些装了MFC的机器上，而不是所有的情況如此，就算是你只创建一个只需要总是存在的winres.h的API应用时也是这样。</p>
+<p>因为我用VC++并用它的资源编辑器，所以我的解決方案是：稍微地改了下每个自动生成的.rc文件以包含下面这些东西：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#ifndef __BORLANDC__
+#include "winres.h"
+#endif</code></pre></div>
+<p>改之前默认的通常是这样的：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#include "afxres.h"</code></pre></div>
+<p>对于使用VC++的那些读者，你们可以在IDE中的”View&gt;Resource 
+Includes”菜单下面找到改变这里的文本的选项。一般的实际工作中是不需要这样做的，我这里只是想让这些样例同时能在BC++和VC++编译。</p>
+<p>对于使用BC++的读者，我对在.rc文件中加上这些额外由VC++编辑器生成的东西说声对不起，但是它们不会影响任何事情的。</p>
+<h2 id="s3">在BC++下编译资源</h2>
+<p>我试了好久也沒有发现一个在BC++中简单的编译一个包含资源文件的程序，最后只有转向一种非优化的方式，你可以在教程包含的makefile中找到这种分配。 
+你也可以参閱免费的Borland C++命令行工具。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="apivsmfc_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">API vs. MFC</span></a><span class="pager-link is-empty"></span></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

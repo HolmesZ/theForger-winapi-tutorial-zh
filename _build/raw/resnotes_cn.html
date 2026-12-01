@@ -1,0 +1,164 @@
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Win32 Tutorial - Resource file notes</title>
+<style>
+<!--
+		H3 { margin-bottom: 0.21cm }
+		H3.cjk { font-family: "宋体" }
+-->
+</style>
+</head><body>
+
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head><body>
+<table class="PRIMARY" id="Table1" cellpadding="0" cellspacing="0" height="100%" width="100%">
+<tbody><tr height="85">
+    <td class="PRIMARYHEADER" align="left" valign="top">
+		<h1><font face="宋体">theForger's Win32 API教程第二版(简体中文)</font></h1>
+    </td>
+</tr>
+<tr>
+    <td>
+        <table class="SECONDARY" id="Table2" cellpadding="3" cellspacing="0" height="100%" width="100%">
+        <tbody><tr>
+            <td class="SECONDARYLEFT" align="left" valign="top" width="200">
+				<p><a href="http://winprog.org/tutorial/">
+				<font size="2" face="宋体">主页</font></a></p>
+				<font size="2" face="宋体">基础 </font>
+					<ol>
+					<li>
+					<font size="2" face="宋体"><a href="start_cn.html">开始学习</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="simple_window_cn.html">一个简单的窗口</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="handle_msg_cn.html">处理消息</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="message_loop_cn.html">理解消息循环</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resources_cn.html">使用资源</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="menus_cn.html">菜单和图标</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dialogs_cn.html">对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="modeless_dialogs_cn.html">非模态对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="controls_cn.html">标准控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dlgfaq_cn.html">对话框常见问题</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">创建一个简单应用</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="app_one_cn.html">在运行时创建控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_two_cn.html">文件与常用对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_three_cn.html">工具栏与状态栏</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_four_cn.html">多文档界面</a> </font>
+					</li></ol> 
+				<font size="2" face="宋体">图形设备接口</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="bitmaps_cn.html">位图，设备上下文</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="transparency_cn.html">透明位图</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="animation_cn.html">定时器与动画</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="fonts_cn.html">文本，字体与顏色</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">工具与文档</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="references_cn.html">参考</a> </font>
+					</li><li><font face="宋体">
+					<a href="msvc_cn.html">
+					<font size="2">免费的Visual C++</font><font size="2" color="#FF0000">（最新更新）</font></a></font></li></ol>
+				<font size="2" face="宋体">附表 </font>
+					<ol type="A">
+					<li>
+					<font size="2" face="宋体"><a href="errors_cn.html">常见错误的解決方法</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="apivsmfc_cn.html">API vs. MFC</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resnotes_cn.html">关于资源文件的说明</a> </font>
+					</li></ol>
+            </td>
+            <td class="SECONDARYMAIN" rowspan="2" align="left" valign="top">
+
+
+<h1 STYLE="font-style: normal; page-break-before: always"><font face="宋体">
+关于资源文件的几点说明</font></h1>
+
+
+
+<h3 CLASS="cjk">啊!</h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　我在把我的主要的开发环境从Borland C++转向微软的Visual C++后最痛恨的一件事就是VC++处理资源腳本的方式.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　在BC++中我可以自由地控制.rc文件的佈局和內容，而且在使用资源编辑器时，只有我在编辑器中作过修改的地方才在资源文件中被修改.令我十分沮丧的是，VC++的资源编辑器会完全地把你的.rc文件进行改写，并可能毀掉或是忽略掉你自己作的任何修改.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　刚开始我是非常的郁闷，但是我基本上学会处理这种情況了，过了一些时间后就至少沒有那么差劲了，因为我一般不是完全手工写我的资源文件，只是在不能编辑器完成的时候作一点小小的修改.</font></p>
+<h3 CLASS="cjk">兼容性</h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　我试图把这个教程中的所有的样例做得能不做修改地在VC++和BC++中都能正确地编译. 
+在原来的版本的教程中，我用Borland的命名规则来命名资头文件，即project_name.rh.但是在VC++中这个头文件默认总是叫作resource.h，所以为了简便我在这个教程中作了一些调整修改，反正对BC++沒有什么影响的.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　对于那些好奇的人，他们可以修改资源的名字，在VC++中可以手动修改.rc文件并在两个位置修换名字，一个是#include的地方，另外一个包含于一个TEXTINCLUDE资源之中.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　另外一个问题就是VC++默认地需要在.rc文件中包含afxres.h，而BC++自动地定义了所有必要的预处理宏所以不需要这个包含.还有一件事就是afxres.h只存在于那些装了MFC的机器上，而不是所有的情況如此，就算是你只创建一个只需要总是存在的winres.h的API应用时也是这样.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　因为我用VC++并用它的资源编辑器，所以我的解決方案是:稍微地改了下每个自动生成的.rc文件以包含下面这些东西:</font></p>
+<pre class="SNIP"><font face="宋体">#ifndef __BORLANDC__
+#include "winres.h"
+#endif
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font face="宋体" size="3">
+　　改之前默认的通常是这样的:</font></p>
+
+<pre class="SNIP"><font face="宋体">#include "afxres.h"
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　对于使用VC++的那些读者，你们可以在IDE中的”View&gt;Resource 
+Includes”菜单下面找到改变这里的文本的选项.一般的实际工作中是不需要这样做的，我这里只是想让这些样例同时能在BC++和VC++编译.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　对于使用BC++的读者，我对在.rc文件中加上这些额外由VC++编辑器生成的东西说声对不起，但是它们不会影响任何事情的.</font></p>
+<h3 LANG="zh-CN" CLASS="cjk"><font FACE="宋体">在BC++下编译资源</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体">　　<font size="3">我试了好久也沒有发现一个在BC++中简单的编译一个包含资源文件的程序，最后只有转向一种非优化的方式，你可以在教程包含的makefile中找到这种分配. 
+你也可以参閱<a href="#free_borland_command_line">免费的Borland C++命令行工具</a>.</font></font></p>
+
+<p>
+</p>
+
+            </TD>
+        </TR>
+        </TABLE>
+    </TD>
+</TR>
+<TR>
+    <TD CLASS="PRIMARYFOOTER" HEIGHT="20">Copyright &copy; 1998-2008, Brook Miles 
+    (<A HREF="mailto:forger(nospam)winprog.org">forgey</A>).  All rights reserved.</TD>
+</TR>
+</TABLE>
+
+<script type="text/javascript">
+<!--
+   var re = /\(nospam\)/ig;
+   var str;
+
+   for(i = 0;i < document.links.length;i++)
+   {
+      var link = document.links[i];
+	  var str = link.href;
+      link.href = str.replace(re, "@");
+
+	  str = link.innerHTML;
+      link.innerHTML = str.replace(re, "@");
+   }
+-->
+</script>
+
+
+</body></html>

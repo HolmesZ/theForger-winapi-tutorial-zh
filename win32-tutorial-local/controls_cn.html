@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>标准控件：按钮，编辑框，列表框 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：标准控件：按钮，编辑框，列表框">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item is-active" href="controls_cn.html" aria-current="page"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>基础</span></p>
+        <h1>标准控件：按钮，编辑框，列表框</h1>
+        <p class="article-meta">第 9 章 · 共 23 章<span class="dot">·</span>约 2.6 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<figure class="figure"><img src="assets/img/ctl_one.gif" alt="示意图" loading="lazy"></figure>
+<p>范例：　ctl_one</p>
+<p>我注意到我已经在前面的例子中用过按钮了，所以你们对其或多或少地应该有些了解了，但是我想到我要在此例子中使用它们，我还是在标题中写了它，以求完整。</p>
+<h2 id="s1">控件</h2>
+<p>对于控件要记住的一件事就是它们就是窗口。如同任何其它的窗口，他们有窗口过程，窗口类，等等……由系统注冊。任何你可以对一个窗口做的事情你都可以对一个控件做。</p>
+<h2 id="s2">消息</h2>
+<p>回忆一下我们先前讲的消息循环，窗口用消息通信，你发送它们来让一个控件做点什么，当控件发生一个事件的时候它也向你发送一个通知消息。对于
+标准控件这个通知是一个WM_COMMAND消息，就如我们在按钮和菜单中已经见到过的一样……对于后面要讲的常见控件，它将会是WM_NOTIFY。</p>
+<p>对于不同的控件你发送相当不同的消息，每个控件都有自己的消息集合。有时一个消息可用于多个控件，但一般它们只会在一个它们专门面向的控件上工作。对于列表框(listbox) 
+和组合框(combobox)的消息(LB_*和CB_*)这一点尤其令人伤脑筋，它们几乎完成相同的功能，但是卻不能互換，我自己也经常被搞混，次数多得我不好意思承认了：)</p>
+<p>另外一方面，像WM_SETTEXT的通用消息则为大多数控件所支持。毕竟一个控件就是一个窗口而已。</p>
+<p>你可以用SendMessage()这个API来发送消息，用getDlgItem()来获取控件的句柄，或者你可以用SendDlgItemMessage()来一步完成上面的两步操作，两种方式的结果是等效的。</p>
+<h2 id="s3">编辑框</h2>
+<p>编辑框是Windows系统中最常用的一个控件，用来让用戶来对文本进行输入，修改，复制，等等操作。 
+Windows中的记事本就差不多是一个平凡的窗口再在里面嵌上一个大大的编辑框。</p>
+<p>这就是此例中用来和编辑框接口的代码：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SetDlgItemText(hwnd, IDC_TEXT, "This is a string");</code></pre></div>
+<p>这就是用来攺变控件中的文字所需的全部代码（可用于几乎所有有相关的文本值的控件，靜态控件，按钮等等）。</p>
+<p>从控件获取文本也是一样的简单，虽然多了一点点的设置要做……</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    int len = GetWindowTextLength(GetDlgItem(hwnd, IDC_TEXT));
+    if(len &gt; 0)
+    {
+        int i;
+        char* buf;
+
+        buf = (char*)GlobalAlloc(GPTR, len + 1);
+        GetDlgItemText(hwnd, IDC_TEXT, buf, len + 1);
+
+        //... do stuff with text ...
+
+        GlobalFree((HANDLE)buf);
+    }</code></pre></div>
+<p>首先我们要为要存进来的字符串配置一点內存，它不会就返回一个指向內存中已有的字符串的指针。为了做这一点，首先我们要弄清楚为要配置多少內存。沒有GetDlgItemTextLength()这个API，但是有一个GetWindowTextLength()，所以我们要自己使用GetDlgItem()获取控件的句柄。</p>
+<p>现在我们获取了长度，就可以配置內存了。 
+这里我添加了一个小小的检查来看是否有文本要处理，因为你很可能并不想处理一个空的字符串……有时候你要这样做，那也是你自己的事。假设你有些东西要处理，我们调用GlobalAlloc()来配置一些內存。 
+我在这里用的GlobalAlloc()等价于calloc()，如果你对DOS/UNIX下的编程的话很熟悉的话。它分配一点內存，将其初始化为０并返回这段內存的指针。对于第一个参数，你可以传不同的值让它为不同的目的来做不同的操作，但在此教程中我只会用这一种方式。</p>
+<p>请注意我在两个位置对长度加了１，这是干什么？因为GetWindowTextLength()返回控件的字符个数中不包括末尾那个终止符。这就意味著如果我们不加１就配置內存来存储这个字符串的话，字符串可以放下，但是终止符就会溢出內存块，可能会破坏別的数据，导致访问冲突，或是別的什么坏的结果。在处理windows系统中的字符串长度时候你要格外小心，一些API和函数要求字符串长度包括终止符但另外一些要求不要，随时準备查文档。</p>
+<p>如果我在这里沒有讲到终止符的话，请参考一本C语言的课本或是基础教材，它们会讲这个。</p>
+<p>最后我们用GetDlgItemText()来将控件的內容获取至我们刚刚配置好的缓冲区。这个调用则要求缓冲区的长度包括终止符。它的返回值是复制的字符个数，我们这里将其忽略了，但这个数字又不包括终止符……搞笑吧？：）</p>
+<p>我们全部处理完了文本后（马上就要到了），我们要我们刚刚配置的內存释放掉以免它们泄漏了，又落到CPU上就会把计算机搞短路。我们调用GlobalFree()，传进我们的指针就可以完成这个任务了。</p>
+<p>你可能会见到过或想像有另外一套API，叫作LocalAlloc()，LocalFree()，等等……它们是１６位windows系统的历史API.在Win32平台中，Local*和Global*两种內存相关函数完全是一样的。</p>
+<h2 id="s4">编辑框处理数字</h2>
+<p>可以输入文本了，但是如何让用戶来输入数字？这是一个很常见的任务，幸好有一个API来简化这项工作，它为你做所有的內存配置，并把字符串转为整型数。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    BOOL bSuccess;
+    int nTimes = GetDlgItemInt(hwnd, IDC_NUMBER, &amp;bSuccess, FALSE);</code></pre></div>
+<p>GetDlgItemInt()和GetDlgItemText()很相似，除了后者是把一个字符串拷贝到一个缓冲区中去，而前者是把一个字符串在內部转为整型数并把值返回给你。第三个参数是可选的，是一个指向ＢＯＯＬ型的指针。因为这个函数在失败的时候返回０，所以沒有办法来区分究竟是调用失败了还是用戶输入了一个０。如果你不介意用０表示一个调用失败，那尽管忽略这个参数吧。</p>
+<p>另外一个有用的参数是编辑框控件的ES_NUMBER风格，这个风格可以限制只允许用戶输入０到９的数字。当你只需要正数输入的时候这个功能尤其方便，其它的情況下不怎么样，因为它不让你输入任何其它的字符，包括－（负号）。（小数点），（分隔符）。</p>
+<h2 id="s5">列表框</h2>
+<p>另外一个经常用的控件是列表框。这是我在这里準备讲的最后一个标准控件，因为实话说，它们不是是很有趣，如果你还沒有感到枯燥的话，我已经有点了：）</p>
+<h2 id="s6">加一个列表项</h2>
+<p>你想对一个列表框做的第一件事就是给它加一个项。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    int index = SendDlgItemMessage(hwnd, IDC_LIST, LB_ADDSTRING, 0, (LPARAM)"Hi there!");</code></pre></div>
+<p>你可以看到，这是一件很简单的任务。如果列表框指定了LBS_SORT风格，新项将以字母顺序加进去，否则它将被加到列表的尾部。</p>
+<p>这条消息总是返回新添加的列表项的序号，我们可以用这个序号来对列表项进行別的一些操作，比如向其绑定一些数据。一般会是一个指向一个句含更多消息的结构体的指针，或一个你用来标识这个列表项的标识，由你定了。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SendDlgItemMessage(hwnd, IDC_LIST, LB_SETITEMDATA, (WPARAM)index, (LPARAM)nTimes);</code></pre></div>
+<h2 id="s7">通知</h2>
+<p>列表框的整个意义在于让用戶从一个列表选择东西。现在我们不是很关心他们具体什么时候来做选择，比如对于我们的删除按钮，我们不需要知道什么时候选择攺变了，我们只需要在用戶激活这个按钮的时候检查就是了。</p>
+<p>然而，有些时候你想马上响应，比如根据所选不同的列表项来作不同的显示或更新某些消息。 
+为此我们要响应列表框给我们发的通知消息。 本例中我们要注意LBN_SELCHANGE，这个通知消息告诉我们用戶更改了所选的列表项目。LBN_SELCHANGE由WM_COMMAND发出，不过按钮或菜单的WM_COMMAND消息处理(一般就是响应点击)所不同的是，列表框发出WM_COMMAND消息的原因很多，所以我们要做进一步的检查找出更多的消息。
+通知代码在wParam的 HIWORD部分传递，wParam的另外一半则告诉我们控件的ID。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_COMMAND:
+        switch(LOWORD(wParam))
+        {
+            case IDC_LIST:
+                // It's our listbox, check the notification code
+                switch(HIWORD(wParam))
+                {
+                    case LBN_SELCHANGE:
+                        // Selection changed, do stuff here.
+                    break;
+                }
+            break;
+            // ... other controls
+        }
+    break;</code></pre></div>
+<h2 id="s8">从列表框中获取数据</h2>
+<p>一旦我们知道选择己被攺变了，或者应用戶要求，我们就需要从列表框中获取选择的结果并做点有用的处理。</p>
+<p>本例中我们使用了一个多选的列表框，所以获取所选的项的清单就要点小技巧。如果用一个单选框，那你就简单地发送一个LB_GETCURSE消息就可以获得所选项的序号。</p>
+<p>首先我们要获得所选项的数目，据此我们才能为我们要保存的序号来配置內存。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HWND hList = GetDlgItem(hwnd, IDC_LIST);
+    int count = SendMessage(hList, LB_GETSELCOUNT, 0, 0);</code></pre></div>
+<p>然后根据所选的列表项数目来配置內存，并发送LB_GETSELITEMS去填充数组。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    int *buf = GlobalAlloc(GPTR, sizeof(int) * count);
+    SendMessage(hList, LB_GETSELITEMS, (WPARAM)count, (LPARAM)buf);
+
+    // ... Do stuff with indexes
+
+    GlobalFree(buf);</code></pre></div>
+<p>本例中，buf[0]是第一个序号，一直到buf[count-1]存放后面的。</p>
+<p>你可能还想从这些所选中的列表项中，获取跟它们相绑定的数据，并作一些处理。这跟当初设置它们一样简单，发送另外一个消息就是了。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    int data = SendMessage(hList, LB_GETITEMDATA, (WPARAM)index, 0);</code></pre></div>
+<p>如果数据为某种类型的数值(任何32位的)你就可以简单地強制将其转为相应的类型。比如你可以用HBITMAP来代替int存放返回值……</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    HBITMAP hData = (HBITMAP)SendMessage(hList, LB_GETITEMDATA, (WPARAM)index, 0);</code></pre></div>
+<h2 id="s9">靜态控件</h2>
+<p>跟按钮一样，靜态控件也很简单，但为了完整起见，我还是把它们写在了这里。靜态控件一般就是很安靜，意思是它们一般不攺变或做什么特別的事，主要就是用来向用戶显示文本。但是你可以向其指定一个独特的标识使它稍微有用些（VC++给它们指定默认的标识IDC_STATIC，其实就是-1，表示”沒有标识”），这样就可以在运行的时候设置文字来向用戶动态地显示数据。</p>
+<p>在范例代码中，我用一个靜态控件来显示选择的列表项的数据，假定你一次只选一个列表项：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SetDlgItemInt(hwnd, IDC_SHOWCOUNT, data, FALSE);</code></pre></div>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="modeless_dialogs_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">非模态对话框</span></a><a class="pager-link pager-next" href="dlgfaq_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">对话框常见问题</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

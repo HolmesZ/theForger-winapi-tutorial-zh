@@ -1,0 +1,182 @@
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Win32 Tutorial - Why you should learn the API before MFC</title>
+<style>
+<!--
+		H3 { margin-bottom: 0.21cm }
+		H3.cjk { font-family: "宋体" }
+-->
+</style>
+</head><body>
+
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head><body>
+<table class="PRIMARY" id="Table1" cellpadding="0" cellspacing="0" height="100%" width="100%">
+<tbody><tr height="85">
+    <td class="PRIMARYHEADER" align="left" valign="top">
+		<h1><font face="宋体">theForger's Win32 API教程第二版(简体中文)</font></h1>
+    </td>
+</tr>
+<tr>
+    <td>
+        <table class="SECONDARY" id="Table2" cellpadding="3" cellspacing="0" height="100%" width="100%">
+        <tbody><tr>
+            <td class="SECONDARYLEFT" align="left" valign="top" width="200">
+				<p><a href="http://winprog.org/tutorial/">
+				<font size="2" face="宋体">主页</font></a></p>
+				<font size="2" face="宋体">基础 </font>
+					<ol>
+					<li>
+					<font size="2" face="宋体"><a href="start_cn.html">开始学习</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="simple_window_cn.html">一个简单的窗口</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="handle_msg_cn.html">处理消息</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="message_loop_cn.html">理解消息循环</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resources_cn.html">使用资源</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="menus_cn.html">菜单和图标</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dialogs_cn.html">对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="modeless_dialogs_cn.html">非模态对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="controls_cn.html">标准控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dlgfaq_cn.html">对话框常见问题</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">创建一个简单应用</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="app_one_cn.html">在运行时创建控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_two_cn.html">文件与常用对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_three_cn.html">工具栏与状态栏</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_four_cn.html">多文档界面</a> </font>
+					</li></ol> 
+				<font size="2" face="宋体">图形设备接口</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="bitmaps_cn.html">位图，设备上下文</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="transparency_cn.html">透明位图</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="animation_cn.html">定时器与动画</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="fonts_cn.html">文本，字体与顏色</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">工具与文档</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="references_cn.html">参考</a> </font>
+					</li><li><font face="宋体">
+					<a href="msvc_cn.html">
+					<font size="2">免费的Visual C++</font><font size="2" color="#FF0000">（最新更新）</font></a></font></li></ol>
+				<font size="2" face="宋体">附表 </font>
+					<ol type="A">
+					<li>
+					<font size="2" face="宋体"><a href="errors_cn.html">常见错误的解決方法</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="apivsmfc_cn.html">API vs. MFC</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resnotes_cn.html">关于资源文件的说明</a> </font>
+					</li></ol>
+            </td>
+            <td class="SECONDARYMAIN" rowspan="2" align="left" valign="top">
+
+
+<h1 STYLE="font-style: normal; page-break-before: always"><font face="宋体">
+为什么你应该在学习MFC之前学习API编程</font></h1>
+
+
+
+<h3 CLASS="cjk">爭论</h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　很多人到IRC上问”哪个好些，MFC或API？”然后有很多人说”MFC不行”或”API差劲”，有的是因为他们在童年的心理创伤，有的是因为別人这样说．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">　　标準的爭议话题有：</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·API太难</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·MFC太令人困惑</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·API写起来太多代码</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·MFC太臃肿</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·API编程沒有助手</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·MFC设计糟糕</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·API不是面向对象的</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·MFC踢了我的狗</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">·API抢了我女友</font></p>
+<p LANG="zh-CN" STYLE="margin-left: 1.25cm; margin-bottom: 0cm">
+<font FACE="宋体" size="3">还有很多．．．</font></p>
+<h3 CLASS="cjk">我的答案</h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　我的观点（虽然不是独创的）就是，你应该用合适的工具来完成合适的工作．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　首先先来对API和MFC给一个清晰的说明. API是Application Programming 
+Interface的缩写，但是在Windows编程的前提下，就是特指的Windows 
+API，是应用程序与windows系统打交道的最底层接口．驱动当然有更低的层数，和一套不同的调用接口，但对于絕大多数windows开发这不是一个要考虑的问题．MFC是一套类库(Class 
+Library)，是一堆已写好的C++类，用来減少用API编程需要写的代码量．它也向应用程序引入了一种(有爭议地)面向对象的框架，你可以利用这个框架也可以忽略它，一般是初学者使用了它，因为这个框架并m不是针对写一个MP3播放器，IRC客戶端，或是遊戏的．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　任何一个程序，不管它是用MFC，Delphi，Visual 
+Basic，Perl或是其它的你能想到的什么语言或是Framework所写的，都是建构在API之上的.很多情況下，这种关系是隐藏的，所以你不用跟API直接打交道，运行时和支持的库为你做了这些工作.有些人问道，” 
+MFC可以做什么什么，API可以不?”答案是MFC只能做API能做到的，因为前者建于后者之上.但是自己用API来写就比用已经写好的MFC类需要多得多的代码.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　那么什么算合适的Framework? 
+对于初学者来讲，那些刚刚学编程的人，我坚信你应该先用API直到你对Windows应用工作的工作原理比较熟悉，理解消息循环，GDI，控件甚至还有多線程和socket背后的基本机制. 
+这样你就可以理解所有windows应用程序的基本模块，就可以把这些常识用于MFC，Visual 
+Basic，或你在后面的工作中选择使用的任何Framework.这也是很重要的一点，因为这些其它的Framework并不是支持所有API的功能，因为它们已经支持了很多了，不能夠也不必要支持所有的神秘的细节，有些是大多数人并不会使用的. 
+这样你就可以在最终要用的时候自己加上去，你不能依赖Framework来为你完成　　这些工作，如果你不理解API 这些工作就很让你头痛.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　但是，MFC不是更简单些码?一般看来，在它为你做的那些通用的工作上它是比较简单，也減少了你需要实际写的代码量.但是在你不理解你要写的代码时，或是不明白那些代码如何为你工作的时候，更少的代码并不意味著更简单. 
+一般情況下，初学者用向导生成他们的应用但是不理解生成的大多数代码，就要花一堆的时间来试图弄清楚要在哪里加点代码或是改点什么来完成一个特定的任务.如果你用API或是MFC自己写你的程序，你就会明白所有的这些代码，因为就你把它们放在那里的，你就只会用你清楚的功能.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　另外一个重要的因素就是大多数刚刚学Win32 
+API的人还沒有一个很扎实的C++基础.同时来试图理解windows编程和学习C++很可能是一个很让你苦恼的任务.虽然不是可能，但是比起你已经熟悉了C++或是API后来说是要花长得多的时间才有可能有所收获.</font></p>
+<h3 LANG="zh-CN" CLASS="cjk"><font FACE="宋体">所以说起来...</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　结论就是你要先学习API编程直至你很熟悉它了，再开始来试MFC.如果它看起来的确有意义，也可以节省你的时间，那就使用它.</font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　<b>然而，有很重要的一点</b></span><b>...</b><span LANG="zh-CN">如果不懂</span>API<span LANG="zh-CN">又在用</span>MFC<span LANG="zh-CN">，还想问点什么问题的话，得到了用</span>API<span LANG="zh-CN">陈述的答案</span>(<span LANG="zh-CN">比如”用</span>WM_CTLCOLORSTATIC<span LANG="zh-CN">消息提供的</span>HDC”)<span LANG="zh-CN">，那你就傻眼了，因为你不知道怎么把</span>API<span LANG="zh-CN">话题翻成</span>MFC<span LANG="zh-CN">，然而自己又陷入了困境，別人也烦你，说你为什么不在用</span>MFC<span LANG="zh-CN">之前学点需要的知识</span>.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　我个人更喜欢用API编程，因为更适合我，但是如果要我写个数据库的前端或是一个有很多ActiveX控件的程序，我就要严肃地思考一下MFC了，因为它可以帮我节省很多代码，否则我就要自己重新发明一遍了.</font></p>
+
+<p>
+</p>
+
+            </TD>
+        </TR>
+        </TABLE>
+    </TD>
+</TR>
+<TR>
+    <TD CLASS="PRIMARYFOOTER" HEIGHT="20">Copyright &copy; 1998-2008, Brook Miles 
+    (<A HREF="mailto:forger(nospam)winprog.org">forgey</A>).  All rights reserved.</TD>
+</TR>
+</TABLE>
+
+<script type="text/javascript">
+<!--
+   var re = /\(nospam\)/ig;
+   var str;
+
+   for(i = 0;i < document.links.length;i++)
+   {
+      var link = document.links[i];
+	  var str = link.href;
+      link.href = str.replace(re, "@");
+
+	  str = link.innerHTML;
+      link.innerHTML = str.replace(re, "@");
+   }
+-->
+</script>
+
+
+</body></html>

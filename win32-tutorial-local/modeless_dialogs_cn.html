@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无模态对话框 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：无模态对话框">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item is-active" href="modeless_dialogs_cn.html" aria-current="page"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>基础</span></p>
+        <h1>无模态对话框</h1>
+        <p class="article-meta">第 8 章 · 共 23 章<span class="dot">·</span>约 1.0 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<figure class="figure"><img src="assets/img/dlg_two.gif" alt="示意图" loading="lazy"></figure>
+<p>范例：dlg_two</p>
+<p>现在我们来看看CreateDialog()，它是DialogBox()的姐妹函数。区別在于DialogBox()拥有自己的消息循环并且直到对话框关闭才返回，CreateDialog()则更加像CreateWindowEx()创建的一个窗口，立即返回并向你的消息循环发送消息，就像是你的主窗口发的消息样。这就是所谓的无模态，而DialogBox()创建的是模态对话框。</p>
+<p>你可以像上个例子样来创建对话框，你也需要设工具窗口的扩展风格来给你的标题栏一个典型的小些的工具栏。我创建的资源如下：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">IDD_TOOLBAR DIALOGEX 0, 0, 98, 52
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION
+EXSTYLE WS_EX_TOOLWINDOW
+CAPTION "My Dialog Toolbar"
+FONT 8, "MS Sans Serif"
+BEGIN
+    PUSHBUTTON      "&amp;Press This Button",IDC_PRESS,7,7,84,14
+    PUSHBUTTON      "&amp;Or This One",IDC_OTHER,7,31,84,14
+END</code></pre></div>
+<p>你可以看到资源编辑器把DIALOG換成了DIALOGEX表明我们要为我们的对话框设置扩展风格。</p>
+<p>接下来我们想在我们的程序运行的时候创建对话框，我们想要我们的对话框可视，所以我们在WM_CREATE的消息处理中创建它。我们也需要声明一个全局变量来保持从CreateDialog()返回的窗口句柄以便在后面使用它。DialogBox()不向我们返回句柄因为DialogBox()在窗口销毀的时候才返回。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HWND g_hToolbar = NULL;
+    case WM_CREATE:
+        g_hToolbar = CreateDialog(GetModuleHandle(NULL), MAKEINTRESOURCE(IDD_TOOLBAR),
+            hwnd, ToolDlgProc);
+        if(g_hToolbar != NULL)
+        {
+            ShowWindow(g_hToolbar, SW_SHOW);
+        }
+        else
+        {
+            MessageBox(hwnd, "CreateDialog returned NULL", "Warning!",  
+                MB_OK | MB_ICONINFORMATION);
+        }
+    break;</code></pre></div>
+<p>我们要检查返回值，这什么时候总是一个好的习惯，如果是正确的（不为NULL）我们就用ShowWindow()来显示这个窗口，要是用DiaglogBox()，这一步就是不必要的，因为系统为我们调用了ShowWindow()。</p>
+<p>现在我需要为我们的工具栏写一个对话过程。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">BOOL CALLBACK ToolDlgProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
+{
+    switch(Message)
+    {
+        case WM_COMMAND:
+            switch(LOWORD(wParam))
+            {
+                case IDC_PRESS:
+                    MessageBox(hwnd, "Hi!", "This is a message", 
+                        MB_OK | MB_ICONEXCLAMATION);
+                break;
+                case IDC_OTHER:
+                    MessageBox(hwnd, "Bye!", "This is also a message", 
+                        MB_OK | MB_ICONEXCLAMATION);
+                break;
+            }
+        break;
+        default:
+            return FALSE;
+    }
+    return TRUE;
+}</code></pre></div>
+<p>大多数适用于DialogBox()的消息处理规则也适用于CreateDialog()，不调用DefWindowProc()，对不处理的消息返回FALSE，处理的返回TRUE。</p>
+<p>有个攺变就是我们不为无模态窗口调用EndDialog()，我们可以像对常规的窗口一样调用DestroyWindow()。我们的例子中主窗口销毀的时候对话框才销毀。在主窗口的WndProc()中这样写……</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_DESTROY:
+        DestroyWindow(g_hToolbar);
+        PostQuitMessage(0);
+    break;</code></pre></div>
+<p>还有一点，我们希望在任何我们希望的时候显示或隠藏我们的工具栏，所以我在菜单上加上了两个命令来做这件事情，并这样处理：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_COMMAND:
+        switch(LOWORD(wParam))
+        {   
+            case ID_DIALOG_SHOW:
+                ShowWindow(g_hToolbar, SW_SHOW);
+            break;
+            case ID_DIALOG_HIDE:
+                ShowWindow(g_hToolbar, SW_HIDE);
+            break;
+            //... other command handlers
+        }
+    break;</code></pre></div>
+<p>你现在应该可以用资源编辑器或手工的方法来创建你自己的菜单，如果还有问题（一般是这样）可以参看一个本教程提供的例子dlg_two。</p>
+<p>现在你运行你的程序的时候，你就应该可以同时访问你的对话框和主窗口。</p>
+<p>如果你在此时运行你的程序并试图在两个按钮间切換的话，就会注意到不行，按Alt+P和Alt+O来激活按钮都不行。为什么？ 
+因为DialogBox()有自己的消息循环并默认地处理这些事件，CreateDialog()卻沒有。但是我们可以通过在我们的消息循环中调用可以为我们做默认处理的IsDialogMessage()来自己处理它们。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    while(GetMessage(&amp;Msg, NULL, 0, 0))
+    {
+        if(!IsDialogMessage(g_hToolbar, &amp;Msg))
+        {
+            TranslateMessage(&amp;Msg);
+            DispatchMessage(&amp;Msg);
+        }
+    }</code></pre></div>
+<p>这里我们首先将消息传给IsDialogMessage()，如果消息是为我们的工具栏的（由我们传进的窗口的句柄来指示），系统就作默认的处理并返回TRUE。这种情況下消息已经被处理了所以我们不需要再调用TranslateMessage()或DispatchMessage()了。如果消息是为另外一个窗口的我们就照常处理。</p>
+<p>值得提出来的是IsDialogMessage()也可以用于不是对话框的窗口来给它们一些像对话框的功能。记住，对话框就是一个窗口，并且大多数（如果不是全部的话）对话框的API可以工作于任何窗口。</p>
+<p>关于无模态的对话框讲得夠多了！一个问题就是如果你有多个工具栏……怎么办？一种解決方案就是定义一个列表（或是一个数组，一个标準模板库的std::list，或类似的东西）并在你的消息循环里循环把每个句柄传给IsDialogMessage() 
+直至找到那个正确的，如果沒有找到，就作常规的处理。这是一个泛型编程问题，不是一个Win32问题，就留为读者的练习吧。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="dialogs_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">对话框</span></a><a class="pager-link pager-next" href="controls_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">标准控件</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

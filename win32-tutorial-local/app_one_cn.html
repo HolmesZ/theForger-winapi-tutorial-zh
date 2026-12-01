@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>应用 第一部分：运行时创建控件 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：应用 第一部分：运行时创建控件">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item is-active" href="app_one_cn.html" aria-current="page"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>创建一个简单应用</span></p>
+        <h1>应用 第一部分：运行时创建控件</h1>
+        <p class="article-meta">第 11 章 · 共 23 章<span class="dot">·</span>约 1.1 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<p><img class="inline-img float-right" src="assets/img/app_one.gif" alt="界面示意图">
+范例：app_one</p>
+<p>我想对于一个在运行时候创建控件的范例来讲，虽然有用，但除非真的做点什么有用的事，否则还是沒什么用，所以这里我以一个文本编辑器开始并把它其做成能支持打开，编辑并保存文本文件的有用程序。</p>
+<p>第一步，这页所说的就是简单地创建窗口和作为整个程序的核心的一个编辑框控件。</p>
+<p>从那个简单窗口的程序框架开始，我们加上用#define定义我们的控件标识和在我们的窗口过程中加上下面的两个消息处理的代码：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define IDC_MAIN_EDIT	101
+    case WM_CREATE:
+    {
+        HFONT hfDefault;
+        HWND hEdit;
+
+        hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, "EDIT", "", 
+            WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL, 
+            0, 0, 100, 100, hwnd, (HMENU)IDC_MAIN_EDIT, GetModuleHandle(NULL), NULL);
+        if(hEdit == NULL)
+            MessageBox(hwnd, "Could not create edit box.", "Error", MB_OK | MB_ICONERROR);
+
+        hfDefault = GetStockObject(DEFAULT_GUI_FONT);
+        SendMessage(hEdit, WM_SETFONT, (WPARAM)hfDefault, MAKELPARAM(FALSE, 0));
+    }
+    break;
+    case WM_SIZE:
+    {
+        HWND hEdit;
+        RECT rcClient;
+
+        GetClientRect(hwnd, &amp;rcClient);
+
+        hEdit = GetDlgItem(hwnd, IDC_MAIN_EDIT);
+        SetWindowPos(hEdit, NULL, 0, 0, rcClient.right, rcClient.bottom, SWP_NOZORDER);
+    }
+    break;</code></pre></div>
+<h2 id="s1">创建控件</h2>
+<p>正如创建所有其它的窗口一样，创建控件使用CreateWindowEx()这个API.我们将我们想要的已注冊的类传进去，这里是编辑框控件类， 
+这样我们就得到一个标準的编辑框控件窗口。 
+当用对话框来创建我们的控件时，我们一般要写下要创建的控件的清单，以便在你调用DialogBox()或CreateDialog()的时候系统可以在对话框的资源中读入控件的列表并调用CreateWindowEx()来按照在资源中定义的位置和式样来创建每个。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, "EDIT", "", 
+        WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_AUTOVSCROLL | ES_AUTOHSCROLL, 
+        0, 0, 100, 100, hwnd, (HMENU)IDC_MAIN_EDIT, GetModuleHandle(NULL), NULL);
+    if(hEdit == NULL)
+        MessageBox(hwnd, "Could not create edit box.", "Error", MB_OK | MB_ICONERROR);</code></pre></div>
+<p>你可以看到这个CreateWindowEx()的调用指定了很多的式样，而且在实际的编程有更多也很常见，尤其是有大堆选项的常用控件。 
+开始的四个WS_式样应该相当清楚，我们以我们窗口的一个子窗口来创建这个控件，我们使其可见，并且有纵向和水平的滾动条。</p>
+<p>三个为编辑框特有的式样(ES_MULTLINE | ES_AUTOVSCROLL | 
+ES_AUTOHSCROLL)指定了这个编辑框应该含有多行文本，并于你在控件的最底部和最右边打字的时候分別自动滾动。</p>
+<p>常规的窗口式样(WS_*)<a href="http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/windows_2v90.asp" class="external" target="_blank" rel="noopener noreferrer">列在MSDN中</a>。而扩展的窗口式样(WS_EX_*)在MSDN中对<a href="http://msdn.microsoft.com/library/default.asp?url=/library/en-us/winui/windows_1w6w.asp" class="external" target="_blank" rel="noopener noreferrer">CreateWindowEx()</a>的解释中有说明，那个地方你也可以找到对每个控件特有式样说明的链接。(我们例子中的ES_*就是为编辑框所特有)。</p>
+<p>我们以控件指定了作为其父窗口的我们的窗口句柄，并为其实指定了一个为IDC_MAIN_EDIT的标识，以便在后面要在对话框上创建控件时引用该控件。位置和大小参数在这里不是很重要因为我马上要响应WM_SIZE消息来动态调整此控件以使它总位于我们的窗口中间并适合其大小。</p>
+<h2 id="s2">动态创建的控件的大小调整</h2>
+<p>一般来说如果你的窗口可以调大小的话，你总是希望写点代码来动态调整你在之中创建的控件的大小以使它们总是分佈合理。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    GetClientRect(hwnd, &amp;rcClient);
+
+    hEdit = GetDlgItem(hwnd, IDC_MAIN_EDIT);
+    SetWindowPos(hEdit, NULL, 0, 0, rcClient.right, rcClient.bottom, SWP_NOZORDER);</code></pre></div>
+<p>因为我们现在只有一个控件，工作相对比较简单。我们用GetClientRect()来获取窗口的客戶区的大小，也就是说不包括边际，菜单和标题栏的那块大（当前为止）地方。这会用值填充我们的RECT结构体，left 
+和top总是为０，所以你一般可以忽略他们。right和 bottom值会给你客戶区的寛和高。</p>
+<p>下一步我们用GetDlgItem()来获取我们控件的句柄，这个API对于对话框和常规的窗口都可以使用，并调用SetWindowPos()去移动和拉伸以填充整个客戶区。你当然可以通过更改给SetWindowPos()的值来做些別的事情，比如只填充窗口的一半，让另外一半留下来放別的控件。</p>
+<h2 id="s3">在运行时创建別的控件</h2>
+<p>我就不给出在运行时创建別的控件（列表框，按钮等等）的例子了，因为基本上是一样的，要是重复多了也烦：）如果你去查查MSDN，或是在你的Win32参考里翻翻你就会找到创建任何其它的标準控件的所需的消息。</p>
+<p>我们将在后面的章节中还会多次有对常见控件的操作以使你获得更多的实践。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="dlgfaq_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">对话框常见问题</span></a><a class="pager-link pager-next" href="app_two_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">文件与常用对话框</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

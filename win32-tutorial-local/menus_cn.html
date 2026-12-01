@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>菜单与图标 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：菜单与图标">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item is-active" href="menus_cn.html" aria-current="page"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>基础</span></p>
+        <h1>菜单与图标</h1>
+        <p class="article-meta">第 6 章 · 共 23 章<span class="dot">·</span>约 1.6 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<p>范例：menu_one</p>
+<figure class="figure"><img src="assets/img/menu_one.gif" alt="示意图" loading="lazy"></figure>
+<p>这是一个展示如何向你的窗口添加基本的菜单的小段落。一般你使用一个準好的菜单资源。它们在.rc文件中，编译后链接到你的.exe文件中。这部分对于不同的编译器很多差異，商业化的编译器拥有资源编辑器，你可用它来创建菜单，不过在这里我将向你展示.rc的內容这样你就可以手工修攺。我通常用一个.h文件同时被我的.rc文件和.c文件包含。这个件包含控件和菜单项目的标识等內容。</p>
+<p>比如你可以从我们的那个simple_window的例子开始，再按照我们所说的把下面的代码加入进去。</p>
+<p>首先是.h文件。一般称为"resource.h"</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define IDR_MYMENU 101
+#define IDI_MYICON 201
+
+#define ID_FILE_EXIT 9001
+#define ID_STUFF_GO 9002</code></pre></div>
+<p>不是很多代码，但我们的菜单将非常简单。这里的名字和值由你选择。现在我们来写.rc文件。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#include "resource.h"
+
+IDR_MYMENU MENU
+BEGIN
+    POPUP "&amp;File"
+    BEGIN
+        MENUITEM "E&amp;xit", ID_FILE_EXIT
+    END
+
+    POPUP "&amp;Stuff"
+    BEGIN
+        MENUITEM "&amp;Go", ID_STUFF_GO
+        MENUITEM "G&amp;o somewhere else", 0, GRAYED
+    END
+END
+
+IDI_MYICON ICON "menu_one.ico"</code></pre></div>
+<p>你可能需要把这个.rc文件添到你的项目或makefile中去（依你使用的工具而定）。</p>
+<p>你也要在你的源文件（.c）中#include 
+"resource.h"，这样你要用的菜单命令标识和菜单资源标识才会被定义。</p>
+<p>将菜单和图标加到你的窗口的最简单的方法是当你注冊你的窗口类的时候指明它们，这样：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    wc.lpszMenuName  = MAKEINTRESOURCE(IDR_MYMENU);
+    wc.hIcon  = LoadIcon(GetModuleHandle(NULL), MAKEINTRESOURCE(IDI_MYICON));
+    wc.hIconSm  = (HICON)LoadImage(GetModuleHandle(NULL), MAKEINTRESOURCE(IDI_MYICON), IMAGE_ICON, 16, 16, 0);</code></pre></div>
+<p>攺变一下，看有什么效果。 
+你的窗口将有一个File和一个Stuff菜单项目和它们下面的项目。假设你的.rc文件被正确编译并链接至你的程序中去。（又要参考编译器的说明了。）</p>
+<p>窗口的左上角和任务栏现在将显示我们定义的自定义小图标。如果你按下Alt+Tab，应用程序列表中将显示图标的大版本。</p>
+<p>我用了LoadIcon()来装入大图标因为这样简单，但它只会装入默认的分辨率为32*32的图标，所以为了装入小图标，我们要用LoadImage().注意图标文件和资源可以含有个图像， 
+这个例子中我提供了我要装入的两种大小的图像。</p>
+<p>范例：menu_two</p>
+<p>另外一种使用菜单资源的方式是在运行的时候创建一个（on 
+the fly）。这需要多一点的技巧，但增添了灵活度而且在某些时候是必需的。</p>
+<p>你也可以不是以资源存储的图标，你可以把你的图标存为一个单独的文件并在运行的时候装入。这样可以给你使用戶自己来选择图标的选项，使用我们将在后面的章节中讲的对话框或別的什么类似的东西来选择。</p>
+<p>再从沒有添加.h的.rc文件的simple_window例子开始。现在我们要处理WM_CREATE消息并向窗口添加一个菜单。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">#define ID_FILE_EXIT 9001
+#define ID_STUFF_GO 9002</code></pre></div>
+<p>这次把这两个标识放在你的.c文件的首部，就在你的#include语句下面。接下来我们向我们的WM_CREATE消息处理部分添加如下的代码。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_CREATE:
+    {
+        HMENU hMenu, hSubMenu;
+        HICON hIcon, hIconSm;
+
+        hMenu = CreateMenu();
+
+        hSubMenu = CreatePopupMenu();
+        AppendMenu(hSubMenu, MF_STRING, ID_FILE_EXIT, "E&amp;xit");
+        AppendMenu(hMenu, MF_STRING | MF_POPUP, (UINT)hSubMenu, "&amp;File");
+
+        hSubMenu = CreatePopupMenu();
+        AppendMenu(hSubMenu, MF_STRING, ID_STUFF_GO, "&amp;Go");
+        AppendMenu(hMenu, MF_STRING | MF_POPUP, (UINT)hSubMenu, "&amp;Stuff");
+
+        SetMenu(hwnd, hMenu);
+
+
+        hIcon = LoadImage(NULL, "menu_two.ico", IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+        if(hIcon)
+            SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+        else
+            MessageBox(hwnd, "Could not load large icon!", "Error", MB_OK | MB_ICONERROR);
+
+        hIconSm = LoadImage(NULL, "menu_two.ico", IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
+        if(hIconSm)
+            SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIconSm);
+        else
+            MessageBox(hwnd, "Could not load small icon!", "Error", MB_OK | MB_ICONERROR);
+    }
+    break;</code></pre></div>
+<p>这样做几乎创建了和我们添加资源文件的一样的菜单。加到一个窗口的菜单会随著程序的终止而自动删除，所以我们不需要在后面来担心怎样删除。我们真的要那样做的话，可以用GetMenu()和DestroyMenu()。</p>
+<p>图标的代码相当简单，我们调用LoadImage()两次，装入了16*16和32*32两种大小的图标。我们这里不能用LoadIcon()因为它只能装入资源，而不能装入文件。我们把实例句柄参数写成了NULL因为我们不是从我们的模块装入资源，而且我们不用资源的标识而使用了我们要装入的图标文件名。最后我们传入了LR_LOADFROMFILE这个标志来指示我们需要这个函数将我们传入的字符串当作文件名而不是资源名字。</p>
+<p>如果所有的调用都成功了我们就我在WM_SETICON的消息处理中把图标的句柄赋给我们的窗口，如果失败了则弹出一个对话框告诉我们出错了。</p>
+<p><strong>注意</strong><strong>：</strong>如果我们要装入的图标文件不在程序现在的当前目錄则LoadImage()调用失败。如果你用VC++从IDE来运行程序的话，当前目錄就是你工程文件所在的目錄。如果你从Debug或Release目錄下用文件管理器或命令行运行的话，你就需要把你的图标文件拷进去样以使你的程序找到它。如果怎样还是出错，就在你的调用中指明图标的全路径，　"c:\\path\\to\\icon.ico".</p>
+<p>好的，现在我们有菜单了，我们让它做点事情。这很简单，我们就需要响应WM_COMMAND消息就行。我们也需要我们得到了哪个消息并做出相应的动作。现在我们的WndProc()应该看起来像这样。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">LRESULT CALLBACK WndProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
+{
+    switch(Message)
+    {
+        case WM_CREATE:
+        {
+            HMENU hMenu, hSubMenu;
+
+            hMenu = CreateMenu();
+
+            hSubMenu = CreatePopupMenu();
+            AppendMenu(hSubMenu, MF_STRING, ID_FILE_EXIT, "E&amp;xit");
+            AppendMenu(hMenu, MF_STRING | MF_POPUP, (UINT)hSubMenu, "&amp;File");
+
+            hSubMenu = CreatePopupMenu();
+            AppendMenu(hSubMenu, MF_STRING, ID_STUFF_GO, "&amp;Go");
+            AppendMenu(hMenu, MF_STRING | MF_POPUP, (UINT)hSubMenu, "&amp;Stuff");
+
+            SetMenu(hwnd, hMenu);
+
+
+            hIcon = LoadImage(NULL, "menu_two.ico", IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+            if(hIcon)
+                SendMessage(hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIcon);
+            else
+                MessageBox(hwnd, "Could not load large icon!", "Error", MB_OK | MB_ICONERROR);
+
+            hIconSm = LoadImage(NULL, "menu_two.ico", IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
+            if(hIconSm)
+                SendMessage(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIconSm);
+            else
+                MessageBox(hwnd, "Could not load small icon!", "Error", MB_OK | MB_ICONERROR);
+        }
+        break;
+        case WM_COMMAND:
+            switch(LOWORD(wParam))
+            {
+                case ID_FILE_EXIT:
+
+                break;
+                case ID_STUFF_GO:
+
+                break;
+            }
+        break;
+        case WM_CLOSE:
+            DestroyWindow(hwnd);
+        break;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+        break;
+        default:
+            return DefWindowProc(hwnd, Message, wParam, lParam);
+    }
+    return 0;
+}</code></pre></div>
+<p>你可以看到我们把WM_COMMAND消息响应了，并且它还有自己的一个switch()在其中。这个switch()由wParm的低字来決定，因为可能WM_COMMAND消息包含了发送消息的菜单或控件的标识。</p>
+<p>我们显然想要Exit菜单来关闭程序。所以在WM_COMMAND，ID_FILE_EXIT消息的处理程序中你可以使用下面的代码来做到这一点。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">PostMessage(hwnd, WM_CLOSE, 0, 0);</code></pre></div>
+<p>你的WM_COMMAND处理代码现在看起来应该像样：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_COMMAND:
+        switch(LOWORD(wParam))
+        {
+            case ID_FILE_EXIT:
+                PostMessage(hwnd, WM_CLOSE, 0, 0);
+            break;
+            case ID_STUFF_GO:
+
+            break;
+        }
+    break;</code></pre></div>
+<p>至于ID_STUFF_GO要干什么就留给你来定义了。</p>
+<h2 id="s1">程序文件的图标</h2>
+<p>你可能注意到了menu_one.exe看起来是我们给的那个当作资源的那个图标，而menu_two.exe则不是的，因为我们是装入的外部的文件。Windows资源管理器只是显示程序资源中的第一个图标(由ID排序)，所以我们只有一个图标的时候，就显示那个了。如果我们要显示某个特定的图标，就把它加到资源中去并给定义个很小的标识……比如1.你根本就需要使用这个图标，你完全可以给你的窗口装入完全不同的图标。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="resources_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">使用资源</span></a><a class="pager-link pager-next" href="dialogs_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">对话框</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>透明位图 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：透明位图">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item is-active" href="transparency_cn.html" aria-current="page"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>图形设备接口</span></p>
+        <h1>透明位图</h1>
+        <p class="article-meta">第 16 章 · 共 23 章<span class="dot">·</span>约 2.0 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<figure class="figure"><img src="assets/img/bmp_two.gif" alt="示意图" loading="lazy"></figure>
+<p>范例：bmp_two</p>
+<h2 id="s1">透明</h2>
+<p>给位图加上透明效果很简单，除了我们要显示透明效果的彩色图像外，还要用到它的黑白色的掩图。</p>
+<p>以下是要正确显示我们的这种效果的条件：第一，<strong>彩色的图像的我们要显示为透明的地方要都是黑色的。</strong>其次，<strong>掩图中我们要显示为透明效果的地方要都是白的，并在其它的地方都是黑色的。</strong>彩色图像和它的掩图在例图中的最左边显示。</p>
+<h2 id="s2">BitBlt操作</h2>
+<p>我们怎么样做到透明效果的？首先我们将BitBlt()的最后一个参数设为SRCAND来显示掩图，然后再把其设为SRCPAINT用BitBlt()来显示彩图。结果就是我们想要透明的地方并沒有改变而其它的地方如通常一样显示。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    SelectObject(hdcMem, g_hbmMask);
+    BitBlt(hdc, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCAND);
+
+    SelectObject(hdcMem, g_hbmBall);
+    BitBlt(hdc, 0, bm.bmHeight, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCPAINT);</code></pre></div>
+<p>相当简单吧？有点幸运，但是有个问题……掩图从哪里来？大致上有两个方法来获取掩图……</p>
+<p>·就用你创建彩图的绘图工具来自己创建，当你使用得不多的话这样做也是合理的。这样的话你就把你创建的掩图加入资源并用LoadBitmap()来装入它。</p>
+<p>·在你程序运行的时候来创建，把你原来的图片中的一种顏色选为''透明''色，创建一个这种顏色存在的地方为白色的，其它的地方都为黑色的图片。</p>
+<p>因为第一种方法沒有什么可以说的，如果你愿意的话就可以採取这种方法。第二种牵涉一些BitBlt()的技巧，所以我来演示一下这种方法。</p>
+<h2 id="s3">创建掩图</h2>
+<p>最简单的方法，就是遍历彩图中的每个像素，检查它的值并把相应的像素设为掩图中的黑或白……但是SetPixel()绘图起来很慢，并且这也是不太实际。</p>
+<p>用BitBlt()来把彩图转为黑白色则有效率得多。如果你用BitBlt()带上SRCCOPY参数把保存有一个彩图的HDC写向一个保存有一个黑白图片的HDC，它就会检查彩图中设为背景色的顏色，并把这种顏色的像素都设为白，任何不是背景色的其它像素都会设为黑色。</p>
+<p>这对我们来说是个很好的功能，因为我们需要做的就是把我们彩图中要透明效果的顏色指定为背景色，并把彩图用BitBlt()从彩图绘向掩图就行了。注意这只能对单色的掩图有效（黑和白）...就是说每个像素的顏色深度为1个bit的位图。如果你对一个只有黑白像素的彩图这样操作，但是位图的深度大于1 
+个bit(比如16或是24bit)就不行。</p>
+<p>记住上面的我们要成功的首要条件沒有？就是我们要透明效果的地方都要是黑色的。因为我们用于此例的位图已经满足这个条件了，不需要再来怎么操作了，但是如果你把这里的代码用于另外一个位图相使一个不同的顏色为透明效果（一般是粉红色）那我们就要进行第二步的操作，就是用我们刚刚创建的掩图来把原图变一点，以使我们要透明效果的地方都为黑色。別的什么地方也是黑色也不要紧，因为掩图上它们不是白色的，它们就不会为透明的。我们可以用BitBlt()带上SRCINVERT参数来把新的掩图写向原彩图，把它的掩图中为白色的地方设为黑色。</p>
+<p>这里可能有点复杂，所以就用一个小函数来为我们完成这个操作，如下面：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">HBITMAP CreateBitmapMask(HBITMAP hbmColour, COLORREF crTransparent)
+{
+    HDC hdcMem, hdcMem2;
+    HBITMAP hbmMask;
+    BITMAP bm;
+
+    // Create monochrome (1 bit) mask bitmap.  
+
+    GetObject(hbmColour, sizeof(BITMAP), &amp;bm);
+    hbmMask = CreateBitmap(bm.bmWidth, bm.bmHeight, 1, 1, NULL);
+
+    // Get some HDCs that are compatible with the display driver
+
+    hdcMem = CreateCompatibleDC(0);
+    hdcMem2 = CreateCompatibleDC(0);
+
+    SelectBitmap(hdcMem, hbmColour);
+    SelectBitmap(hdcMem2, hbmMask);
+
+    // Set the background colour of the colour image to the colour
+    // you want to be transparent.
+    SetBkColor(hdcMem, crTransparent);
+
+    // Copy the bits from the colour image to the B+W mask... everything
+    // with the background colour ends up white while everythig else ends up
+    // black...Just what we wanted.
+
+    BitBlt(hdcMem2, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem, 0, 0, SRCCOPY);
+
+    // Take our new mask and use it to turn the transparent colour in our
+    // original colour image to black so the transparency effect will
+    // work right.
+    BitBlt(hdcMem, 0, 0, bm.bmWidth, bm.bmHeight, hdcMem2, 0, 0, SRCINVERT);
+
+    // Clean up.
+
+    DeleteDC(hdcMem);
+    DeleteDC(hdcMem2);
+
+    return hbmMask;
+}</code></pre></div>
+<p><strong>注意：</strong>这个函数用了SelectObject()来暂时地把我们传向一个HDC的位图选入。一个位图不能同时被选入多个HDC，所以要确认这个位图在你调用这个函数的时候沒有被选入另外一个HDC，否则就会出错。现在有了这个可爱的小函数，我们就装入一个原图的时候立马上就可以创建一个掩图了：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">    case WM_CREATE:
+        g_hbmBall = LoadBitmap(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_BALL));
+        if(g_hbmBall == NULL)
+            MessageBox(hwnd, "Could not load IDB_BALL!", "Error", MB_OK | MB_ICONEXCLAMATION);
+
+        g_hbmMask = CreateBitmapMask(g_hbmBall, RGB(0, 0, 0));
+        if(g_hbmMask == NULL)
+            MessageBox(hwnd, "Could not create mask!", "Error", MB_OK | MB_ICONEXCLAMATION);
+    break;</code></pre></div>
+<p>第二个参数当然是我们要在原图中显示为透明效果的顏色，这个地方为黑色。</p>
+<h2 id="s4">这些是怎么工作的啊？</h2>
+<p>...你可能会问这句话。如果你编了这么久的C或是C++程序的话，你应该熟悉这些二进制的操作如OR，XOR，AND，NOT等等。我不打算完全讲解这些东西，但是我要说说我怎样在这个例子中用它们的。如果我的解释不夠清楚(好像就是这样的)，去复习一下二进制操作的知识可能就明白了。理解不是现在使用它们的必要条件，你如果想完全信任它们你也可以略过理解这一步。</p>
+<h2 id="s5">SRCAND</h2>
+<p>BitBlt()的SRCAND光柵操作或称为ROP代码意味著用AND来组合位。就是说：只有源和目的的位都是1结果才为1.我们用这个操作来把我们的彩图中的那些有顏色部分在掩图中都设为黑色。我们要顏色的地方在掩图中都是黑色(在二进制上都为0)，然后掩图中所有的为黑色的像素在结果中被设为0，所以也是黑色。所有用AND跟1操作的值都不会受影响，如果原来是1就得出1，原来是0就得出0 
+...所以我们的掩图中为白色的部分在BitBlt()调用之后完全沒有被影响。
+结果就是样例图片中的右上角的那个图像。</p>
+<h2 id="s6">SRCPAINT</h2>
+<p>SRCPAINT是用的OR操作，所以如果两者之一或两者都为1，则结果就为1. 我们对彩图进行这个操作。 
+当我们的彩图的黑色部分(透明部分)用OR来跟目的数据组合，结果就是沒有影响，因为任何值跟0进行OR运算的数都会不受影响。</p>
+<p>但是，我们彩图的其它部分不是黑色的，如果目的数据也不是黑色的，我们就得到源与目的色彩的混合，结果就是我们样例图片第二行的第二个球。这就是我们首先要用掩图把我们要留为彩色的地方设为黑色的全部理由，所以我们用OR来操作彩图时，彩色的像素不会跟任何其它的像素混合。</p>
+<h2 id="s7">SRCINVERT</h2>
+<p>这是用来把我们源彩图中的要透明效果的地方设为黑色的XOR操作(如果不是黑色的话).用掩图中的黑像素与目的像素组合对目的像素不会有任何影响，而用掩图中的白色像素（我们设一个特定的背景色来生成的）与背景色的像素来组合就会把它取消掉，把它变为黑色。</p>
+<p>这就是一点关于彩图与单色的操作把戏，把我的头想得都有点痛了，但是怎么说还是有它的意义的……说真的。</p>
+<h2 id="s8"><strong>范</strong>例</h2>
+<p>在与章配合的bmp_two工程中的样例代码包含了可以绘出本章开始的样例图片的程序。先是用SRCCOPY参数把掩图与原彩图原样画出来，再分別用SRCAND和SRCPAINT对两个图片操作，最后把它们合成最终结果。</p>
+<p>本范例中把背景色设为灰色以使透明效果更明显，要是用白色或是黑色作背景色的话就很难看出来是否真的起了效果。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="bitmaps_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">位图，设备上下文</span></a><a class="pager-link pager-next" href="animation_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">定时器与动画</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Win32 Tutorial - Solutions to Common Errors</title></head><body>
+
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head><body>
+<table class="PRIMARY" id="Table1" cellpadding="0" cellspacing="0" height="100%" width="100%">
+<tbody><tr height="85">
+    <td class="PRIMARYHEADER" align="left" valign="top">
+		<h1><font face="宋体">theForger's Win32 API教程第二版(简体中文)</font></h1>
+    </td>
+</tr>
+<tr>
+    <td>
+        <table class="SECONDARY" id="Table2" cellpadding="3" cellspacing="0" height="100%" width="100%">
+        <tbody><tr>
+            <td class="SECONDARYLEFT" align="left" valign="top" width="200">
+				<p><a href="http://winprog.org/tutorial/">
+				<font size="2" face="宋体">主页</font></a></p>
+				<font size="2" face="宋体">基础 </font>
+					<ol>
+					<li>
+					<font size="2" face="宋体"><a href="start_cn.html">开始学习</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="simple_window_cn.html">一个简单的窗口</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="handle_msg_cn.html">处理消息</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="message_loop_cn.html">理解消息循环</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resources_cn.html">使用资源</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="menus_cn.html">菜单和图标</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dialogs_cn.html">对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="modeless_dialogs_cn.html">非模态对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="controls_cn.html">标准控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dlgfaq_cn.html">对话框常见问题</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">创建一个简单应用</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="app_one_cn.html">在运行时创建控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_two_cn.html">文件与常用对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_three_cn.html">工具栏与状态栏</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_four_cn.html">多文档界面</a> </font>
+					</li></ol> 
+				<font size="2" face="宋体">图形设备接口</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="bitmaps_cn.html">位图，设备上下文</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="transparency_cn.html">透明位图</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="animation_cn.html">定时器与动画</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="fonts_cn.html">文本，字体与顏色</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">工具与文档</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="references_cn.html">参考</a> </font>
+					</li><li><font face="宋体">
+					<a href="msvc_cn.html">
+					<font size="2">免费的Visual C++</font><font size="2" color="#FF0000">（最新更新）</font></a></font></li></ol>
+				<font size="2" face="宋体">附表 </font>
+					<ol type="A">
+					<li>
+					<font size="2" face="宋体"><a href="errors_cn.html">常见错误的解決方法</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="apivsmfc_cn.html">API vs. MFC</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resnotes_cn.html">关于资源文件的说明</a> </font>
+					</li></ol>
+            </td>
+            <td class="SECONDARYMAIN" rowspan="2" align="left" valign="top">
+
+
+<h1 STYLE="font-style: normal; page-break-before: always"><font face="宋体">
+常见问题的解決方案</font></h1>
+
+<ul>
+	<li><font face="宋体"><a href="http://winprog.org/tutorial/errors.html#_main">Error LNK2001: unresolved external symbol _main</a>
+	</font></li><li><font face="宋体"><a href="http://winprog.org/tutorial/errors.html#C2440">Error C2440: cannot convert from 'void*' to 'HICON__ *'</a> (or similar)
+	</font>
+	</li><li><font face="宋体"><a href="http://winprog.org/tutorial/errors.html#RC1015">Fatal error RC1015: cannot open include file 'afxres.h'</a>
+	</font>
+	</li><li><font face="宋体"><a href="http://winprog.org/tutorial/errors.html#LNK2001">Error LNK2001: unresolved external symbol InitCommonControls</a>
+	</font>
+	</li><li><font face="宋体"><a href="http://winprog.org/tutorial/errors.html#Dialog">Dialog does not display when certain controls are added</a>
+	</font>
+</li></ul>
+
+
+
+<h2><font face="宋体">Error <a name="_main">LNK2001</a>: unresolved external symbol _main</font></h2>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　一个未解析外部符号错误发生于:一个地方调用了一个外部函数，但是链接器在你所有模块和你链入的所有库中都找不到这个函数.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这种情況可能有两种原因或其中之一. 要么你想写一个Win32 
+GUI应用(或是一个非console的应用)但是卻将其以console应用来编译...或是你真正的想要编译一个console应用但沒有正确地写或是编译main()函数.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　一般来说第一种情況居多，如果你在VC++中创建工程时指定了Win32 Console工程类型你就会得到这个错误. 
+用BC++的命令行工具来编译的时候沒有指定正确的选项使其以一个Win32 GUI应用来编译，它就会以默认的console应用来编译，这样也会得到这个错误.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><b>修复方法</b></font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　如果是用的VC++就重新创建你的工程并选择Win32 应用工程类型(不是Console).</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　如果用的是BC++命令行编译器，加上-tW选项指明它是一个windows应用.</font></p>
+<h2><font face="宋体">Error <a name="C2440">C2440</a>: cannot convert from 'void*' to 'HICON__ *' (or similar)</font></h2>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　如果你在编译本教程中的代码，意味著你在以C++代码在编译它.这些代码是为bcc32 
+和VC++的C编译器写的，所以并不能精确地以C++编译，因为C++的类型转換的规则更严格些，C++需要你显示地转換．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　VC++(大多数编译器也是这样)会自动将一个.cpp文件以C++代码来编译，.c的文件就以C代码来编译．如果你把教程中的代码放入一个.cpp文件，这应该就是错误的产生原因．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　如果你不是在编译这个教程中的代码，那我就不能确定是否如上述，有可能的确存在一个要解決的错误．需要你自己来判断能不安全地做強制转換以消除这个错误，否则的话，你就有可能把一个变量转到不能转到的地方．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><b>修复方法</b></font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　如果想用C，就把你的.cpp文件改为.c就是了.再就是加一个简单的強转，教程中的代码以C++编译的话只需要这个修改.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　例如，在C中这样可以:</font></p>
+<p>
+</p><pre class="SNIP"><font face="宋体">	HBITMAP hbmOldBuffer = SelectObject(hdcBuffer, hbmBuffer);
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+但在C++中就需要一个強转:</font></p>
+<p>
+</p><pre class="SNIP"><font face="宋体">	HBITMAP hbmOldBuffer = (HBITMAP)SelectObject(hdcBuffer, hbmBuffer);
+</font></pre>
+
+<h2><font face="宋体">Fatal error <a name="RC1015">RC1015</a>: cannot open include file 'afxres.h'.</font></h2>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　非常奇怪的是，VC++在资源文件中加入了afxres.h，就算你沒有用MFC的工程类型也是如此，而且这个文件只有你装了MFC才会有.这个郁闷的文件并不是必需的，所以要修正这个错误，可以用一个编辑器打开.rc文件并用』winres.h”替換掉两个”afxres.h”就行了.(注意应该有两个，两个都要換).</font></p>
+
+<h2><font face="宋体">Error <a name="LNK2001">LNK2001</a>: unresolved external symbol InitCommonControls</font></h2>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　你沒有链入这个API被定义的comctl32.lib.这个库不是默认加入的，所以要么在你的命令行中加进去，要么在VC++的工程设置中的Link属性项中加入.</font></p>
+
+<h2><font face="宋体"><a name="Dialog">Dialog</a> does not display when certain controls are added</font></h2>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　ListView，TreeView，Hotkey，Progress 
+Bar，等控件被规类为通用控件，因为它们随著comctl32加入windows，于Windows95之前并不存在.而Button，Edit，ListBox等等控件毫无疑问也很通用，但不是”通用控件”，一般称为”标準控件”.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　如果把一个通用控件加入到一个对话框后不能显示的话，很可能是在你运行对话框之前调用InitCommonControls()失败，或许肯定是这样的.调用它的最好的地方是WinMain()的开始.在WM_INITDIALOG就太晚了，因为对话框会在这之前就创建失败，从而使它永远沒有机会被调用.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　有些人和文档可能告诉你InitCommonControls()已经过时了，你应该调用InitCommonControlsEx().如果想那样做的话也是可以的.但InitCommonControls()就是简单点而已，并沒有一点错误.</font></p>
+<hr>
+
+<p>
+</p>
+
+            </TD>
+        </TR>
+        </TABLE>
+    </TD>
+</TR>
+<TR>
+    <TD CLASS="PRIMARYFOOTER" HEIGHT="20">Copyright &copy; 1998-2008, Brook Miles 
+    (<A HREF="mailto:forger(nospam)winprog.org">forgey</A>).  All rights reserved.</TD>
+</TR>
+</TABLE>
+
+<script type="text/javascript">
+<!--
+   var re = /\(nospam\)/ig;
+   var str;
+
+   for(i = 0;i < document.links.length;i++)
+   {
+      var link = document.links[i];
+	  var str = link.href;
+      link.href = str.replace(re, "@");
+
+	  str = link.innerHTML;
+      link.innerHTML = str.replace(re, "@");
+   }
+-->
+</script>
+
+
+</body></html>

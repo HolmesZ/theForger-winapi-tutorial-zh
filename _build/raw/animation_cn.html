@@ -1,0 +1,291 @@
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head>
+<body>
+
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head><body>
+<table class="PRIMARY" id="Table1" cellpadding="0" cellspacing="0" height="100%" width="100%">
+<tbody><tr height="85">
+    <td class="PRIMARYHEADER" align="left" valign="top">
+		<h1><font face="宋体">theForger's Win32 API教程第二版(简体中文)</font></h1>
+    </td>
+</tr>
+<tr>
+    <td>
+        <table class="SECONDARY" id="Table2" cellpadding="3" cellspacing="0" height="100%" width="100%">
+        <tbody><tr>
+            <td class="SECONDARYLEFT" align="left" valign="top" width="200">
+				<p><a href="http://winprog.org/tutorial/">
+				<font size="2" face="宋体">主页</font></a></p>
+				<font size="2" face="宋体">基础 </font>
+					<ol>
+					<li>
+					<font size="2" face="宋体"><a href="start_cn.html">开始学习</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="simple_window_cn.html">一个简单的窗口</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="handle_msg_cn.html">处理消息</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="message_loop_cn.html">理解消息循环</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resources_cn.html">使用资源</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="menus_cn.html">菜单和图标</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dialogs_cn.html">对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="modeless_dialogs_cn.html">非模态对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="controls_cn.html">标准控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dlgfaq_cn.html">对话框常见问题</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">创建一个简单应用</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="app_one_cn.html">在运行时创建控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_two_cn.html">文件与常用对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_three_cn.html">工具栏与状态栏</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_four_cn.html">多文档界面</a> </font>
+					</li></ol> 
+				<font size="2" face="宋体">图形设备接口</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="bitmaps_cn.html">位图，设备上下文</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="transparency_cn.html">透明位图</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="animation_cn.html">定时器与动画</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="fonts_cn.html">文本，字体与顏色</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">工具与文档</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="references_cn.html">参考</a> </font>
+					</li><li><font face="宋体">
+					<a href="msvc_cn.html">
+					<font size="2">免费的Visual C++</font><font size="2" color="#FF0000">（最新更新）</font></a></font></li></ol>
+				<font size="2" face="宋体">附表 </font>
+					<ol type="A">
+					<li>
+					<font size="2" face="宋体"><a href="errors_cn.html">常见错误的解決方法</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="apivsmfc_cn.html">API vs. MFC</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resnotes_cn.html">关于资源文件的说明</a> </font>
+					</li></ol>
+            </td>
+            <td class="SECONDARYMAIN" rowspan="2" align="left" valign="top">
+
+
+<h1 STYLE="font-style: normal; page-break-before: always"><font face="宋体">定时器与动画</font></h1>
+
+
+
+<font face="宋体">
+<img src="images/anim_one.gif" alt="[images/anim_one.gif]" align="right">
+
+</font>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">范例：</span>anim_one</font></p>
+<h3 CLASS="cjk"><font face="宋体">设置</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　在我们开始动画之前，我们要设置一个可以存储在移动之间的球的位置的结构.这个结构将用来存储球现在的位置与大小，和其增量，就是我们要求其在每帧之间移动的距离.</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　一旦我们声明了我们的结构体类型，我们同时也要声明一个此结构体的全局实例.我们现在只有一个球，如果我们想要使一堆的球来动画的话，就要声明一个数组或是其它的什么容器（比如C++中的链表）来方便地保存它们．</font></p>
+<pre class="SNIP"><font face="宋体">const int BALL_MOVE_DELTA = 2;
+
+typedef struct _BALLINFO 
+{
+    int width;
+    int height;
+    int x;
+    int y;
+
+    int dx;
+    int dy;
+}BALLINFO;
+
+BALLINFO g_ballInfo;
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这里我们也定义了一个常量BALL_MOVE_DELTA，表示我们要将这个球在每次更新时移动多远的距离.我们之所以要把增量保存在一个BALLINFO结构体中，是因为想让移动球至上下左右四个方向的操作为独立的过程，BALL_MOVE_DELTA只是为了叫起来方便，如果需要，我们可以在后面的程序中进行更改．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　现在我们要在装入位图后对此结构体进行初始化：</font></p>
+<pre class="SNIP"><font face="宋体">    BITMAP bm;
+</font></pre>
+<pre class="SNIP"><font face="宋体">    GetObject(g_hbmBall, sizeof(bm), &amp;bm);
+
+    ZeroMemory(&amp;g_ballInfo, sizeof(g_ballInfo));
+    g_ballInfo.width = bm.bmWidth;
+    g_ballInfo.height = bm.bmHeight;
+
+    g_ballInfo.dx = BALL_MOVE_DELTA;
+    g_ballInfo.dy = BALL_MOVE_DELTA;
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　球于左上角开始运动，根据BALLINFO中的dx和dy向右和下的方向移动．</font></p>
+<h3 CLASS="cjk"><font face="宋体">设置定时器</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　最简单的向窗口程序添加一个定时器的方法是用SetTimer()，但不是最好的方法，而且不推荐在真实或是纯粹的遊戏中使用，然而在我们的样例中的这样简单的动画中还是沒问题的.如果要更好的请在MSDN查閱一下timeSetEvent()，那个更精确些．</font></p>
+
+<pre class="SNIP"><font face="宋体">const int ID_TIMER = 1;
+</font></pre>
+<pre class="SNIP"><font face="宋体">    ret = SetTimer(hwnd, ID_TIMER, 50, NULL);
+    if(ret == 0)
+        MessageBox(hwnd, "Could not SetTimer()!", "Error", MB_OK | MB_ICONEXCLAMATION);
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这里我们声明了一个定时器的标识以在后面引用它（终止它）并在我们的主窗口的WM_CREATE消息处理代码中来设置它.每次时间到了，它就向我们的窗口发送一个WM_TIMER消息，并把定时器标识放于wParam中.因为我们只有一个定时器所以不需要标识，在有多个定时器的时候你就需要它们来作区分．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　我们把定时器的间隔设为50毫秒，大致上每秒钟可以数20帧.之所以说大致上，因为我说过，SetTimer()有点不精确，但是这里不是很关键的代码，这里那里的一点毫秒的误差并不是什么致命的问题．</font></p>
+<h3 CLASS="cjk" STYLE="page-break-after: avoid"><font FACE="宋体">
+<span LANG="zh-CN">在</span>WM_TIMER<span LANG="zh-CN">来</span><font SIZE="4"><span LANG="zh-CN"><b>实现</b></span></font><span LANG="zh-CN">动画</span></font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　现在我们在得到WM_TIMER消息的时候我们要计算出球的新位置并在更新的位置再绘制一次.</font></p>
+
+<pre class="SNIP"><font face="宋体">    case WM_TIMER:
+    {
+        RECT rcClient;
+        HDC hdc = GetDC(hwnd);
+
+        GetClientRect(hwnd, &amp;rcClient);
+
+        UpdateBall(&amp;rcClient);
+        DrawBall(hdc, &amp;rcClient);
+
+        ReleaseDC(hwnd, hdc);
+    }
+    break;
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体">　<font size="3">　我把更新和绘图的代码分別放于两个单独的函数中．这样做的好处就是可以让我们在每个WM_TIMER或WM_PAINT消息中来绘制球而不会有重复的代码，注意我们在两个地方获取HDC的方法是不同的，所以最好是把这些代码留在消息处理中并把结果传到DrawBall()函数中去．</font></font></p>
+<pre class="SNIP"><font face="宋体">void UpdateBall(RECT* prc)
+{
+    g_ballInfo.x += g_ballInfo.dx;
+    g_ballInfo.y += g_ballInfo.dy;
+
+    if(g_ballInfo.x &lt; 0)
+    {
+        g_ballInfo.x = 0;
+        g_ballInfo.dx = BALL_MOVE_DELTA;
+    }
+    else if(g_ballInfo.x + g_ballInfo.width &gt; prc-&gt;right)
+    {
+        g_ballInfo.x = prc-&gt;right - g_ballInfo.width;
+        g_ballInfo.dx = -BALL_MOVE_DELTA;
+    }
+
+    if(g_ballInfo.y &lt; 0)
+    {
+        g_ballInfo.y = 0;
+        g_ballInfo.dy = BALL_MOVE_DELTA;
+    }
+    else if(g_ballInfo.y + g_ballInfo.height &gt; prc-&gt;bottom)
+    {
+        g_ballInfo.y = prc-&gt;bottom - g_ballInfo.height;
+        g_ballInfo.dy = -BALL_MOVE_DELTA;
+    }
+}
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这都是些基本的数学运算，我们把增量值加到x坐标来移动这个球.如果球到了客戶区域外，就把它拉回来范围內并把增量值改为相反方向的值以使球在边缘”弹”回来了．</font></p>
+
+<pre class="SNIP"><font face="宋体">void DrawBall(HDC hdc, RECT* prc)
+{
+    HDC hdcBuffer = CreateCompatibleDC(hdc);
+    HBITMAP hbmBuffer = CreateCompatibleBitmap(hdc, prc-&gt;right, prc-&gt;bottom);
+    HBITMAP hbmOldBuffer = SelectObject(hdcBuffer, hbmBuffer);
+
+    HDC hdcMem = CreateCompatibleDC(hdc);
+    HBITMAP hbmOld = SelectObject(hdcMem, g_hbmMask);
+
+    FillRect(hdcBuffer, prc, GetStockObject(WHITE_BRUSH));
+
+    BitBlt(hdcBuffer, g_ballInfo.x, g_ballInfo.y, g_ballInfo.width, g_ballInfo.height, hdcMem, 0, 0, SRCAND);
+
+    SelectObject(hdcMem, g_hbmBall);
+    BitBlt(hdcBuffer, g_ballInfo.x, g_ballInfo.y, g_ballInfo.width, g_ballInfo.height, hdcMem, 0, 0, SRCPAINT);
+
+    BitBlt(hdc, 0, 0, prc-&gt;right, prc-&gt;bottom, hdcBuffer, 0, 0, SRCCOPY);
+
+    SelectObject(hdcMem, hbmOld);
+    DeleteDC(hdcMem);
+
+    SelectObject(hdcBuffer, hbmOldBuffer);
+    DeleteDC(hdcBuffer);
+    DeleteObject(hbmBuffer);
+}
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这里的绘图操作跟先前几个例子中的几乎是一样的，就是从BALLINFO结构体中取了球的位置与大小．但是还有一个重要的差異．．．</font></p>
+<h3 CLASS="cjk"><font face="宋体">双缓冲</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　当对你的窗口的HDC直接做绘图操作的时候，非常有可能的是屏幕会在你完成操作前就更新了．．．比如在你绘完掩图，还沒有在顶上绘彩图，用戶就会在你有机会绘彩色之前看到一个黑色背景的闪烁．你的计算机愈是慢，你的绘图操作愈多，闪烁就愈明显，很有可能看起来就像一个大的乱污点．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这是相当郁闷的，但我们可以通过先在內存中完成所有的绘图操作，再把完成的杰作用一个BitBlt()拷入屏幕，这样屏幕就是直接从旧的图像直接更新至完全新的图像，而不再留下可见的单个操作．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　为了这样做，我们在內存中创建一个暂时的HBITMAP，跟我们要绘向屏幕的那个区域一模一样大小．我们也需要一个HDC以能向这个位图使用BitBlt().</font></p>
+<pre class="SNIP"><font face="宋体">    HDC hdcBuffer = CreateCompatibleDC(hdc);
+    HBITMAP hbmBuffer = CreateCompatibleBitmap(hdc, prc-&gt;right, prc-&gt;bottom);
+    HBITMAP hbmOldBuffer = SelectObject(hdcBuffer, hbmBuffer);
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+现在我们就有一个向內存绘图的地方了，所有的绘图操作用hdcBuffer而不是hdc(窗口的)，这样在我们完成之前所有的结果都存于內存中的位图．我们现在就可以一步到位地把整个拷向窗口．</font></p>
+
+<pre class="SNIP"><font face="宋体">    BitBlt(hdc, 0, 0, prc-&gt;right, prc-&gt;bottom, hdcBuffer, 0, 0, SRCCOPY);
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+就这样，清除HDC和HBITMAP的操作还是如往常一样．</font></p>
+<h3 CLASS="cjk"><font face="宋体">更快的双缓冲</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　这个例子中我在每个帧都创建和销毀了用于双缓冲的位图，这样做的目的是我想能夠拉抻窗口的大小，所以总是创建一个新缓冲比在每次窗口的位置改变的时候都要跟蹤并且要重新決定缓冲区的大小．如果创建一个全局的缓冲位图，要么不允许窗口拉抻，要么在窗口拉抻的时候只拉抻这个位图，而不是每次创建一个新的，就会有效率得多．如果你要为一个遊戏或別的什么程序作优化的话，你就自己试一下．</font></p>
+<h3 CLASS="cjk"><font face="宋体">终止定时器</font></h3>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+　　当我们的窗口被销毀的时候，将我们用的所有的资源进行释放是个好主意，这里就要包括我们设置的定时器了．要停止它，我们简单地把我们创建时用的标识传入KillTimer()就行了．</font></p>
+
+<pre class="SNIP"><font face="宋体">    KillTimer(hwnd, ID_TIMER);
+</font></pre>
+
+<p>
+</p>
+
+            </TD>
+        </TR>
+        </TABLE>
+    </TD>
+</TR>
+<TR>
+    <TD CLASS="PRIMARYFOOTER" HEIGHT="20">Copyright &copy; 1998-2008, Brook Miles 
+    (<A HREF="mailto:forger(nospam)winprog.org">forgey</A>).  All rights reserved.</TD>
+</TR>
+</TABLE>
+
+<script type="text/javascript">
+<!--
+   var re = /\(nospam\)/ig;
+   var str;
+
+   for(i = 0;i < document.links.length;i++)
+   {
+      var link = document.links[i];
+	  var str = link.href;
+      link.href = str.replace(re, "@");
+
+	  str = link.innerHTML;
+      link.innerHTML = str.replace(re, "@");
+   }
+-->
+</script>
+
+
+</body></html>

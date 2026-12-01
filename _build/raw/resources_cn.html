@@ -1,0 +1,179 @@
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Tutorial: Using Resources</title>
+<style>
+<!--
+		H2 { margin-bottom: 0.21cm }
+		H2.cjk { font-family: "宋体"; font-size: 14pt; font-style: italic }
+-->
+</style>
+</head><body>
+
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head><body>
+<table class="PRIMARY" id="Table1" cellpadding="0" cellspacing="0" height="100%" width="100%">
+<tbody><tr height="85">
+    <td class="PRIMARYHEADER" align="left" valign="top">
+		<h1><font face="宋体">theForger's Win32 API教程第二版(简体中文)</font></h1>
+    </td>
+</tr>
+<tr>
+    <td>
+        <table class="SECONDARY" id="Table2" cellpadding="3" cellspacing="0" height="100%" width="100%">
+        <tbody><tr>
+            <td class="SECONDARYLEFT" align="left" valign="top" width="200">
+				<p><a href="http://winprog.org/tutorial/">
+				<font size="2" face="宋体">主页</font></a></p>
+				<font size="2" face="宋体">基础 </font>
+					<ol>
+					<li>
+					<font size="2" face="宋体"><a href="start_cn.html">开始学习</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="simple_window_cn.html">一个简单的窗口</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="handle_msg_cn.html">处理消息</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="message_loop_cn.html">理解消息循环</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resources_cn.html">使用资源</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="menus_cn.html">菜单和图标</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dialogs_cn.html">对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="modeless_dialogs_cn.html">非模态对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="controls_cn.html">标准控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dlgfaq_cn.html">对话框常见问题</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">创建一个简单应用</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="app_one_cn.html">在运行时创建控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_two_cn.html">文件与常用对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_three_cn.html">工具栏与状态栏</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_four_cn.html">多文档界面</a> </font>
+					</li></ol> 
+				<font size="2" face="宋体">图形设备接口</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="bitmaps_cn.html">位图，设备上下文</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="transparency_cn.html">透明位图</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="animation_cn.html">定时器与动画</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="fonts_cn.html">文本，字体与顏色</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">工具与文档</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="references_cn.html">参考</a> </font>
+					</li><li><font face="宋体">
+					<a href="msvc_cn.html">
+					<font size="2">免费的Visual C++</font><font size="2" color="#FF0000">（最新更新）</font></a></font></li></ol>
+				<font size="2" face="宋体">附表 </font>
+					<ol type="A">
+					<li>
+					<font size="2" face="宋体"><a href="errors_cn.html">常见错误的解決方法</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="apivsmfc_cn.html">API vs. MFC</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resnotes_cn.html">关于资源文件的说明</a> </font>
+					</li></ol>
+            </td>
+            <td class="SECONDARYMAIN" rowspan="2" align="left" valign="top">
+
+
+<h1 STYLE="font-style: normal; page-break-before: always">使用资源</h1>
+
+
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>你可能需要参考本教程后面的附表查看关于使用VC++和BC++编辑资源的更多消息<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>在我们进行进一步的对资源进行讨论前我先提一点以免我要在每一段重写一次<span LANG="zh-CN">．</span><b>你不需要编译此段中的內容</b><span LANG="zh-CN"><b>，</b></span><b>它仅仅是例子</b><span LANG="zh-CN"><b>．</b></span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>资源是你可执行文件中预定义的二进制数据<span LANG="zh-CN">．</span>你用资源脚本来创建资源<span LANG="zh-CN">，</span>就是以&quot;.rc&quot;结尾的那种文件<span LANG="zh-CN">．</span>商业的编译器一般有可视化的资源编辑器让你<span LANG="zh-CN">能</span>不用手动编辑资源脚本但有些时候你必须这样做<span LANG="zh-CN">，</span>特別是你用的编译器沒有可视化的资源编辑器的时候<span LANG="zh-CN">，</span>或是不支持你需要的功能的时候<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>不幸的是<span LANG="zh-CN">，</span>不同的编译器以不同的方式处理资源<span LANG="zh-CN">．</span>我将尽力<span LANG="zh-CN">对</span>工作所需要的资源处理中的通用部分<span LANG="zh-CN">进行</span>解释<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>MSVC++中的资源编辑器让手工编辑资源很困难<span LANG="zh-CN">，</span>因为它又加了一些专有的格式<span LANG="zh-CN">，</span>而且把你手动编辑的文件弄得一团糟. 
+通常说你不用为手动编辑.rc文件而操心<span LANG="zh-CN">，</span>但是知道如何手工修攺它是很有好处的<span LANG="zh-CN">．</span>另外一件烦心的事情是MSVC++总是把资源头文件命名为<span LANG="zh-CN">”</span>resource.h”<span LANG="zh-CN">，</span>即使你想起一个別的名字<span LANG="zh-CN">．</span>为简便叙述起见我暂时先遵循这一个规则<span LANG="zh-CN">，</span>将后面的关于编译器的附表中将指出怎样攺变这个规则<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>首先让我们来看一个很简单的资源脚本<span LANG="zh-CN">，</span>只有一个图标<span LANG="zh-CN">．</span></font></p>
+<pre class="LIST"><font face="宋体">#include "resource.h"
+
+IDI_MYICON ICON "my_icon.ico"
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>这就是整个文件了<span LANG="zh-CN">．</span>IDI_MYICON是资源的标识<span LANG="zh-CN">，</span>ICON是类型<span LANG="zh-CN">，</span>&quot;my_icon.ico&quot;是包含其的外部文件<span LANG="zh-CN">．</span>这些应该在所有的编译器上都可以工作<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>那么&quot;#include 
+&quot;resource.h&quot;干什么用<span LANG="zh-CN">？</span>因为你的程序需要一种标识这个图标的方式<span LANG="zh-CN">，</span>最好的方式就是给<span LANG="zh-CN">个</span>一个独一无二的ID(IDI_MYICON)<span LANG="zh-CN">．</span>我们可以创建&quot;resource.h&quot;并在我们的资源脚本和源文件中同时包含它<span LANG="zh-CN">．</span></font></p>
+<pre class="LIST"><font face="宋体">#define IDI_MYICON  101
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>可以看到我们给IDI_MYICON赋了101的值<span LANG="zh-CN">．</span>我们可以忘掉那个标识符只用101来引用这个图标<span LANG="zh-CN">，</span>但是IDI_MYICON表达的意思更清楚<span LANG="zh-CN">，</span>而且在你拥有一大堆资源的时候也容易记忆<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>现在我们来添加一个MENU资源<span LANG="zh-CN">：</span></font></p>
+<pre class="LIST"><font face="宋体">#include "resource.h"
+
+IDI_MYICON ICON "my_icon.ico"
+
+IDR_MYMENU MENU
+BEGIN
+    POPUP "&amp;File"
+    BEGIN
+        MENUITEM "E&amp;xit", ID_FILE_EXIT
+    END
+END
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>这次IDR_MYMENU是资源的名字<span LANG="zh-CN">，</span>MENU是类型<span LANG="zh-CN">．</span>看见BEGIN和END沒有<span LANG="zh-CN">？</span>有些资源编辑器或是编译器用{代替BEGIN和}代替END<span LANG="zh-CN">．</span>如果你的编译器两者都支持的话你随便选一种就是了<span LANG="zh-CN">．</span>如果它只支持一种的话<span LANG="zh-CN">，</span>你就需要做一些替換<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>我们还添加了一个新的标识符ID_FILE_EXIT<span LANG="zh-CN">，</span>所以我们为了在我们的程序中使用的话<span LANG="zh-CN">，</span>先要在资源头文件resource.h中添加一下<span LANG="zh-CN">．</span></font></p>
+<pre class="LIST"><font face="宋体">#define IDI_MYICON  101
+
+#define ID_FILE_EXIT	4001
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>在大的工程中生成这些标识并要一直保持它们的定义是一件很繁杂的事务<span LANG="zh-CN">，</span>这就是为什么很多人使用一个可视化的资源编辑器来做这些事情<span LANG="zh-CN">．</span>它们有时也会出点问题<span LANG="zh-CN">，</span>比如你可能遇到很多资源项拥有相同的标识之类的问题<span LANG="zh-CN">，</span>这时候你就可能要自已来解決它们<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>现在来看下怎么在你的程序中使用资源<span LANG="zh-CN">．</span></font></p>
+<pre class="SNIP"><font face="宋体">    HICON hMyIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_MYICON));
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>LoadIcon()和很多其它的使用资源的函数的第一个参数为当前运行程序的实例的句柄<span LANG="zh-CN">（</span>在WinMain()中给出<span LANG="zh-CN">，</span>也可用像前面章节中讲的那样用GetModuleHandle()来获取<span LANG="zh-CN">）．</span>第二个参数为资源的标识<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>你可能在想MAKEINTRESOURCE()干什么用或在迷惑为什么LoadIcon()要吃一个LPCTSTR型的参数而不是UINT之类<span LANG="zh-CN">，</span>当我们传给它一个标识的时候<span LANG="zh-CN">．</span>MAKEINTRESOURCE()所做的就是把我们资源标识的整型数强转为LoadIcon()所要的LPCTSTR类型<span LANG="zh-CN">．</span>这里我们可以看到标识资源的第二种方法<span LANG="zh-CN">，</span>使用字符串<span LANG="zh-CN">．</span>几乎沒有人这样做了<span LANG="zh-CN">，</span>所以我就不详叙细节了<span LANG="zh-CN">，</span>但是基本上如你不用#define为你的源定义一个整数的话那么它的名字以一个字符串来解释<span LANG="zh-CN">，</span>在你的程序中这样来引用<span LANG="zh-CN">：</span></font></p>
+<pre class="SNIP"><font face="宋体">    HICON hMyIcon = LoadIcon(hInstance, "MYICON");
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>LoadIcon()和一些別的使用资源的API函数能夠通过检查高字来判別传给它的是一个整数还是一个指向字符串的指针<span LANG="zh-CN">．</span>如果为0<span LANG="zh-CN">（</span>所有小于等于65535的整数<span LANG="zh-CN">）</span>则它认为它为一个资源标识<span LANG="zh-CN">．</span>这也把你你的标识限制在65535下面了<span LANG="zh-CN">，</span>除非你的确有很多很多的资源<span LANG="zh-CN">，</span>应该不成问题<span LANG="zh-CN">．</span>如果不是0则它认为它为一个字符串的指针<span LANG="zh-CN">，</span>它就用名字来找资源<span LANG="zh-CN">．</span>当然除非文档中明确指明了这一点<span LANG="zh-CN">，</span>最好不要依赖API的这个特性<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>比如<span LANG="zh-CN">，</span>对于菜单命令ID_FILE_EXIT<span LANG="zh-CN">，</span>这个特性就不能工作<span LANG="zh-CN">，</span>因为它们只能为整型<span LANG="zh-CN">．</span></font></p>
+
+<p>
+</p>
+
+            </TD>
+        </TR>
+        </TABLE>
+    </TD>
+</TR>
+<TR>
+    <TD CLASS="PRIMARYFOOTER" HEIGHT="20">Copyright &copy; 1998-2008, Brook Miles 
+    (<A HREF="mailto:forger(nospam)winprog.org">forgey</A>).  All rights reserved.</TD>
+</TR>
+</TABLE>
+
+<script type="text/javascript">
+<!--
+   var re = /\(nospam\)/ig;
+   var str;
+
+   for(i = 0;i < document.links.length;i++)
+   {
+      var link = document.links[i];
+	  var str = link.href;
+      link.href = str.replace(re, "@");
+
+	  str = link.innerHTML;
+      link.innerHTML = str.replace(re, "@");
+   }
+-->
+</script>
+
+
+</body></html>

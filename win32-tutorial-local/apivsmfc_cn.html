@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么你应该在学习MFC之前学习API编程 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：为什么你应该在学习MFC之前学习API编程">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item" href="errors_cn.html"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item is-active" href="apivsmfc_cn.html" aria-current="page"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>附表</span></p>
+        <h1>为什么你应该在学习MFC之前学习API编程</h1>
+        <p class="article-meta">第 22 章 · 共 23 章<span class="dot">·</span>约 1.3 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<h2 id="s1">爭论</h2>
+<p>很多人到IRC上问”哪个好些，MFC或API？”然后有很多人说”MFC不行”或”API差劲”，有的是因为他们在童年的心理创伤，有的是因为別人这样说。</p>
+<p>标準的爭议话题有：</p>
+<p>·API太难</p>
+<p>·MFC太令人困惑</p>
+<p>·API写起来太多代码</p>
+<p>·MFC太臃肿</p>
+<p>·API编程沒有助手</p>
+<p>·MFC设计糟糕</p>
+<p>·API不是面向对象的</p>
+<p>·MFC踢了我的狗</p>
+<p>·API抢了我女友</p>
+<p>还有很多……</p>
+<h2 id="s2">我的答案</h2>
+<p>我的观点（虽然不是独创的）就是，你应该用合适的工具来完成合适的工作。</p>
+<p>首先先来对API和MFC给一个清晰的说明。 API是Application Programming 
+Interface的缩写，但是在Windows编程的前提下，就是特指的Windows 
+API，是应用程序与windows系统打交道的最底层接口。驱动当然有更低的层数，和一套不同的调用接口，但对于絕大多数windows开发这不是一个要考虑的问题。MFC是一套类库(Class 
+Library)，是一堆已写好的C++类，用来減少用API编程需要写的代码量。它也向应用程序引入了一种(有爭议地)面向对象的框架，你可以利用这个框架也可以忽略它，一般是初学者使用了它，因为这个框架并m不是针对写一个MP3播放器，IRC客戶端，或是遊戏的。</p>
+<p>任何一个程序，不管它是用MFC，Delphi，Visual 
+Basic，Perl或是其它的你能想到的什么语言或是Framework所写的，都是建构在API之上的。很多情況下，这种关系是隐藏的，所以你不用跟API直接打交道，运行时和支持的库为你做了这些工作。有些人问道，” 
+MFC可以做什么什么，API可以不？”答案是MFC只能做API能做到的，因为前者建于后者之上。但是自己用API来写就比用已经写好的MFC类需要多得多的代码。</p>
+<p>那么什么算合适的Framework? 
+对于初学者来讲，那些刚刚学编程的人，我坚信你应该先用API直到你对Windows应用工作的工作原理比较熟悉，理解消息循环，GDI，控件甚至还有多線程和socket背后的基本机制。 
+这样你就可以理解所有windows应用程序的基本模块，就可以把这些常识用于MFC，Visual 
+Basic，或你在后面的工作中选择使用的任何Framework.这也是很重要的一点，因为这些其它的Framework并不是支持所有API的功能，因为它们已经支持了很多了，不能夠也不必要支持所有的神秘的细节，有些是大多数人并不会使用的。 
+这样你就可以在最终要用的时候自己加上去，你不能依赖Framework来为你完成　　这些工作，如果你不理解API 这些工作就很让你头痛。</p>
+<p>但是，MFC不是更简单些码？一般看来，在它为你做的那些通用的工作上它是比较简单，也減少了你需要实际写的代码量。但是在你不理解你要写的代码时，或是不明白那些代码如何为你工作的时候，更少的代码并不意味著更简单。 
+一般情況下，初学者用向导生成他们的应用但是不理解生成的大多数代码，就要花一堆的时间来试图弄清楚要在哪里加点代码或是改点什么来完成一个特定的任务。如果你用API或是MFC自己写你的程序，你就会明白所有的这些代码，因为就你把它们放在那里的，你就只会用你清楚的功能。</p>
+<p>另外一个重要的因素就是大多数刚刚学Win32 
+API的人还沒有一个很扎实的C++基础。同时来试图理解windows编程和学习C++很可能是一个很让你苦恼的任务。虽然不是可能，但是比起你已经熟悉了C++或是API后来说是要花长得多的时间才有可能有所收获。</p>
+<h2 id="s3">所以说起来……</h2>
+<p>结论就是你要先学习API编程直至你很熟悉它了，再开始来试MFC.如果它看起来的确有意义，也可以节省你的时间，那就使用它。</p>
+<p><strong>然而，有很重要的一点</strong><strong>……</strong>如果不懂API又在用MFC，还想问点什么问题的话，得到了用API陈述的答案(比如”用WM_CTLCOLORSTATIC消息提供的HDC”)，那你就傻眼了，因为你不知道怎么把API话题翻成MFC，然而自己又陷入了困境，別人也烦你，说你为什么不在用MFC之前学点需要的知识。</p>
+<p>我个人更喜欢用API编程，因为更适合我，但是如果要我写个数据库的前端或是一个有很多ActiveX控件的程序，我就要严肃地思考一下MFC了，因为它可以帮我节省很多代码，否则我就要自己重新发明一遍了。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="errors_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">常见错误的解決方法</span></a><a class="pager-link pager-next" href="resnotes_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">关于资源文件的说明</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

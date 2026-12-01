@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题的解決方案 · theForger's Win32 API 教程（简体中文）</title>
+<meta name="description" content="theForger&#x27;s Win32 API 教程简体中文版：常见问题的解決方案">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>(function(){try{var s=localStorage.getItem('wp-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',s||(d?'dark':'light'));}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#content">跳到正文</a>
+<header class="topbar">
+  <button type="button" class="icon-btn nav-toggle" id="navToggle" aria-label="打开目录" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">W</span>
+    <span class="brand-text"><strong>theForger's Win32 API 教程</strong><small>简体中文 · 第二版</small></span>
+  </a>
+  <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="searchOpen" aria-label="搜索全文">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <span>搜索</span><kbd>/</kbd>
+    </button>
+    <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="切换亮色 / 暗色主题" title="切换亮色 / 暗色主题">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="章节目录">
+    <div class="sidebar-head"><span>目录</span><span class="sidebar-count">共 23 章</span></div>
+    <nav class="toc">
+      <a class="toc-home" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+        教程首页</a>
+  <div class="toc-group">
+    <p class="toc-group-title">基础</p>
+    <a class="toc-item" href="start_cn.html"><span class="toc-num">01</span><span class="toc-title">开始学习</span></a>
+    <a class="toc-item" href="simple_window_cn.html"><span class="toc-num">02</span><span class="toc-title">一个简单的窗口</span></a>
+    <a class="toc-item" href="handle_msg_cn.html"><span class="toc-num">03</span><span class="toc-title">处理消息</span></a>
+    <a class="toc-item" href="message_loop_cn.html"><span class="toc-num">04</span><span class="toc-title">理解消息循环</span></a>
+    <a class="toc-item" href="resources_cn.html"><span class="toc-num">05</span><span class="toc-title">使用资源</span></a>
+    <a class="toc-item" href="menus_cn.html"><span class="toc-num">06</span><span class="toc-title">菜单和图标</span></a>
+    <a class="toc-item" href="dialogs_cn.html"><span class="toc-num">07</span><span class="toc-title">对话框</span></a>
+    <a class="toc-item" href="modeless_dialogs_cn.html"><span class="toc-num">08</span><span class="toc-title">非模态对话框</span></a>
+    <a class="toc-item" href="controls_cn.html"><span class="toc-num">09</span><span class="toc-title">标准控件</span></a>
+    <a class="toc-item" href="dlgfaq_cn.html"><span class="toc-num">10</span><span class="toc-title">对话框常见问题</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">创建一个简单应用</p>
+    <a class="toc-item" href="app_one_cn.html"><span class="toc-num">11</span><span class="toc-title">在运行时创建控件</span></a>
+    <a class="toc-item" href="app_two_cn.html"><span class="toc-num">12</span><span class="toc-title">文件与常用对话框</span></a>
+    <a class="toc-item" href="app_three_cn.html"><span class="toc-num">13</span><span class="toc-title">工具栏与状态栏</span></a>
+    <a class="toc-item" href="app_four_cn.html"><span class="toc-num">14</span><span class="toc-title">多文档界面</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">图形设备接口</p>
+    <a class="toc-item" href="bitmaps_cn.html"><span class="toc-num">15</span><span class="toc-title">位图，设备上下文</span></a>
+    <a class="toc-item" href="transparency_cn.html"><span class="toc-num">16</span><span class="toc-title">透明位图</span></a>
+    <a class="toc-item" href="animation_cn.html"><span class="toc-num">17</span><span class="toc-title">定时器与动画</span></a>
+    <a class="toc-item" href="fonts_cn.html"><span class="toc-num">18</span><span class="toc-title">文本，字体与顏色</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">工具与文档</p>
+    <a class="toc-item" href="references_cn.html"><span class="toc-num">19</span><span class="toc-title">参考</span></a>
+    <a class="toc-item" href="msvc_cn.html"><span class="toc-num">20</span><span class="toc-title">免费的 Visual C++</span></a>
+  </div>
+  <div class="toc-group">
+    <p class="toc-group-title">附表</p>
+    <a class="toc-item is-active" href="errors_cn.html" aria-current="page"><span class="toc-num">21</span><span class="toc-title">常见错误的解決方法</span></a>
+    <a class="toc-item" href="apivsmfc_cn.html"><span class="toc-num">22</span><span class="toc-title">API vs. MFC</span></a>
+    <a class="toc-item" href="resnotes_cn.html"><span class="toc-num">23</span><span class="toc-title">关于资源文件的说明</span></a>
+  </div>
+    </nav>
+    <div class="sidebar-foot">
+      <a href="downloads/source.zip" class="sidebar-link" download>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>
+        示例源码（zip）</a>
+      <a href="https://winprog.org/tutorial/" class="sidebar-link external" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg>
+        原文站点</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <main class="main" id="content">
+    <article class="article">
+      <header class="article-head">
+        <p class="crumbs"><a href="index.html">教程</a><span class="sep">/</span><span>附表</span></p>
+        <h1>常见问题的解決方案</h1>
+        <p class="article-meta">第 21 章 · 共 23 章<span class="dot">·</span>约 1.1 千 字</p>
+      </header>
+      
+      <div class="article-body">
+<ul class="list"><li><a href="errors_cn.html#_main">Error LNK2001: unresolved external symbol _main</a></li><li><a href="errors_cn.html#C2440">Error C2440: cannot convert from 'void*' to 'HICON__ *'</a> (or similar)</li><li><a href="errors_cn.html#RC1015">Fatal error RC1015: cannot open include file 'afxres.h'</a></li><li><a href="errors_cn.html#LNK2001">Error LNK2001: unresolved external symbol InitCommonControls</a></li><li><a href="errors_cn.html#Dialog">Dialog does not display when certain controls are added</a></li></ul>
+<h2 id="s1">Error <span id="_main"></span>LNK2001: unresolved external symbol _main</h2>
+<p>一个未解析外部符号错误发生于：一个地方调用了一个外部函数，但是链接器在你所有模块和你链入的所有库中都找不到这个函数。</p>
+<p>这种情況可能有两种原因或其中之一。 要么你想写一个Win32 
+GUI应用(或是一个非console的应用)但是卻将其以console应用来编译……或是你真正的想要编译一个console应用但沒有正确地写或是编译main()函数。</p>
+<p>一般来说第一种情況居多，如果你在VC++中创建工程时指定了Win32 Console工程类型你就会得到这个错误。 
+用BC++的命令行工具来编译的时候沒有指定正确的选项使其以一个Win32 GUI应用来编译，它就会以默认的console应用来编译，这样也会得到这个错误。</p>
+<p><strong>修复方法</strong></p>
+<p>如果是用的VC++就重新创建你的工程并选择Win32 应用工程类型(不是Console).</p>
+<p>如果用的是BC++命令行编译器，加上-tW选项指明它是一个windows应用。</p>
+<h2 id="s2">Error <span id="C2440"></span>C2440: cannot convert from 'void*' to 'HICON__ *' (or similar)</h2>
+<p>如果你在编译本教程中的代码，意味著你在以C++代码在编译它。这些代码是为bcc32 
+和VC++的C编译器写的，所以并不能精确地以C++编译，因为C++的类型转換的规则更严格些，C++需要你显示地转換。</p>
+<p>VC++(大多数编译器也是这样)会自动将一个.cpp文件以C++代码来编译，.c的文件就以C代码来编译。如果你把教程中的代码放入一个.cpp文件，这应该就是错误的产生原因。</p>
+<p>如果你不是在编译这个教程中的代码，那我就不能确定是否如上述，有可能的确存在一个要解決的错误。需要你自己来判断能不安全地做強制转換以消除这个错误，否则的话，你就有可能把一个变量转到不能转到的地方。</p>
+<p><strong>修复方法</strong></p>
+<p>如果想用C，就把你的.cpp文件改为.c就是了。再就是加一个简单的強转，教程中的代码以C++编译的话只需要这个修改。</p>
+<p>例如，在C中这样可以：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">	HBITMAP hbmOldBuffer = SelectObject(hdcBuffer, hbmBuffer);</code></pre></div>
+<p>但在C++中就需要一个強转：</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">C</span><button type="button" class="copy-btn" data-copy>复制</button></div><pre class="code"><code class="language-c">	HBITMAP hbmOldBuffer = (HBITMAP)SelectObject(hdcBuffer, hbmBuffer);</code></pre></div>
+<h2 id="s3">Fatal error <span id="RC1015"></span>RC1015: cannot open include file 'afxres.h'.</h2>
+<p>非常奇怪的是，VC++在资源文件中加入了afxres.h，就算你沒有用MFC的工程类型也是如此，而且这个文件只有你装了MFC才会有。这个郁闷的文件并不是必需的，所以要修正这个错误，可以用一个编辑器打开.rc文件并用』winres.h”替換掉两个”afxres.h”就行了。(注意应该有两个，两个都要換).</p>
+<h2 id="s4">Error <span id="LNK2001"></span>LNK2001: unresolved external symbol InitCommonControls</h2>
+<p>你沒有链入这个API被定义的comctl32.lib.这个库不是默认加入的，所以要么在你的命令行中加进去，要么在VC++的工程设置中的Link属性项中加入。</p>
+<h2 id="s5"><span id="Dialog"></span>Dialog does not display when certain controls are added</h2>
+<p>ListView，TreeView，Hotkey，Progress 
+Bar，等控件被规类为通用控件，因为它们随著comctl32加入windows，于Windows95之前并不存在。而Button，Edit，ListBox等等控件毫无疑问也很通用，但不是”通用控件”，一般称为”标準控件”.</p>
+<p>如果把一个通用控件加入到一个对话框后不能显示的话，很可能是在你运行对话框之前调用InitCommonControls()失败，或许肯定是这样的。调用它的最好的地方是WinMain()的开始。在WM_INITDIALOG就太晚了，因为对话框会在这之前就创建失败，从而使它永远沒有机会被调用。</p>
+<p>有些人和文档可能告诉你InitCommonControls()已经过时了，你应该调用InitCommonControlsEx().如果想那样做的话也是可以的。但InitCommonControls()就是简单点而已，并沒有一点错误。</p>
+      </div>
+      <footer class="article-foot">
+<nav class="pager" aria-label="章节导航"><a class="pager-link pager-prev" href="msvc_cn.html"><span class="pager-dir">上一章</span><span class="pager-title">免费的 Visual C++</span></a><a class="pager-link pager-next" href="apivsmfc_cn.html"><span class="pager-dir">下一章</span><span class="pager-title">API vs. MFC</span></a></nav>
+        <p class="foot-note">原文：theForger's Win32 API Tutorial（作者 Brooks Miles）· 简体中文译本：湛宗儒<br>本站为排版优化版本，非官方发布 · Copyright © 1998-2008, Brook Miles. All rights reserved.</p>
+      </footer>
+    </article>
+  </main>
+</div>
+
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchLabel" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <label class="visually-hidden" for="searchInput" id="searchLabel">搜索教程全文</label>
+      <input id="searchInput" type="search" placeholder="搜索章节、API 名称或关键词…" autocomplete="off" spellcheck="false">
+      <button type="button" class="search-close" id="searchClose" aria-label="关闭搜索">Esc</button>
+    </div>
+    <div class="search-hint" id="searchHint">输入关键词，支持中文与 API 名称；上下键选择，回车跳转。</div>
+    <ul class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></ul>
+  </div>
+</div>
+<script src="assets/js/prism-core.min.js"></script>
+<script src="assets/js/prism-c.min.js"></script>
+<script src="assets/js/search-index.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

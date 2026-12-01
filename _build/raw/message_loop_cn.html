@@ -1,0 +1,210 @@
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Tutorial: Understanding the Message Loop</title>
+<style>
+<!--
+		H2 { margin-bottom: 0.21cm }
+		H2.cjk { font-family: "宋体"; font-size: 14pt; font-style: italic }
+-->
+</style>
+</head><body>
+
+<html><head>
+<META http-equiv=Content-Type content="text/html; charset=GB2312">
+<link href="style.css" rel="STYLESHEET" type="text/css"><title>Timers and Animation</title></head><body>
+<table class="PRIMARY" id="Table1" cellpadding="0" cellspacing="0" height="100%" width="100%">
+<tbody><tr height="85">
+    <td class="PRIMARYHEADER" align="left" valign="top">
+		<h1><font face="宋体">theForger's Win32 API教程第二版(简体中文)</font></h1>
+    </td>
+</tr>
+<tr>
+    <td>
+        <table class="SECONDARY" id="Table2" cellpadding="3" cellspacing="0" height="100%" width="100%">
+        <tbody><tr>
+            <td class="SECONDARYLEFT" align="left" valign="top" width="200">
+				<p><a href="http://winprog.org/tutorial/">
+				<font size="2" face="宋体">主页</font></a></p>
+				<font size="2" face="宋体">基础 </font>
+					<ol>
+					<li>
+					<font size="2" face="宋体"><a href="start_cn.html">开始学习</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="simple_window_cn.html">一个简单的窗口</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="handle_msg_cn.html">处理消息</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="message_loop_cn.html">理解消息循环</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resources_cn.html">使用资源</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="menus_cn.html">菜单和图标</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dialogs_cn.html">对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="modeless_dialogs_cn.html">非模态对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="controls_cn.html">标准控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="dlgfaq_cn.html">对话框常见问题</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">创建一个简单应用</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="app_one_cn.html">在运行时创建控件</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_two_cn.html">文件与常用对话框</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_three_cn.html">工具栏与状态栏</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="app_four_cn.html">多文档界面</a> </font>
+					</li></ol> 
+				<font size="2" face="宋体">图形设备接口</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="bitmaps_cn.html">位图，设备上下文</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="transparency_cn.html">透明位图</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="animation_cn.html">定时器与动画</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="fonts_cn.html">文本，字体与顏色</a> </font>
+					</li></ol>
+				<font size="2" face="宋体">工具与文档</font><ol>
+					<li>
+					<font size="2" face="宋体"><a href="references_cn.html">参考</a> </font>
+					</li><li><font face="宋体">
+					<a href="msvc_cn.html">
+					<font size="2">免费的Visual C++</font><font size="2" color="#FF0000">（最新更新）</font></a></font></li></ol>
+				<font size="2" face="宋体">附表 </font>
+					<ol type="A">
+					<li>
+					<font size="2" face="宋体"><a href="errors_cn.html">常见错误的解決方法</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="apivsmfc_cn.html">API vs. MFC</a> </font>
+					</li><li>
+					<font size="2" face="宋体"><a href="resnotes_cn.html">关于资源文件的说明</a> </font>
+					</li></ol>
+            </td>
+            <td class="SECONDARYMAIN" rowspan="2" align="left" valign="top">
+
+
+<h1 STYLE="font-style: normal; page-break-before: always"><font face="宋体">理解消息循环</font></h1>
+
+
+
+<p STYLE="margin-bottom: 0cm"><font face="宋体" size="3">　　在写任何有实际价值的程序之前<span LANG="zh-CN">，</span>都要理解整个消息循环和windows程序传递<span LANG="zh-CN">消</span>息的结构<span LANG="zh-CN">．</span>当前为止我们已经试了一些<span LANG="zh-CN">消</span>息的处理<span LANG="zh-CN">，</span>我还应该更进一步的看一下这个过程<span LANG="zh-CN">， 
+</span>因为你如果<span LANG="zh-CN">不理解</span>它们的话<span LANG="zh-CN">，</span>后面的內容将会<span LANG="zh-CN">对你</span>很难<span LANG="zh-CN">．</span></font></p>
+<h3 CLASS="cjk"><font face="宋体">什么是<span LANG="zh-CN">消</span>息？</font></h3>
+<p STYLE="margin-bottom: 0cm"><font face="宋体" size="3">　　一个<span LANG="zh-CN">消</span>息就是一个整数<span LANG="zh-CN">．</span>如果你到头文件<span LANG="zh-CN">中</span>看一下<span LANG="zh-CN">（</span>了解API的好地方<span LANG="zh-CN">）</span>你就会发现这样的內容<span LANG="zh-CN">：</span></font></p>
+
+<pre class="SNIP"><font face="宋体">#define WM_INITDIALOG                   0x0110
+#define WM_COMMAND                      0x0111
+
+#define WM_LBUTTONDOWN                  0x0201
+</font></pre>
+
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">．．．</font></p>
+<p STYLE="margin-bottom: 0cm"><font face="宋体" size="3">等等.<span LANG="zh-CN">．消</span>息用来进行windows系统中的所有通信<span LANG="zh-CN">，</span>至少在基<span LANG="zh-CN">本</span>方面是这样的<span LANG="zh-CN">．</span>如果你想要你的窗口或是控件<span LANG="zh-CN">（</span>其实就一种特別的窗口<span LANG="zh-CN">）</span>做点什么你就给它发个<span LANG="zh-CN">消</span>息<span LANG="zh-CN">． 
+</span>如果另外一个窗口要你做点什么它也发给你一个<span LANG="zh-CN">消</span>息.<span LANG="zh-CN">．</span>如果发生了用戶按动了键盘<span LANG="zh-CN">，</span>移动了鼠标<span LANG="zh-CN">，</span>点击了一个按钮之类的事件<span LANG="zh-CN">，</span>系统就向相关的窗口发送<span LANG="zh-CN">消</span>息<span LANG="zh-CN">．</span>你要是就是<span LANG="zh-CN">那</span>个被传至消息<span LANG="zh-CN">的</span>窗口<span LANG="zh-CN">，</span>你就要处理这些<span LANG="zh-CN">消</span>息<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>每个windows<span LANG="zh-CN">消</span>息可能拥有至多两个参数<span LANG="zh-CN">，</span>wParam和lParam<span LANG="zh-CN">．</span>最初wParam是16bit<span LANG="zh-CN">，</span>lParam是32bit<span LANG="zh-CN">，</span>但在Win32平台下两者都是32bit.不是每个<span LANG="zh-CN">消</span>息使用了这些参数<span LANG="zh-CN">，</span>而且每个<span LANG="zh-CN">消</span>息以不同的方式来使用<span LANG="zh-CN">．</span>比如<span LANG="zh-CN">，</span>WM_CLOSE不使用它们任一个<span LANG="zh-CN">，</span>所以你应该忽略它们<span LANG="zh-CN">．</span>WM_COMMAND<span LANG="zh-CN">消</span>息两个都使用<span LANG="zh-CN">，</span>wParam有两个部分<span LANG="zh-CN">，</span>HIWORD(wParam)中含有提示消息<span LANG="zh-CN">（</span>如果有的话<span LANG="zh-CN">），</span>LOWORD<span LANG="zh-CN">（</span>wParam<span LANG="zh-CN">）</span>含有发送<span LANG="zh-CN">消</span>息的控件或菜单的标识号<span LANG="zh-CN">．</span>lParam含有发送<span LANG="zh-CN">消</span>息的控件的HWND<span LANG="zh-CN">（</span>窗口的句柄<span LANG="zh-CN">）</span>或者为NULL<span LANG="zh-CN">，当消</span>息不是由控件发送<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>HIWORD()和LOWORD()是windows定义的两个宏<span LANG="zh-CN">，</span>用来从一个32bit值中分离出高字(0xffff0000)和低字(0x0000ffff)的两字节<span LANG="zh-CN">．</span>在Win32中，一个WORD是16bit，所以一个DWORD为32bit<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>可以用PostMessage()或SendMessage()来发送消息．PostMessage()把消息放入消息队列再立即返回．就是说你调用了PostMessage()后消息可能被处理了，也可能还沒有被处理． 
+SendMessage()则真接把消息送往窗口并且在窗口沒有结束处理消息之前不返回．如果我们想关闭一个窗口我们可以发送一个WM_CLOSE消息：PostMessage(hwnd<span LANG="zh-CN">，</span>WM_CLOSE<span LANG="zh-CN">，</span>0<span LANG="zh-CN">，</span>0);这跟我们点击窗口顶部的 <img src="images/button_close.gif" alt="[x]"> 
+按钮一样的效果．注意wParam和lParam都为0．这是因为我们刚才说了WM_CLOSE并不用它们．</font></p>
+<h3 CLASS="cjk"><font face="宋体">对话框</font></h3>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>一旦你开始使用对话框，你将需要向此控件发送消息以与它们通信．你可以先使用GetDlgItem()来用ID得到控件的句柄然后用SendMessage()<span LANG="zh-CN">，</span>也可以直接用SendDlgItemMessage()这个一步到位的函数．你给它一个窗口的句柄和一个子窗口的ID，它就会得到字窗口的句柄并向它发送消息．SendDlgItemMessage()和类似的API，如GetDlgItemText()可以用在所有的窗口上面，而不是仅仅在对话框上．</font></p>
+<h3 CLASS="cjk"><font face="宋体">什么是消息队列</font></h3>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>打个比方，你正在处理WM_PAINT消息，此时突然用戶在键盘上敲了一大堆的东西．这时候会怎样？你应该中止你的工作去响应键盘的输入，还是简单地把这些输入给忽略掉？　错！显然两种方式都不能接受，所以我们引入了消息队列的概念，消息被发送时就被放入队列，被处理后就从队列中删除．这就保证了你不会丟掉消息，你在处理某个的时候，另外的就在队列中等待你来取走它们． 
+</font></p>
+<h3 CLASS="cjk"><font face="宋体">什么是消息循环</font></h3>
+
+<pre class="SNIP"><font face="宋体">while(GetMessage(&amp;Msg, NULL, 0, 0) &gt; 0)
+{
+    TranslateMessage(&amp;Msg);
+    DispatchMessage(&amp;Msg);
+}
+</font></pre>
+
+<ol>
+<li>
+<p STYLE="margin-left: 1.25cm; margin-bottom: 0cm"><font face="宋体" size="3">
+消息循环调用了GetMessage()<span LANG="zh-CN">， </span>它到你的消息队列中去看．如果队列是空的你的程序就<span LANG="zh-CN">在那里</span>等（<i>阻塞</i><span LANG="zh-CN">在那里</span>）．</font></li>
+<li>
+<p STYLE="margin-left: 1.25cm; margin-bottom: 0cm"><font face="宋体" size="3">
+当一个事件发生导致一个消息加到队列中去<span LANG="zh-CN">（</span>比如系统注冊了一次鼠标点击<span LANG="zh-CN">）</span>GetMessage()就返回一个<b>正值</b>表示有一个消息待处理<span LANG="zh-CN">，</span>并且它将我们传递的MSG结构体填充<span LANG="zh-CN">．</span>如果遇到了WM_QUIT它就返回0<span LANG="zh-CN">，</span>如果有错误发生就返回<b>负值</b><span LANG="zh-CN">．</span></font></li>
+<li>
+<p STYLE="margin-left: 1.25cm; margin-bottom: 0cm"><font face="宋体" size="3">
+我们拿到信号<span LANG="zh-CN">（</span>在Msg变量中<span LANG="zh-CN">）</span>并传给TranslateMessage()<span LANG="zh-CN">，</span>它进行一些额外的处理<span LANG="zh-CN">，</span>将虛键值转为字符信息<span LANG="zh-CN">．</span>这一步其实是可有可无的<span LANG="zh-CN">，</span>但是有些地方会依赖这个步骤<span LANG="zh-CN">．</span></font></li>
+<li>
+<p STYLE="margin-left: 1.25cm; margin-bottom: 0cm"><font face="宋体" size="3">
+一旦上面的工作完成了我们把消息传给DispatchMessage()<span LANG="zh-CN">．</span>DispatchMessage()先看看信号是给哪个窗口的<span LANG="zh-CN">，</span>再找到那个窗口的窗口过程. 
+再调用那个过程<span LANG="zh-CN">，</span>参数为窗口的句柄<span LANG="zh-CN">，</span>消息<span LANG="zh-CN">，</span>wParam和lParam<span LANG="zh-CN">．</span></font></li>
+<li>
+<p STYLE="margin-left: 1.25cm; margin-bottom: 0cm"><font face="宋体" size="3">
+在你的窗口过程中<span LANG="zh-CN">，</span>你得到了那些参数<span LANG="zh-CN">，</span>就可以为所欲为了<span LANG="zh-CN">．</span>如果你沒有处理某些特定的消息<span LANG="zh-CN">，</span>那你就调用DefWindowProc()来为你做一些默认的操作<span LANG="zh-CN">（</span>一般就是什么都不做<span LANG="zh-CN">）．</span></font></li>
+<li>
+<p STYLE="margin-left: 1.25cm; margin-bottom: 0cm"><font face="宋体" size="3">
+一旦你完成了对消息的处理<span LANG="zh-CN">，</span>你的窗口过程就返回了<span LANG="zh-CN">，</span>DispatchMessage()返回了<span LANG="zh-CN">，</span>我们就再次循环<span LANG="zh-CN">．</span></font></li></ol>
+<p STYLE="margin-bottom: 0cm"><font face="宋体" size="3">这是windows程序中一个非常重要的概念.<span LANG="zh-CN">．</span>你的窗口过程并不是由系统来神奇地调用的<span LANG="zh-CN">，</span>实际上你在DispatchMessage()中自己间接地调用了它<span LANG="zh-CN">．</span>如果你愿意<span LANG="zh-CN">，</span>你可以对消息调用GetWindowLong()得到它的窗口过程再直接调用它<span LANG="zh-CN">！</span></font></p>
+<pre class="SNIP"><font face="宋体">while(GetMessage(&amp;Msg, NULL, 0, 0) &gt; 0)
+{
+    WNDPROC fWndProc = (WNDPROC)GetWindowLong(Msg.hwnd, GWL_WNDPROC);
+    fWndProc(Msg.hwnd, Msg.message, Msg.wParam, Msg.lParam);
+}
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>我对前面的例子用了这种方法<span LANG="zh-CN">，</span>可以工作<span LANG="zh-CN">，</span>但是有很多的方面这种方法沒有注意到<span LANG="zh-CN">，</span>比如Unicode/ANSI转換<span LANG="zh-CN">，</span>时钟回调函数等等<span LANG="zh-CN">，</span>它很可能在我们的简单试验中可以工作<span LANG="zh-CN">．</span>所以试下就可以了<span LANG="zh-CN">，</span>不要在实际的代码中用它<span LANG="zh-CN">：</span>)</font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>注意我们用GetWindowLong()来从窗口来查找它的窗口过程<span LANG="zh-CN">．</span>为什么我们不直接调用WndProc()<span LANG="zh-CN">？</span>因为我们的<span LANG="zh-CN">消息</span>循环为我们程序中的所有窗口的<span LANG="zh-CN">消息</span>服务<span LANG="zh-CN">，</span>包括按钮<span LANG="zh-CN">，</span>列表框这样拥有自己的窗口过程的窗口<span LANG="zh-CN">，</span>所以我们要我们调用了正确的窗口过程<span LANG="zh-CN">．</span>因为多个窗口可能使用一个窗口过程<span LANG="zh-CN">， 
+</span>第一个参数<span LANG="zh-CN">（</span>窗口的句柄<span LANG="zh-CN">）</span>告诉窗口过程某个消息是为那个窗口的<span LANG="zh-CN">．</span></font></p>
+<p STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3"><span LANG="zh-CN">　　</span>你可以看到<span LANG="zh-CN">，</span>你的应用程序的主要时间就是在消息循环这里打转<span LANG="zh-CN">，</span>你很高兴地向那些快乐的窗口发消息让他们处理<span LANG="zh-CN">．</span>如果你要退出程序你怎么办<span LANG="zh-CN">？</span>因为我们使用了一个while循环<span LANG="zh-CN">，</span>如果GetMessage()返回了FLASE<span LANG="zh-CN">（</span>就是0<span LANG="zh-CN">），</span>循环就结束我们就可以到WinMain()的结束点<span LANG="zh-CN">．</span>这就是PostQuitMessage()做的工作<span LANG="zh-CN">．</span>它向队列发送一个WM_QUIT消息<span LANG="zh-CN">，</span>GetMessage()就向Msg结构体填充数据并返回0<span LANG="zh-CN">，</span>而不返回正的值. 
+这个地方<span LANG="zh-CN">，</span>Msg的wParam成员含有你传向PostQuitMessage()的数据<span LANG="zh-CN">，</span>你可以忽略它<span LANG="zh-CN">，</span>也可以从WinMain()返回当这个进程的结束码．</font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font face="宋体" size="3"><b>要点：</b>GetMessage()遇到错误后返回－１．你要记住这点，说不定哪次你在这里会犯错．．．即使GetMessage()被定义为返回一个BOOL值，它还是会返回TRUE和FLASE之外的值，因为BOOL被定义为UINT<span LANG="zh-CN">（</span>unsigned 
+int<span LANG="zh-CN">）</span>．下面的代码可能看起来可工作，但是不能正确处理某些情況：</font></p>
+<pre class="SNIP"><font face="宋体">    while(GetMessage(&amp;Msg, NULL, 0, 0))
+</font></pre>
+<pre class="SNIP"><font face="宋体">    while(GetMessage(&amp;Msg, NULL, 0, 0) != 0)
+</font></pre>
+<pre class="SNIP"><font face="宋体">    while(GetMessage(&amp;Msg, NULL, 0, 0) == TRUE)
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font face="宋体" size="3"><b>上面的</b><span LANG="zh-CN"><b>写法</b></span><b>都是错误的！</b>可能你注意到我在这个教程中使用了第一个，刚刚提到了，如果GetMessage()不失败，并不会出错，你代码要是正确的话是不会出错．但是你要是在读本<span LANG="zh-CN">教程</span>的话我并不能以此做为前提，你的代码可能有很多错误，GetMessage()会在某些点出错：）<span LANG="zh-CN">这种写法</span>我已经更正了，如果我漏了某些地方请原谅．</font></p>
+
+<pre class="SNIP"><font face="宋体">    while(GetMessage(&amp;Msg, NULL, 0, 0) &gt; 0)
+</font></pre>
+
+<p STYLE="margin-bottom: 0cm"><font face="宋体" size="3">应该始终使用这段拥有相同的效果的代码<span LANG="zh-CN">．</span></font></p>
+<p LANG="zh-CN" STYLE="margin-bottom: 0cm"><font FACE="宋体" size="3">
+<span LANG="zh-CN">　　</span>我希望你对windows消息循环有了进一步的了解<span LANG="zh-CN">，</span>如果沒有<span LANG="zh-CN">，</span>不用怕<span LANG="zh-CN">，</span>你使用它们一些时间后就会更清楚了<span LANG="zh-CN">．</span></font></p>
+
+<p>
+</p>
+
+            </TD>
+        </TR>
+        </TABLE>
+    </TD>
+</TR>
+<TR>
+    <TD CLASS="PRIMARYFOOTER" HEIGHT="20">Copyright &copy; 1998-2008, Brook Miles 
+    (<A HREF="mailto:forger(nospam)winprog.org">forgey</A>).  All rights reserved.</TD>
+</TR>
+</TABLE>
+
+<script type="text/javascript">
+<!--
+   var re = /\(nospam\)/ig;
+   var str;
+
+   for(i = 0;i < document.links.length;i++)
+   {
+      var link = document.links[i];
+	  var str = link.href;
+      link.href = str.replace(re, "@");
+
+	  str = link.innerHTML;
+      link.innerHTML = str.replace(re, "@");
+   }
+-->
+</script>
+
+
+</body></html>
