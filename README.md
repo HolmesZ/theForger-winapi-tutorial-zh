@@ -2,7 +2,7 @@
 
 theForger's Win32 API 教程简体中文译本的**排版优化与翻译润色版**：版面重做，译文在不改变原意与技术准确性的前提下改写为自然中文。章节顺序与代码示例均与原译本一致。
 
-> **在线访问：<https://holmesz.github.io/win32-tutorial-theForger-zh/>**
+> **在线访问：<https://holmesz.github.io/theForger-winapi-tutorial-zh/>**
 >
 > 纯静态站点，也可克隆仓库后在本地打开，或部署到任意静态托管。
 
@@ -27,18 +27,18 @@ theForger's Win32 API 教程简体中文译本的**排版优化与翻译润色�
 
 ```bash
 # 方式一：进入站点目录后直接双击首页
-cd win32-tutorial-theForger-zh
+cd theForger-winapi-tutorial-zh
 open index.html        # macOS
 start index.html       # Windows
 
 # 方式二：起一个本地静态服务器
-cd win32-tutorial-theForger-zh && python -m http.server 8000
+cd theForger-winapi-tutorial-zh && python -m http.server 8000
 ```
 
 ## 目录结构
 
 ```
-win32-tutorial-theForger-zh/
+theForger-winapi-tutorial-zh/
 ├── index.html            # 首页
 ├── start_cn.html …       # 23 个章节页
 ├── assets/

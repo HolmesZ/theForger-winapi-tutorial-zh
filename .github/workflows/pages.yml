@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'win32-tutorial-theForger-zh/**'
+      - 'theForger-winapi-tutorial-zh/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -33,7 +33,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: win32-tutorial-theForger-zh
+          path: theForger-winapi-tutorial-zh
 
       - name: Deploy
         id: deployment

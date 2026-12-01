@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://holmesz.github.io/theForger-winapi-tutorial-zh/sitemap.xml
